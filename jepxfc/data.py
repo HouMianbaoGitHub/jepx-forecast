@@ -19,7 +19,7 @@ def now_jst():
     return pd.Timestamp.now(tz="Asia/Tokyo").tz_localize(None)
 
 
-def _get(url, headers=None, tries=5, timeout=120):
+def _get(url, headers=None, tries=6, timeout=180, wait=10):
     req = urllib.request.Request(url, headers={**UA, **(headers or {})})
     for k in range(tries):
         try:
@@ -29,7 +29,7 @@ def _get(url, headers=None, tries=5, timeout=120):
             if k == tries - 1:
                 raise
             print(f"  retry {k + 1}: {e}", flush=True)
-            time.sleep(10 * (k + 1))
+            time.sleep(wait * (k + 1))
 
 
 # ---------------------------------------------------------------- JEPX
@@ -85,14 +85,18 @@ def load_holidays():
 
 # ---------------------------------------------------------------- 気象
 def _om(url, params):
+    """9 都市を 1 リクエストでまとめて取得（Open-Meteo の複数地点指定）。"""
+    q = dict(latitude=",".join(str(c[0]) for c in CITIES.values()),
+             longitude=",".join(str(c[1]) for c in CITIES.values()),
+             timezone="Asia/Tokyo", hourly=",".join(WVARS), **params)
+    res = json.loads(_get(url + "?" + urllib.parse.urlencode(q), wait=30))
+    if isinstance(res, dict):
+        res = [res]
     out = {}
-    for area, (lat, lon) in CITIES.items():
-        q = dict(latitude=lat, longitude=lon, timezone="Asia/Tokyo", hourly=",".join(WVARS), **params)
-        h = json.loads(_get(url + "?" + urllib.parse.urlencode(q)))["hourly"]
-        idx = pd.to_datetime(h["time"])
+    for area, r in zip(CITIES, res):
+        h = r["hourly"]; idx = pd.to_datetime(h["time"])
         for v in WVARS:
             out[(v, area)] = pd.Series(h[v], index=idx, dtype=float)
-        time.sleep(0.5)
     df = pd.DataFrame(out); df.columns = pd.MultiIndex.from_tuples(df.columns)
     return df
 
