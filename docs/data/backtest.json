@@ -1,6 +1,7 @@
 {
  "test_start": "2025-12-06",
  "test_end": "2026-12-05",
+ "mean_price": 15.419,
  "rows": [
   {
    "Hokkaido": 4.4444,
@@ -15,6 +16,7 @@
    "MAE": 3.7552,
    "RMSE": 6.0024,
    "rMAE": 1.0,
+   "nMAE": 24.35,
    "key": "Naive",
    "label": {
     "ja": "Naive（前週/前日の同時刻）",
@@ -36,6 +38,7 @@
    "MAE": 3.0786,
    "RMSE": 4.6661,
    "rMAE": 0.8198,
+   "nMAE": 19.97,
    "key": "LEAR_price",
    "label": {
     "ja": "LEAR（価格のみ）",
@@ -57,6 +60,7 @@
    "MAE": 3.1753,
    "RMSE": 4.8415,
    "rMAE": 0.8456,
+   "nMAE": 20.59,
    "key": "XGBoost_price",
    "label": {
     "ja": "XGBoost（価格のみ）",
@@ -78,6 +82,7 @@
    "MAE": 3.0033,
    "RMSE": 4.5205,
    "rMAE": 0.7998,
+   "nMAE": 19.48,
    "key": "Transformer_price",
    "label": {
     "ja": "Transformer（価格のみ）",
@@ -99,6 +104,7 @@
    "MAE": 2.8989,
    "RMSE": 4.3649,
    "rMAE": 0.772,
+   "nMAE": 18.8,
    "key": "LEAR_weather_fc",
    "label": {
     "ja": "LEAR＋気象予報",
@@ -120,6 +126,7 @@
    "MAE": 2.9354,
    "RMSE": 4.4413,
    "rMAE": 0.7817,
+   "nMAE": 19.04,
    "key": "XGBoost_weather_fc",
    "label": {
     "ja": "XGBoost＋気象予報",
@@ -141,6 +148,7 @@
    "MAE": 2.7001,
    "RMSE": 4.0395,
    "rMAE": 0.719,
+   "nMAE": 17.51,
    "key": "Transformer_weather_fc",
    "label": {
     "ja": "Transformer＋気象予報（本サイトの予測）",

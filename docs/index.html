@@ -228,10 +228,10 @@ const T={
   target_date:"対象日（受渡日）",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
   lg_ref:d=>`参考：${d} の実績`,download:"予測値のダウンロード：",avg:"日平均",
   track_intro:"公開済みの予測（約定前に発行）と、その後に公表された実績価格の比較です。予測は公開後に一切修正しません。",
-  tr_days:"検証済み日数",tr_mae:"Transformer の MAE（円/kWh）",tr_rmae:"Naive 比（rMAE）",tr_mae_lear:"参考：LEAR の MAE",tr_mae_naive:"参考：Naive の MAE",tr_daily_title:"日別の MAE（全 9 エリア平均, 円/kWh）。エリア列は Transformer の誤差",
+  tr_days:"検証済み日数",tr_mae:"Transformer の MAE（円/kWh）",tr_rmae:"Naive 比（rMAE）",tr_nmae:"誤差率（MAE ÷ 平均価格）",tr_mae_lear:"参考：LEAR の MAE",tr_mae_naive:"参考：Naive の MAE",tr_daily_title:"日別の MAE（全 9 エリア平均, 円/kWh）。エリア列は Transformer の誤差",
   date:"日付",naive:"Naive",
   bt_intro:(a,b)=>`過去データによる検証（${a} 〜 ${b}，365 日）。各モデルは同じ情報（前日までの価格・約定量、カレンダー、対象日の前日発表の気象予報）だけを使い、テスト期間中は再学習していません。`,
-  bt_table_title:"エリア別 MAE（円/kWh，低いほど良い）",bt_table_note:"太字は各列で最も誤差が小さいモデル。rMAE は Naive（前週または前日の同時刻価格）に対する比率。",
+  bt_table_title:"エリア別 MAE（円/kWh，低いほど良い）",bt_table_note:"太字は各列で最も誤差が小さいモデル。rMAE は Naive（前週または前日の同時刻価格）に対する比率。nMAE は MAE をテスト期間の平均実績価格で割った値（%）。0.01 円のコマで発散する MAPE の代わりに使っています。",
   bt_chart_title:"エリア別 MAE の比較",
   source:"価格データ出典：日本卸電力取引所（JEPX）",source_weather:"気象データ：",
   wk_intro:"実績が公表済みの直近 7 日間について、9 エリアの実績価格と本サイトの予測（Transformer）を 30 分ごとに並べています。",
@@ -240,7 +240,7 @@ const T={
   hi_daily_title:"日別の MAE（全 9 エリア平均, 円/kWh）",hi_month_title:"月別の MAE（円/kWh）",hi_month_note:"行をクリックすると下に詳細を表示します。太字は各月で最も誤差の小さいモデル。",
   hi_detail_title:"月の詳細（30 分値）",hi_err_title:"予測誤差（予測 − 実績, 円/kWh）：プラスは高く予測、マイナスは低く予測",
   hi_dl:"この月の全エリアのデータ（実績・予測・誤差）：",hi_note:"実績価格の出典：日本卸電力取引所（JEPX）。2025-12-06〜2026-12-05 はバックテスト（過去データでの検証・事後）、それ以降は事前予測（一部は事後計算）です。",
-  hi_period:"期間",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_days:"日数",hi_month:"月",hi_mean:"平均価格",hi_src:"出所",hi_all:"全エリア",hi_bias:"平均誤差（バイアス）",
+  hi_period:"期間",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer 誤差率（MAE ÷ 平均価格）",hi_days:"日数",hi_month:"月",hi_mean:"平均価格",hi_src:"出所",hi_all:"全エリア",hi_bias:"平均誤差（バイアス）",
   wk_mae:"7 日間の MAE（全エリア, 円/kWh）",wk_mae_area:"週 MAE",wk_period:"期間",
   src:{live:"事前予測",expost:"事後計算",backtest:"バックテスト",none:"予測なし"},wd:["日","月","火","水","木","金","土"],
   no_track:"予測の検証結果はまだありません。運用開始後、毎日自動で追加されます。",no_fc:"予測データを読み込めませんでした。",expost:"この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。"},
@@ -250,10 +250,10 @@ const T={
   target_date:"Delivery date",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
   lg_ref:d=>`Reference: actual on ${d}`,download:"Download forecasts: ",avg:"daily avg",
   track_intro:"Published forecasts (issued before market clearing) compared with the prices JEPX later cleared. Forecasts are never revised after publication.",
-  tr_days:"Days scored",tr_mae:"Transformer MAE (JPY/kWh)",tr_rmae:"Relative to naive (rMAE)",tr_mae_lear:"Benchmark: LEAR MAE",tr_mae_naive:"Benchmark: naive MAE",tr_daily_title:"Daily MAE (mean over 9 areas, JPY/kWh). Area columns: Transformer error",
+  tr_days:"Days scored",tr_mae:"Transformer MAE (JPY/kWh)",tr_rmae:"Relative to naive (rMAE)",tr_nmae:"Error rate (MAE / mean price)",tr_mae_lear:"Benchmark: LEAR MAE",tr_mae_naive:"Benchmark: naive MAE",tr_daily_title:"Daily MAE (mean over 9 areas, JPY/kWh). Area columns: Transformer error",
   date:"Date",naive:"Naive",
   bt_intro:(a,b)=>`Out-of-sample backtest (${a} – ${b}, 365 days). All models use the same information (prices and volumes up to the previous day, calendar, and the weather forecast issued one day ahead) and are not retrained during the test period.`,
-  bt_table_title:"MAE by area (JPY/kWh, lower is better)",bt_table_note:"Bold: lowest error in each column. rMAE: ratio to the naive forecast (same slot one week or one day earlier).",
+  bt_table_title:"MAE by area (JPY/kWh, lower is better)",bt_table_note:"Bold: lowest error in each column. rMAE: ratio to the naive forecast (same slot one week or one day earlier). nMAE: MAE divided by the mean actual price over the test period (%), used instead of MAPE, which blows up in 0.01 JPY slots.",
   bt_chart_title:"MAE by area",
   source:"Price data source: Japan Electric Power Exchange (JEPX)",source_weather:"Weather data: ",
   wk_intro:"Actual area prices and this site's forecast (Transformer) for the latest 7 days with published results, every half hour, for all 9 areas.",
@@ -262,7 +262,7 @@ const T={
   hi_daily_title:"Daily MAE (mean over 9 areas, JPY/kWh)",hi_month_title:"Monthly MAE (JPY/kWh)",hi_month_note:"Click a row to show the month below. Bold: lowest error in each month.",
   hi_detail_title:"Month detail (half-hourly)",hi_err_title:"Forecast error (forecast − actual, JPY/kWh): positive = over-forecast, negative = under-forecast",
   hi_dl:"All areas for this month (actual, forecasts, errors): ",hi_note:"Actual prices: Japan Electric Power Exchange (JEPX). 2025-12-06 to 2026-12-05 is the out-of-sample backtest (ex post); later days are ex-ante forecasts (a few ex-post test runs are marked).",
-  hi_period:"Period",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_days:"Days",hi_month:"Month",hi_mean:"Mean price",hi_src:"Source",hi_all:"All areas",hi_bias:"Mean error (bias)",
+  hi_period:"Period",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer error rate (MAE / mean price)",hi_days:"Days",hi_month:"Month",hi_mean:"Mean price",hi_src:"Source",hi_all:"All areas",hi_bias:"Mean error (bias)",
   wk_mae:"7-day MAE (all areas, JPY/kWh)",wk_mae_area:"weekly MAE",wk_period:"Period",
   src:{live:"Ex ante",expost:"Ex post",backtest:"Backtest",none:"No forecast"},wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
   no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."}
@@ -328,6 +328,7 @@ function renderTrack(){
   st.innerHTML=`<div class="stat"><div class="k">${T[lang].tr_days}</div><div class="v">${t.days.length}</div></div>
     <div class="stat"><div class="k">${T[lang].tr_mae}</div><div class="v">${fmt(t.summary.mae)}</div></div>
     <div class="stat"><div class="k">${T[lang].tr_rmae}</div><div class="v">${fmt(t.summary.rmae,3)}</div></div>
+    ${t.summary.nmae!=null?`<div class="stat"><div class="k">${T[lang].tr_nmae}</div><div class="v">${fmt(100*t.summary.nmae,1)}%</div></div>`:""}
     <div class="stat"><div class="k">${T[lang].tr_mae_lear}</div><div class="v">${fmt(t.summary.mae_lear)}</div></div>
     <div class="stat"><div class="k">${T[lang].tr_mae_naive}</div><div class="v">${fmt(t.summary.mae_naive)}</div></div>`;
   AREAS.forEach((a,i)=>{const b=document.createElement("button");b.textContent=AREA_NAME[lang][i];b.className=a===trArea?"on":"";
@@ -382,6 +383,7 @@ async function renderHistory(){
   document.getElementById("hi-stats").innerHTML=`<div class="stat"><div class="k">${T[lang].hi_period}</div><div class="v" style="font-size:15px">${h.first} – ${h.last}</div></div>
     <div class="stat"><div class="k">${T[lang].hi_days}</div><div class="v">${h.days}</div></div>
     <div class="stat"><div class="k">${T[lang].hi_mae_tf}</div><div class="v">${fmt(h.total.mae_tf)}</div></div>
+    ${h.total.nmae_tf!=null?`<div class="stat"><div class="k">${T[lang].hi_nmae}</div><div class="v">${fmt(100*h.total.nmae_tf,1)}%</div></div>`:""}
     <div class="stat"><div class="k">${T[lang].hi_mae_lear}</div><div class="v" style="color:var(--text);text-shadow:none">${fmt(h.total.mae_lear)}</div></div>
     <div class="stat"><div class="k">${T[lang].hi_mae_naive}</div><div class="v" style="color:var(--text);text-shadow:none">${fmt(h.total.mae_naive)}</div></div>`;
   // 日別
@@ -397,9 +399,9 @@ async function renderHistory(){
     line("Transformer",h.daily.map(d=>d.mae_tf),css("--tf"),{borderWidth:1.5,tension:0})]},options:o}));
   // 月別表
   const tb=document.getElementById("hi-months"); if(!hiMonth)hiMonth=h.months[h.months.length-1].month;
-  tb.innerHTML=`<thead><tr><th>${T[lang].hi_month}</th><th>${T[lang].hi_days}</th><th>${T[lang].hi_mean}</th><th>Transformer</th><th>LEAR</th><th>Naive</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th style="text-align:left">${T[lang].hi_src}</th></tr></thead><tbody>`+
+  tb.innerHTML=`<thead><tr><th>${T[lang].hi_month}</th><th>${T[lang].hi_days}</th><th>${T[lang].hi_mean}</th><th>Transformer</th><th>LEAR</th><th>Naive</th><th>nMAE%</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th style="text-align:left">${T[lang].hi_src}</th></tr></thead><tbody>`+
     h.months.slice().reverse().map(m=>{const b=Math.min(m.mae_tf,m.mae_lear,m.mae_naive),c=v=>v===b?"best":"";
-      return `<tr data-m="${m.month}" class="${m.month===hiMonth?"on":""}"><td>${m.month}</td><td>${m.days}</td><td>${fmt(m.mean)}</td><td class="${c(m.mae_tf)}">${fmt(m.mae_tf)}</td><td class="${c(m.mae_lear)}">${fmt(m.mae_lear)}</td><td class="${c(m.mae_naive)}">${fmt(m.mae_naive)}</td>${AREAS.map(a=>`<td>${fmt(m.mae_area[a])}</td>`).join("")}<td style="text-align:left">${Object.keys(m.sources).map(k=>T[lang].src[k]).join(" / ")}</td></tr>`;}).join("")+"</tbody>";
+      return `<tr data-m="${m.month}" class="${m.month===hiMonth?"on":""}"><td>${m.month}</td><td>${m.days}</td><td>${fmt(m.mean)}</td><td class="${c(m.mae_tf)}">${fmt(m.mae_tf)}</td><td class="${c(m.mae_lear)}">${fmt(m.mae_lear)}</td><td class="${c(m.mae_naive)}">${fmt(m.mae_naive)}</td><td>${fmt(100*m.mae_tf/m.mean,1)}</td>${AREAS.map(a=>`<td>${fmt(m.mae_area[a])}</td>`).join("")}<td style="text-align:left">${Object.keys(m.sources).map(k=>T[lang].src[k]).join(" / ")}</td></tr>`;}).join("")+"</tbody>";
   tb.querySelectorAll("tbody tr").forEach(r=>r.onclick=()=>{hiMonth=r.dataset.m;clearCharts();renderAll();document.getElementById("hi-sel").scrollIntoView({behavior:"smooth",block:"start"});});
   // 月選択・エリア
   const sel=document.getElementById("hi-sel"); sel.innerHTML=h.months.slice().reverse().map(m=>`<option value="${m.month}" ${m.month===hiMonth?"selected":""}>${m.month}</option>`).join("");
@@ -436,10 +438,10 @@ function renderBacktest(){
   const b=DATA.backtest, tb=document.getElementById("bt-table");
   if(!b){tb.innerHTML="";return;}
   document.getElementById("bt-intro").textContent=T[lang].bt_intro(b.test_start,b.test_end);
-  const cols=[...AREAS,"MAE","RMSE","rMAE"], best={};
+  const cols=[...AREAS,"MAE","RMSE","rMAE",...(b.rows[0].nMAE!=null?["nMAE"]:[])], best={};
   cols.forEach(c=>best[c]=Math.min(...b.rows.map(r=>r[c])));
-  tb.innerHTML=`<thead><tr><th>${T[lang].model}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th>MAE</th><th>RMSE</th><th>rMAE</th></tr></thead><tbody>`+
-    b.rows.map(r=>`<tr><td>${r.label[lang]}</td>${cols.map(c=>`<td class="${r[c]===best[c]?"best":""}">${fmt(r[c],c==="rMAE"?3:2)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+  tb.innerHTML=`<thead><tr><th>${T[lang].model}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th>MAE</th><th>RMSE</th><th>rMAE</th>${cols.includes("nMAE")?"<th>nMAE%</th>":""}</tr></thead><tbody>`+
+    b.rows.map(r=>`<tr><td>${r.label[lang]}</td>${cols.map(c=>`<td class="${r[c]===best[c]?"best":""}">${fmt(r[c],c==="rMAE"?3:c==="nMAE"?1:2)}</td>`).join("")}</tr>`).join("")+"</tbody>";
   const show=b.rows.filter(r=>r.chart);
   document.getElementById("bt-legend").innerHTML=show.map(r=>`<span><i class="box" style="background:${css(r.color)}"></i>${r.label[lang]}</span>`).join("");
   charts.push(new Chart(document.getElementById("bt-chart"),{type:"bar",data:{labels:AREA_NAME[lang],

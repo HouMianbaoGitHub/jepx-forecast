@@ -32,7 +32,7 @@ for f in sorted(glob.glob(os.path.join(DOCS, "forecasts", "*.json"))):
         "forecast": j["models"]["transformer"]})
     added.append(t)
 
-if not added:
+if not added and "nmae" in track.get("summary", {}):
     print("新たに採点できる予測はありません。"); sys.exit(0)
 track["days"].sort(key=lambda d: d["date"])
 for d in track["days"][:-KEEP_SERIES]:
@@ -41,6 +41,10 @@ m = lambda k: float(np.mean([d[k] for d in track["days"]]))
 track["summary"] = {"n": len(track["days"]), "first": track["days"][0]["date"], "last": track["days"][-1]["date"],
                     "mae": round(m("mae"), 4), "mae_lear": round(m("mae_lear"), 4), "mae_naive": round(m("mae_naive"), 4),
                     "rmae": round(m("mae") / m("mae_naive"), 4), "rmae_lear": round(m("mae_lear") / m("mae_naive"), 4)}
+# nMAE = 平均絶対誤差 ÷ 同期間の平均実績価格（9 エリア・全コマ）。0.01 円の時間帯で発散する MAPE の代わり
+pm = float(np.mean([AP[idx[d["date"]]].mean() for d in track["days"]]))
+track["summary"].update(mean=round(pm, 4), nmae=round(m("mae") / pm, 4), nmae_lear=round(m("mae_lear") / pm, 4),
+                        nmae_naive=round(m("mae_naive") / pm, 4))
 track["source"] = "JEPX（日本卸電力取引所）スポット市場エリアプライス"
 json.dump(track, open(TR, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print("採点:", ", ".join(added), "| 累計 MAE", track["summary"])
+print("採点:", ", ".join(added) or "（再集計のみ）", "| 累計 MAE", track["summary"])

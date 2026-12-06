@@ -51,6 +51,8 @@ for key, g in D.groupby(D.date.str[:7]):
                  **{k: round(float(g[k].mean()), 3) for k in ["mae_tf", "mae_lear", "mae_naive"]},
                  "mae_area": {a: round(float(np.mean([x[a] for x in g.mae_area])), 3) for a in dt.AREAS}})
 tot = {k: round(float(D[k].mean()), 3) for k in ["mae_tf", "mae_lear", "mae_naive"]}
+tot["mean"] = round(float(D["mean"].mean()), 3)                          # nMAE = MAE ÷ 平均実績価格
+tot.update({f"nmae_{k[4:]}": round(tot[k] / tot["mean"], 4) for k in ["mae_tf", "mae_lear", "mae_naive"]})
 index = {"first": D.date.min(), "last": D.date.max(), "days": len(D), "total": tot,
          "months": summ, "daily": [{k: v for k, v in r.items() if k != "mae_area"} for r in daily],
          "generated_at": str(dt.now_jst())[:19], "source_note": "JEPX（日本卸電力取引所）スポット市場エリアプライス"}

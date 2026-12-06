@@ -14,11 +14,15 @@ ROWS = [("Naive", "Naive（前週/前日の同時刻）", "Naive (same slot, pre
         ("LEAR_weather_fc", "LEAR＋気象予報", "LEAR + weather forecast", "--lear", True),
         ("XGBoost_weather_fc", "XGBoost＋気象予報", "XGBoost + weather forecast", "--xgb", True),
         ("Transformer_weather_fc", "Transformer＋気象予報（本サイトの予測）", "Transformer + weather forecast (this site)", "--tf", True)]
+# nMAE 用：テスト期間の平均実績価格（9 エリア・全コマ）
+dates, AP, _, _ = dt.load_prices()
+tm = (dates >= "2025-12-06") & (dates <= "2026-12-05"); PM = float(AP[tm].mean())
 rows = []
 for key, ja, en, color, chart in ROWS:
     r = {c: round(float(m.loc[key, c]), 4) for c in dt.AREAS + ["MAE", "RMSE", "rMAE"]}
+    r["nMAE"] = round(100 * r["MAE"] / PM, 2)
     r.update(key=key, label={"ja": ja, "en": en}, chart=chart, color=color or "--ref"); rows.append(r)
-json.dump({"test_start": "2025-12-06", "test_end": "2026-12-05", "rows": rows}, open(os.path.join(DOCS, "backtest.json"), "w", encoding="utf-8"),
+json.dump({"test_start": "2025-12-06", "test_end": "2026-12-05", "mean_price": round(PM, 3), "rows": rows}, open(os.path.join(DOCS, "backtest.json"), "w", encoding="utf-8"),
           ensure_ascii=False, indent=1)
 
 METHOD = {
