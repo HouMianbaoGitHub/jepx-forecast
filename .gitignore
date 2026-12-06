@@ -1,0 +1,6 @@
+cache/
+logs/
+__pycache__/
+*.pyc
+research/results/*.npy
+research/results/*.pt

@@ -1,0 +1,4 @@
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+# torch は CPU 版を別途インストール: pip install torch --index-url https://download.pytorch.org/whl/cpu

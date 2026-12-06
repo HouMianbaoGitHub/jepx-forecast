@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JEPX スポット価格 翌日予測 | JEPX Day-ahead Price Forecast</title>
+<meta name="description" content="JEPX スポット市場 9 エリアのエリアプライス翌日予測（研究目的）。予測は市場約定前に公開し、実績で毎日検証します。">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --surface:#ffffff; --surface-2:#f6f7f9; --border:#e3e5e8; --grid:#eceef1;
+  --text:#1c1d1f; --text-2:#5f6368; --accent:#257de0;
+  --fc:#257de0; --act:#1c1d1f; --ref:#a9adb3; --naive:#a9adb3; --lear:#257de0; --xgb:#f47230; --tf:#00b894;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --surface:#191919; --surface-2:#222325; --border:#34363a; --grid:#2c2e31;
+    --text:#efefef; --text-2:#9c9c9c; --accent:#338ced;
+    --fc:#338ced; --act:#efefef; --ref:#6b6f75; --naive:#6b6f75; --lear:#338ced; --xgb:#e76624; --tf:#00a888; }
+}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",system-ui,sans-serif;background:var(--surface);color:var(--text);line-height:1.6}
+header{border-bottom:1px solid var(--border);background:var(--surface)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0 8px}
+h1{font-size:20px;margin:0;font-weight:700}
+.sub{color:var(--text-2);font-size:13px;margin:0 0 4px}
+.lang button,.tabs button,.seg button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text-2);padding:4px 12px;border-radius:6px}
+.lang button.on,.seg button.on{background:var(--text);color:var(--surface);border-color:var(--text)}
+.tabs{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+.tabs button{border:0 !important;border-bottom:2px solid transparent !important;border-radius:0;padding:8px 14px;font-size:14px;background:none}
+.tabs button.on{color:var(--text);border-bottom-color:var(--accent) !important;font-weight:600}
+main{padding:20px 0 48px}
+section{display:none} section.on{display:block}
+.meta{display:flex;flex-wrap:wrap;gap:24px;margin:4px 0 18px}
+.stat{min-width:150px}
+.stat .k{font-size:12px;color:var(--text-2)}
+.stat .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid3>*,.card{min-width:0}
+@media (max-width:860px){.grid3{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.grid3{grid-template-columns:1fr}}
+.card{border:1px solid var(--border);border-radius:10px;padding:12px 14px 8px;background:var(--surface)}
+.card h3{margin:0 0 2px;font-size:14px;display:flex;justify-content:space-between;align-items:baseline}
+.card h3 span{font-weight:400;font-size:12px;color:var(--text-2);font-variant-numeric:tabular-nums}
+.chart{position:relative;height:170px}
+.chart.big{height:340px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--text-2);margin:0 0 12px}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.legend i.dash{border-top-style:dashed}
+.legend i.box{width:12px;height:12px;border:none;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--text-2);font-weight:600;background:var(--surface-2)}
+td.best{font-weight:700}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px}
+.note{font-size:13px;color:var(--text-2)}
+.controls{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
+.prose{max-width:780px} .prose h2{font-size:17px;margin:26px 0 6px} .prose p,.prose li{font-size:14px}
+.warn{border:1px solid var(--border);border-left:4px solid #f2a600;background:var(--surface-2);padding:10px 14px;border-radius:6px;font-size:13px;margin:0 0 18px}
+footer{border-top:1px solid var(--border);padding:18px 0;font-size:12px;color:var(--text-2)}
+a{color:var(--accent)}
+.empty{padding:40px;text-align:center;color:var(--text-2);border:1px dashed var(--border);border-radius:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <div><h1 data-i18n="title"></h1><p class="sub" data-i18n="subtitle"></p></div>
+    <div class="lang"><button data-lang="ja">日本語</button> <button data-lang="en">English</button></div>
+  </div>
+  <nav class="tabs">
+    <button data-tab="forecast" data-i18n="tab_forecast"></button>
+    <button data-tab="track" data-i18n="tab_track"></button>
+    <button data-tab="backtest" data-i18n="tab_backtest"></button>
+    <button data-tab="method" data-i18n="tab_method"></button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+  <!-- 明日の予測 -->
+  <section id="forecast">
+    <div class="warn" data-i18n="disclaimer_short"></div>
+    <div class="warn" id="fc-expost" style="display:none;border-left-color:#ec4647" data-i18n="expost"></div>
+    <div class="meta">
+      <div class="stat"><div class="k" data-i18n="target_date"></div><div class="v" id="fc-target">–</div></div>
+      <div class="stat"><div class="k" data-i18n="issued_at"></div><div class="v" id="fc-issued" style="font-size:16px">–</div></div>
+      <div class="stat"><div class="k" data-i18n="model"></div><div class="v" id="fc-model" style="font-size:16px">–</div></div>
+    </div>
+    <div class="legend"><span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast"></span></span>
+      <span><i class="dash" style="border-color:var(--ref)"></i><span id="lg-ref"></span></span></div>
+    <div class="grid3" id="fc-grid"></div>
+    <p class="note" style="margin-top:14px"><span data-i18n="download"></span>
+      <a id="dl-csv" href="#">CSV</a> · <a id="dl-json" href="#">JSON</a></p>
+  </section>
+
+  <!-- 予測実績 -->
+  <section id="track">
+    <p class="note" data-i18n="track_intro"></p>
+    <div class="meta" id="tr-stats"></div>
+    <div class="controls" id="tr-area"></div>
+    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual"></span></span>
+      <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast"></span></span></div>
+    <div class="card"><div class="chart big"><canvas id="tr-chart"></canvas></div></div>
+    <h3 style="font-size:15px;margin:22px 0 8px" data-i18n="tr_daily_title"></h3>
+    <div class="tablewrap"><table id="tr-table"></table></div>
+  </section>
+
+  <!-- バックテスト -->
+  <section id="backtest">
+    <p class="note" id="bt-intro"></p>
+    <h3 style="font-size:15px;margin:18px 0 8px" data-i18n="bt_table_title"></h3>
+    <div class="tablewrap"><table id="bt-table"></table></div>
+    <p class="note" data-i18n="bt_table_note"></p>
+    <h3 style="font-size:15px;margin:22px 0 8px" data-i18n="bt_chart_title"></h3>
+    <div class="legend" id="bt-legend"></div>
+    <div class="card"><div class="chart big"><canvas id="bt-chart"></canvas></div></div>
+  </section>
+
+  <!-- 手法 -->
+  <section id="method"><div class="prose" id="method-body"></div></section>
+</main>
+
+<footer><div class="wrap">
+  <span data-i18n="source"></span> <a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a> ·
+  <span data-i18n="source_weather"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) ·
+  <a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>
+</div></footer>
+
+<script>
+const AREAS=["Hokkaido","Tohoku","Tokyo","Chubu","Hokuriku","Kansai","Chugoku","Shikoku","Kyushu"];
+const AREA_NAME={ja:["北海道","東北","東京","中部","北陸","関西","中国","四国","九州"],
+                 en:["Hokkaido","Tohoku","Tokyo","Chubu","Hokuriku","Kansai","Chugoku","Shikoku","Kyushu"]};
+const T={
+ ja:{title:"JEPX スポット価格 翌日予測",subtitle:"9 エリアのエリアプライスを毎朝、市場の入札締切（10:00）前に予測・公開し、約定後に実績で検証します。",
+  tab_forecast:"翌日の予測",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",
+  disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
+  target_date:"対象日（受渡日）",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
+  lg_ref:d=>`参考：${d} の実績`,download:"予測値のダウンロード：",avg:"日平均",
+  track_intro:"公開済みの予測（約定前に発行）と、その後に公表された実績価格の比較です。予測は公開後に一切修正しません。",
+  tr_days:"検証済み日数",tr_mae:"Transformer の MAE（円/kWh）",tr_rmae:"Naive 比（rMAE）",tr_mae_lear:"参考：LEAR の MAE",tr_mae_naive:"参考：Naive の MAE",tr_daily_title:"日別の MAE（全 9 エリア平均, 円/kWh）。エリア列は Transformer の誤差",
+  date:"日付",naive:"Naive",
+  bt_intro:(a,b)=>`過去データによる検証（${a} 〜 ${b}，365 日）。各モデルは同じ情報（前日までの価格・約定量、カレンダー、対象日の前日発表の気象予報）だけを使い、テスト期間中は再学習していません。`,
+  bt_table_title:"エリア別 MAE（円/kWh，低いほど良い）",bt_table_note:"太字は各列で最も誤差が小さいモデル。rMAE は Naive（前週または前日の同時刻価格）に対する比率。",
+  bt_chart_title:"エリア別 MAE の比較",
+  source:"価格データ出典：日本卸電力取引所（JEPX）",source_weather:"気象データ：",
+  no_track:"予測の検証結果はまだありません。運用開始後、毎日自動で追加されます。",no_fc:"予測データを読み込めませんでした。",expost:"この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。"},
+ en:{title:"JEPX Day-ahead Price Forecast",subtitle:"Every morning, before the 10:00 JST gate closure, we publish forecasts of all 9 JEPX area prices and score them against the cleared prices.",
+  tab_forecast:"Tomorrow",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",
+  disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
+  target_date:"Delivery date",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
+  lg_ref:d=>`Reference: actual on ${d}`,download:"Download forecasts: ",avg:"daily avg",
+  track_intro:"Published forecasts (issued before market clearing) compared with the prices JEPX later cleared. Forecasts are never revised after publication.",
+  tr_days:"Days scored",tr_mae:"Transformer MAE (JPY/kWh)",tr_rmae:"Relative to naive (rMAE)",tr_mae_lear:"Benchmark: LEAR MAE",tr_mae_naive:"Benchmark: naive MAE",tr_daily_title:"Daily MAE (mean over 9 areas, JPY/kWh). Area columns: Transformer error",
+  date:"Date",naive:"Naive",
+  bt_intro:(a,b)=>`Out-of-sample backtest (${a} – ${b}, 365 days). All models use the same information (prices and volumes up to the previous day, calendar, and the weather forecast issued one day ahead) and are not retrained during the test period.`,
+  bt_table_title:"MAE by area (JPY/kWh, lower is better)",bt_table_note:"Bold: lowest error in each column. rMAE: ratio to the naive forecast (same slot one week or one day earlier).",
+  bt_chart_title:"MAE by area",
+  source:"Price data source: Japan Electric Power Exchange (JEPX)",source_weather:"Weather data: ",
+  no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."}
+};
+let lang=localStorage.getItem("lang")||(navigator.language.startsWith("ja")?"ja":"en");
+const DATA={};
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const slots=[...Array(48)].map((_,i)=>`${String(Math.floor(i/2)).padStart(2,"0")}:${i%2?"30":"00"}`);
+const charts=[];
+const fmt=(x,d=2)=>x==null||isNaN(x)?"–":Number(x).toFixed(d);
+
+Chart.defaults.font.family=getComputedStyle(document.body).fontFamily;
+function baseOpts(yTitle){
+  return {responsive:true,maintainAspectRatio:false,animation:false,
+    interaction:{mode:"index",intersect:false},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)} ${lang==="ja"?"円/kWh":"JPY/kWh"}`}}},
+    scales:{x:{grid:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:7,maxRotation:0}},
+            y:{beginAtZero:true,grid:{color:css("--grid")},border:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:5},
+               title:{display:!!yTitle,text:yTitle,color:css("--text-2")}}}};
+}
+const line=(label,data,color,extra={})=>({label,data,borderColor:color,backgroundColor:color,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:0.15,...extra});
+
+async function load(name){try{const r=await fetch(`data/${name}?t=${Date.now()}`);if(!r.ok)throw 0;return await r.json();}catch(e){return null;}}
+
+function applyI18n(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const v=T[lang][el.dataset.i18n];if(typeof v==="string")el.textContent=v;});
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
+  document.title=T[lang].title;
+}
+function clearCharts(){while(charts.length)charts.pop().destroy();}
+
+function renderForecast(){
+  const f=DATA.forecast, g=document.getElementById("fc-grid"); g.innerHTML="";
+  if(!f){g.innerHTML=`<div class="empty">${T[lang].no_fc}</div>`;return;}
+  document.getElementById("fc-target").textContent=f.target_date;
+  document.getElementById("fc-issued").textContent=f.issued_at.replace("T"," ").slice(0,16);
+  document.getElementById("fc-model").textContent=f.model_label;
+  document.getElementById("fc-expost").style.display=f.ex_ante===false?"":"none";
+  document.getElementById("lg-ref").textContent=T[lang].lg_ref(f.reference_date);
+  document.getElementById("dl-csv").href=`data/forecasts/${f.target_date}.csv`;
+  document.getElementById("dl-json").href=`data/forecasts/${f.target_date}.json`;
+  AREAS.forEach((a,i)=>{
+    const fc=f.forecast[a], ref=f.reference[a]||[];
+    const avg=fc.reduce((s,x)=>s+x,0)/fc.length;
+    const card=document.createElement("div");card.className="card";
+    card.innerHTML=`<h3>${AREA_NAME[lang][i]}<span>${T[lang].avg} ${fmt(avg)} ${lang==="ja"?"円/kWh":"JPY/kWh"}</span></h3><div class="chart"><canvas></canvas></div>`;
+    g.appendChild(card);
+    charts.push(new Chart(card.querySelector("canvas"),{type:"line",data:{labels:slots,datasets:[
+      line(T[lang].lg_forecast,fc,css("--fc")),
+      line(T[lang].lg_ref(f.reference_date),ref,css("--ref"),{borderDash:[4,3],borderWidth:1.5})]},options:baseOpts()}));
+  });
+}
+
+let trArea="Tokyo";
+function renderTrack(){
+  const t=DATA.track, st=document.getElementById("tr-stats"), tb=document.getElementById("tr-table"), ctl=document.getElementById("tr-area");
+  ctl.innerHTML=""; st.innerHTML=""; tb.innerHTML="";
+  if(!t||!t.days||!t.days.length){st.innerHTML=`<div class="empty" style="flex:1">${T[lang].no_track}</div>`;
+    document.getElementById("tr-chart").parentElement.parentElement.style.display="none";return;}
+  document.getElementById("tr-chart").parentElement.parentElement.style.display="";
+  st.innerHTML=`<div class="stat"><div class="k">${T[lang].tr_days}</div><div class="v">${t.days.length}</div></div>
+    <div class="stat"><div class="k">${T[lang].tr_mae}</div><div class="v">${fmt(t.summary.mae)}</div></div>
+    <div class="stat"><div class="k">${T[lang].tr_rmae}</div><div class="v">${fmt(t.summary.rmae,3)}</div></div>
+    <div class="stat"><div class="k">${T[lang].tr_mae_lear}</div><div class="v">${fmt(t.summary.mae_lear)}</div></div>
+    <div class="stat"><div class="k">${T[lang].tr_mae_naive}</div><div class="v">${fmt(t.summary.mae_naive)}</div></div>`;
+  AREAS.forEach((a,i)=>{const b=document.createElement("button");b.textContent=AREA_NAME[lang][i];b.className=a===trArea?"on":"";
+    b.onclick=()=>{trArea=a;clearCharts();renderAll();};ctl.appendChild(b);});
+  const recent=t.days.slice(-30), labels=[], act=[], fc=[];
+  recent.forEach(d=>d.actual[trArea].forEach((v,k)=>{labels.push(`${d.date.slice(5)} ${slots[k]}`);act.push(v);fc.push(d.forecast[trArea][k]);}));
+  charts.push(new Chart(document.getElementById("tr-chart"),{type:"line",data:{labels,datasets:[
+    line(T[lang].lg_actual,act,css("--act"),{borderWidth:1.5}),line(T[lang].lg_forecast,fc,css("--fc"),{borderWidth:1.5})]},
+    options:{...baseOpts(lang==="ja"?"円/kWh":"JPY/kWh"),scales:{...baseOpts().scales,x:{grid:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:10,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,5);}}}}}}));
+  tb.innerHTML=`<thead><tr><th>${T[lang].date}</th><th>Transformer</th><th>LEAR</th><th>${T[lang].naive}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}</tr></thead><tbody>`+
+    t.days.slice().reverse().map(d=>`<tr><td>${d.date}</td><td><b>${fmt(d.mae)}</b></td><td>${fmt(d.mae_lear)}</td><td>${fmt(d.mae_naive)}</td>${AREAS.map(a=>`<td>${fmt(d.mae_area[a])}</td>`).join("")}</tr>`).join("")+"</tbody>";
+}
+
+function renderBacktest(){
+  const b=DATA.backtest, tb=document.getElementById("bt-table");
+  if(!b){tb.innerHTML="";return;}
+  document.getElementById("bt-intro").textContent=T[lang].bt_intro(b.test_start,b.test_end);
+  const cols=[...AREAS,"MAE","RMSE","rMAE"], best={};
+  cols.forEach(c=>best[c]=Math.min(...b.rows.map(r=>r[c])));
+  tb.innerHTML=`<thead><tr><th>${T[lang].model}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th>MAE</th><th>RMSE</th><th>rMAE</th></tr></thead><tbody>`+
+    b.rows.map(r=>`<tr><td>${r.label[lang]}</td>${cols.map(c=>`<td class="${r[c]===best[c]?"best":""}">${fmt(r[c],c==="rMAE"?3:2)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+  const show=b.rows.filter(r=>r.chart);
+  document.getElementById("bt-legend").innerHTML=show.map(r=>`<span><i class="box" style="background:${css(r.color)}"></i>${r.label[lang]}</span>`).join("");
+  charts.push(new Chart(document.getElementById("bt-chart"),{type:"bar",data:{labels:AREA_NAME[lang],
+    datasets:show.map(r=>({label:r.label[lang],data:AREAS.map(a=>r[a]),backgroundColor:css(r.color),borderColor:css("--surface"),borderWidth:2,borderRadius:4,borderSkipped:"bottom"}))},
+    options:(()=>{const o=baseOpts(lang==="ja"?"MAE（円/kWh）":"MAE (JPY/kWh)");o.scales.x.ticks={color:css("--text-2"),autoSkip:false,maxRotation:0};return o;})()}));
+}
+
+function renderMethod(){document.getElementById("method-body").innerHTML=(DATA.method&&DATA.method[lang])||"";}
+
+function renderAll(){applyI18n();clearCharts();renderForecast();renderTrack();renderBacktest();renderMethod();}
+
+function showTab(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+  history.replaceState(null,"",`#${id}`);}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);renderAll();});
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("lang",lang);renderAll();});
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",renderAll);
+
+(async()=>{
+  [DATA.forecast,DATA.track,DATA.backtest,DATA.method]=await Promise.all(
+    ["forecast_latest.json","track_record.json","backtest.json","method.json"].map(load));
+  showTab((location.hash||"#forecast").slice(1)); renderAll();
+})();
+</script>
+</body>
+</html>

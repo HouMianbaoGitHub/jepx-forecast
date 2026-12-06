@@ -1,0 +1,29 @@
+name: weekly-retrain
+# 毎週日曜 JST 03:00 に最新データで再学習（Transformer 3 seeds + LEAR）。
+on:
+  schedule:
+    - cron: "0 18 * * 6"    # 日曜 03:00 JST
+  workflow_dispatch:
+concurrency: { group: pipeline, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Download data once
+        run: python -c "from jepxfc import data as dt; dt.download_jepx(); dt.load_holidays(); dt.weather_history_cached()"
+      - name: Train (parallel processes)
+        run: |
+          N=$(nproc); T=$(( N > 4 ? N / 4 : 1 ))
+          for s in 0 1 2; do python scripts/train.py --no-download --skip-lear --seeds $s --threads $T > train_s$s.log 2>&1 & done
+          python scripts/train.py --no-download --only-lear > train_lear.log 2>&1 &
+          wait
+          tail -n 3 train_*.log
+          ok=1; grep -q "完了" train_lear.log || ok=0
+          for s in 0 1 2; do grep -q "seed $s 完了" train_s$s.log || ok=0; done
+          [ "$ok" = 1 ] || { echo "training failed"; exit 1; }
+      - uses: ./.github/actions/commit
+        with: { message: "train: weekly retrain", paths: "models" }

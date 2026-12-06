@@ -1,0 +1,21 @@
+name: daily-score
+# JEPX の約定結果公表後（JST 10:15〜11:45，13:30）に採点。新しい結果が無ければ何もコミットしない。
+on:
+  schedule:
+    - cron: "15,45 1 * * *"   # 10:15, 10:45 JST
+    - cron: "15,45 2 * * *"   # 11:15, 11:45 JST
+    - cron: "30 4 * * *"      # 13:30 JST
+  workflow_dispatch:
+concurrency: { group: pipeline, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+        with: { torch: "false" }
+      - run: python scripts/score.py
+      - uses: ./.github/actions/commit
+        with: { message: "score: add cleared prices to track record" }

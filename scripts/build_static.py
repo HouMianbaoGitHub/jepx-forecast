@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+"""バックテスト結果と手法説明を docs/data/backtest.json, method.json に書き出す（研究結果が変わった時だけ実行）。"""
+import json, os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import pandas as pd
+from jepxfc import data as dt
+
+R = dt.ROOT; DOCS = os.path.join(R, "docs", "data")
+m = pd.read_csv(os.path.join(R, "research", "results", "metrics.csv"), index_col=0, encoding="utf-8-sig")
+ROWS = [("Naive", "Naive（前週/前日の同時刻）", "Naive (same slot, previous week/day)", "--naive", True),
+        ("LEAR_price", "LEAR（価格のみ）", "LEAR (prices only)", None, False),
+        ("XGBoost_price", "XGBoost（価格のみ）", "XGBoost (prices only)", None, False),
+        ("Transformer_price", "Transformer（価格のみ）", "Transformer (prices only)", None, False),
+        ("LEAR_weather_fc", "LEAR＋気象予報", "LEAR + weather forecast", "--lear", True),
+        ("XGBoost_weather_fc", "XGBoost＋気象予報", "XGBoost + weather forecast", "--xgb", True),
+        ("Transformer_weather_fc", "Transformer＋気象予報（本サイトの予測）", "Transformer + weather forecast (this site)", "--tf", True)]
+rows = []
+for key, ja, en, color, chart in ROWS:
+    r = {c: round(float(m.loc[key, c]), 4) for c in dt.AREAS + ["MAE", "RMSE", "rMAE"]}
+    r.update(key=key, label={"ja": ja, "en": en}, chart=chart, color=color or "--ref"); rows.append(r)
+json.dump({"test_start": "2025-12-06", "test_end": "2026-12-05", "rows": rows}, open(os.path.join(DOCS, "backtest.json"), "w", encoding="utf-8"),
+          ensure_ascii=False, indent=1)
+
+METHOD = {
+"ja": """
+<h2>何を予測しているか</h2>
+<p>JEPX スポット市場（一日前市場）の 9 エリアのエリアプライス（30 分 × 48 コマ）を、受渡日の前日朝（JST 8:30 頃、入札締切 10:00 より前）に予測して公開します。約定結果の公表後、自動で採点し「予測実績」に追加します。公開後の予測は修正しません。</p>
+<h2>使っている情報</h2>
+<ul>
+<li>前日までのエリアプライス・システムプライス・約定量（JEPX）</li>
+<li>カレンダー（曜日、祝日、お盆、年末年始、季節）</li>
+<li>各エリア代表都市の気温・日射量・風速（Open-Meteo）：過去は再解析値、対象日は最新の予報</li>
+</ul>
+<h2>モデル</h2>
+<p><b>Transformer</b>：1 日を 1 トークンとし、過去 28 日＋対象日のトークン列に自己注意（self-attention）をかけ、対象日の 48 コマを同時に出力します。9 エリア共通の 1 モデル（エリア埋め込み付き、約 9 万パラメータ）で、乱数シード 3 つの平均を予測値とします。毎週、直近までのデータで再学習します。</p>
+<p><b>比較用</b>：LEAR（asinh 変換＋Lasso，Lago ほか 2021）と Naive（月・土・日は前週同日、それ以外は前日の同時刻）。</p>
+<h2>バックテストの要点</h2>
+<p>2025-12-06〜2026-12-05 の 365 日で、Transformer＋気象予報の MAE は 2.70 円/kWh（Naive 比 0.72）、LEAR＋気象予報は 2.90 円/kWh。差は Diebold–Mariano 検定で有意（p&lt;0.001）でした。改善は主に日中（8〜17 時）で、日射量と価格の非線形な関係を捉えているためと考えられます。Transformer は過去 28 日を参照し 9 エリアのデータを共有している点も比較モデルと異なり、改善がアーキテクチャ自体によるものかは切り分けていません。</p>
+<h2>限界</h2>
+<ul><li>需給実績・発電計画・燃料価格・連系線の情報は使っていません。</li>
+<li>市場環境が大きく変わる時期（燃料価格の急変、需給ひっ迫）には誤差が大きくなります。</li></ul>
+<h2>免責事項</h2>
+<p>本サイトの予測は研究目的で公開しているものであり、投資・取引その他の判断の助言ではありません。正確性・完全性は保証せず、本サイトの情報に基づく一切の損害について責任を負いません。</p>
+<h2>データ出典</h2>
+<p>価格：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。気象：Open-Meteo（CC BY 4.0）。祝日：内閣府。コードは GitHub で公開しています。</p>
+""",
+"en": """
+<h2>What is forecast</h2>
+<p>The 9 JEPX spot (day-ahead) area prices, 48 half-hour slots, published on the morning before delivery (around 08:30 JST, before the 10:00 gate closure). After JEPX publishes the results, forecasts are scored automatically and added to the track record. Published forecasts are never revised.</p>
+<h2>Inputs</h2>
+<ul><li>Area prices, system price and cleared volume up to the previous day (JEPX)</li>
+<li>Calendar (weekday, national holidays, Obon, New Year, season)</li>
+<li>Temperature, solar irradiance and wind speed at one city per area (Open-Meteo): reanalysis for the past, latest forecast for the delivery day</li></ul>
+<h2>Model</h2>
+<p><b>Transformer</b>: each day is one token; self-attention over the past 28 days plus the delivery-day token outputs all 48 slots at once. One model shared by all 9 areas (area embedding, ~90k parameters); the forecast is the mean of 3 random seeds. Retrained weekly on the latest data.</p>
+<p><b>Benchmarks</b>: LEAR (asinh-transformed Lasso, Lago et al. 2021) and naive (same slot a week earlier on Mon/Sat/Sun, otherwise a day earlier).</p>
+<h2>Backtest highlights</h2>
+<p>Over 365 days (2025-12-06 to 2026-12-05) the Transformer with weather forecasts reached an MAE of 2.70 JPY/kWh (0.72 of naive), versus 2.90 for LEAR with weather. The difference is significant in a Diebold–Mariano test (p&lt;0.001). The gain is concentrated in daytime (08–17h), consistent with a non-linear irradiance–price relation. The Transformer also sees 28 days of history and pools all areas, so the gain is not attributed to the architecture alone.</p>
+<h2>Limitations</h2>
+<ul><li>No information on demand/supply plans, outages, fuel prices or interconnector constraints.</li>
+<li>Errors grow when market conditions shift abruptly (fuel price shocks, supply tightness).</li></ul>
+<h2>Disclaimer</h2>
+<p>Forecasts are published for research purposes only and are not investment or trading advice. No warranty is given and no liability is accepted for any loss arising from their use.</p>
+<h2>Data sources</h2>
+<p>Prices: Japan Electric Power Exchange (JEPX) <a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>. Weather: Open-Meteo (CC BY 4.0). Holidays: Cabinet Office of Japan. Code is open on GitHub.</p>
+"""}
+json.dump(METHOD, open(os.path.join(DOCS, "method.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("backtest.json / method.json を出力しました")

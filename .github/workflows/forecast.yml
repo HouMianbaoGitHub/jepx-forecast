@@ -1,0 +1,19 @@
+name: daily-forecast
+# 毎朝 JST 08:30（予備 09:10）に翌日の予測を発行。締切 09:55 JST を過ぎたら発行しない（スクリプト側で判定）。
+on:
+  schedule:
+    - cron: "30 23 * * *"   # 08:30 JST
+    - cron: "10 0 * * *"    # 09:10 JST（予備）
+  workflow_dispatch:
+concurrency: { group: pipeline, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: python scripts/forecast.py
+      - uses: ./.github/actions/commit
+        with: { message: "forecast: issue next-day forecast" }
