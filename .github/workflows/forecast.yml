@@ -5,6 +5,9 @@ on:
     - cron: "30 23 * * *"   # 08:30 JST
     - cron: "10 0 * * *"    # 09:10 JST（予備）
   workflow_dispatch:
+    inputs:
+      target: { description: "検証用：対象日 YYYY-MM-DD（空欄 = 明日）", required: false, default: "" }
+      force: { description: "検証用：締切後でも発行（ex_ante=false）", type: boolean, default: false }
 concurrency: { group: pipeline, cancel-in-progress: false }
 permissions: { contents: write }
 jobs:
@@ -14,6 +17,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
-      - run: python scripts/forecast.py
+      - run: python scripts/forecast.py ${{ inputs.target != '' && format('--target {0}', inputs.target) || '' }} ${{ inputs.force && '--force' || '' }}
       - uses: ./.github/actions/commit
         with: { message: "forecast: issue next-day forecast" }
