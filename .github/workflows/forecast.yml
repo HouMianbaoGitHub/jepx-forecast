@@ -19,5 +19,6 @@ jobs:
       - uses: ./.github/actions/setup
       - run: python scripts/forecast.py ${{ inputs.target != '' && format('--target {0}', inputs.target) || '' }} ${{ inputs.force && '--force' || '' }}
       - run: python scripts/build_week.py
+      - run: python scripts/build_history.py
       - uses: ./.github/actions/commit
         with: { message: "forecast: issue next-day forecast" }

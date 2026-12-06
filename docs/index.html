@@ -96,6 +96,8 @@ h3.sec::before{content:"## ";color:var(--accent)}
 footer{border-top:1px solid var(--border);padding:18px 0;font-size:12px;color:var(--text-2);font-family:var(--mono)}
 a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decoration:underline}
 .empty{padding:40px;text-align:center;color:var(--text-2);border:1px dashed var(--border);border-radius:6px;font-family:var(--mono)}
+.sel{font-family:var(--mono);font-size:12px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:5px 8px}
+#hi-months tbody tr{cursor:pointer} #hi-months tr.on td{background:rgba(16,185,129,.10)}
 .stack{display:flex;flex-direction:column;gap:10px}
 .chart.wk{height:150px}
 .days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 12px;font-size:11px;text-align:center;font-family:var(--mono)}
@@ -118,8 +120,9 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <button data-tab="forecast" data-n="01" data-i18n="tab_forecast"></button>
     <button data-tab="week" data-n="02" data-i18n="tab_week"></button>
     <button data-tab="track" data-n="03" data-i18n="tab_track"></button>
-    <button data-tab="backtest" data-n="04" data-i18n="tab_backtest"></button>
-    <button data-tab="method" data-n="05" data-i18n="tab_method"></button>
+    <button data-tab="history" data-n="04" data-i18n="tab_history"></button>
+    <button data-tab="backtest" data-n="05" data-i18n="tab_backtest"></button>
+    <button data-tab="method" data-n="06" data-i18n="tab_method"></button>
   </nav>
 </div></header>
 
@@ -164,6 +167,30 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <div class="tablewrap"><table id="tr-table"></table></div>
   </section>
 
+  <!-- 履歴 -->
+  <section id="history">
+    <p class="note" data-i18n="hi_intro"></p>
+    <div class="meta" id="hi-stats"></div>
+    <h3 class="sec" data-i18n="hi_daily_title"></h3>
+    <div class="legend"><span><i style="border-color:var(--tf)"></i>Transformer</span><span><i style="border-color:var(--lear)"></i>LEAR</span>
+      <span><i class="dash" style="border-color:var(--naive)"></i>Naive</span><span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade"></span></span></div>
+    <div class="card"><div class="chart" style="height:220px"><canvas id="hi-daily"></canvas></div></div>
+    <h3 class="sec" data-i18n="hi_month_title"></h3>
+    <div class="tablewrap"><table id="hi-months"></table></div>
+    <p class="note" data-i18n="hi_month_note"></p>
+    <h3 class="sec" data-i18n="hi_detail_title"></h3>
+    <div class="controls"><select id="hi-sel" class="sel"></select><span id="hi-area" class="controls" style="margin:0"></span></div>
+    <div class="meta" id="hi-mstats"></div>
+    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual"></span></span>
+      <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast"></span></span>
+      <span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade"></span></span></div>
+    <div class="card"><div class="chart" style="height:260px"><canvas id="hi-chart"></canvas></div></div>
+    <h3 class="sec" data-i18n="hi_err_title"></h3>
+    <div class="card"><div class="chart" style="height:170px"><canvas id="hi-err"></canvas></div></div>
+    <p class="note" style="margin-top:12px"><span data-i18n="hi_dl"></span> <a href="#" id="hi-csv">CSV</a> · <a href="#" id="hi-json">JSON</a></p>
+    <p class="note" data-i18n="hi_note"></p>
+  </section>
+
   <!-- バックテスト -->
   <section id="backtest">
     <p class="note" id="bt-intro"></p>
@@ -192,7 +219,7 @@ const AREA_NAME={ja:["北海道","東北","東京","中部","北陸","関西","�
                  en:["Hokkaido","Tohoku","Tokyo","Chubu","Hokuriku","Kansai","Chugoku","Shikoku","Kyushu"]};
 const T={
  ja:{title:"JEPX スポット価格 翌日予測",subtitle:"9 エリアのエリアプライスを毎朝、市場の入札締切（10:00）前に予測・公開し、約定後に実績で検証します。",
-  tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",
+  tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
   target_date:"対象日（受渡日）",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
   lg_ref:d=>`参考：${d} の実績`,download:"予測値のダウンロード：",avg:"日平均",
@@ -205,11 +232,16 @@ const T={
   source:"価格データ出典：日本卸電力取引所（JEPX）",source_weather:"気象データ：",
   wk_intro:"実績が公表済みの直近 7 日間について、9 エリアの実績価格と本サイトの予測（Transformer）を 30 分ごとに並べています。",
   wk_shade:"事前予測ではない日（バックテスト・事後計算）",wk_note:"「事前予測」は入札締切（前日 10:00）前に公開したもので、公開後は修正していません。運用開始直後で事前予測が 7 日分に満たない間は、バックテスト（過去データでの検証）または約定後の事後計算で補い、灰色の背景で区別しています。",
+  hi_intro:"これまでの全期間について、実績価格・本サイトの予測（Transformer）・比較モデル（LEAR、Naive）とその誤差を公開しています。月を選ぶと 30 分ごとの値を確認・ダウンロードできます。",
+  hi_daily_title:"日別の MAE（全 9 エリア平均, 円/kWh）",hi_month_title:"月別の MAE（円/kWh）",hi_month_note:"行をクリックすると下に詳細を表示します。太字は各月で最も誤差の小さいモデル。",
+  hi_detail_title:"月の詳細（30 分値）",hi_err_title:"予測誤差（予測 − 実績, 円/kWh）：プラスは高く予測、マイナスは低く予測",
+  hi_dl:"この月の全エリアのデータ（実績・予測・誤差）：",hi_note:"実績価格の出典：日本卸電力取引所（JEPX）。2025-12-06〜2026-12-05 はバックテスト（過去データでの検証・事後）、それ以降は事前予測（一部は事後計算）です。",
+  hi_period:"期間",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_days:"日数",hi_month:"月",hi_mean:"平均価格",hi_src:"出所",hi_all:"全エリア",hi_bias:"平均誤差（バイアス）",
   wk_mae:"7 日間の MAE（全エリア, 円/kWh）",wk_mae_area:"週 MAE",wk_period:"期間",
   src:{live:"事前予測",expost:"事後計算",backtest:"バックテスト",none:"予測なし"},wd:["日","月","火","水","木","金","土"],
   no_track:"予測の検証結果はまだありません。運用開始後、毎日自動で追加されます。",no_fc:"予測データを読み込めませんでした。",expost:"この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。"},
  en:{title:"JEPX Day-ahead Price Forecast",subtitle:"Every morning, before the 10:00 JST gate closure, we publish forecasts of all 9 JEPX area prices and score them against the cleared prices.",
-  tab_forecast:"Tomorrow",tab_week:"Past week",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",
+  tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
   target_date:"Delivery date",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
   lg_ref:d=>`Reference: actual on ${d}`,download:"Download forecasts: ",avg:"daily avg",
@@ -222,6 +254,11 @@ const T={
   source:"Price data source: Japan Electric Power Exchange (JEPX)",source_weather:"Weather data: ",
   wk_intro:"Actual area prices and this site's forecast (Transformer) for the latest 7 days with published results, every half hour, for all 9 areas.",
   wk_shade:"Not an ex-ante forecast (backtest / ex post)",wk_note:"Ex-ante forecasts are published before the 10:00 JST gate closure on the previous day and never revised. Until 7 days of ex-ante forecasts have accumulated, the remaining days are filled with backtest (out-of-sample, historical) or ex-post forecasts, shown on a grey background.",
+  hi_intro:"The full history of actual prices, this site's forecast (Transformer), the benchmarks (LEAR, naive) and their errors. Pick a month to inspect and download the half-hourly values.",
+  hi_daily_title:"Daily MAE (mean over 9 areas, JPY/kWh)",hi_month_title:"Monthly MAE (JPY/kWh)",hi_month_note:"Click a row to show the month below. Bold: lowest error in each month.",
+  hi_detail_title:"Month detail (half-hourly)",hi_err_title:"Forecast error (forecast − actual, JPY/kWh): positive = over-forecast, negative = under-forecast",
+  hi_dl:"All areas for this month (actual, forecasts, errors): ",hi_note:"Actual prices: Japan Electric Power Exchange (JEPX). 2025-12-06 to 2026-12-05 is the out-of-sample backtest (ex post); later days are ex-ante forecasts (a few ex-post test runs are marked).",
+  hi_period:"Period",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_days:"Days",hi_month:"Month",hi_mean:"Mean price",hi_src:"Source",hi_all:"All areas",hi_bias:"Mean error (bias)",
   wk_mae:"7-day MAE (all areas, JPY/kWh)",wk_mae_area:"weekly MAE",wk_period:"Period",
   src:{live:"Ex ante",expost:"Ex post",backtest:"Backtest",none:"No forecast"},wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
   no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."}
@@ -333,6 +370,64 @@ function renderWeek(){
   });
 }
 
+let hiMonth=null, hiArea="Tokyo";
+async function loadMonth(m){DATA.hm=DATA.hm||{}; if(!DATA.hm[m])DATA.hm[m]=await load(`history/${m}.json`); return DATA.hm[m];}
+function srcLabel(src){const c={};src.forEach(x=>c[x]=(c[x]||0)+1);return Object.keys(c).map(k=>T[lang].src[k]).join(" / ");}
+async function renderHistory(){
+  const h=DATA.hist, U=lang==="ja"?"円/kWh":"JPY/kWh"; if(!h)return;
+  document.getElementById("hi-stats").innerHTML=`<div class="stat"><div class="k">${T[lang].hi_period}</div><div class="v" style="font-size:15px">${h.first} – ${h.last}</div></div>
+    <div class="stat"><div class="k">${T[lang].hi_days}</div><div class="v">${h.days}</div></div>
+    <div class="stat"><div class="k">${T[lang].hi_mae_tf}</div><div class="v">${fmt(h.total.mae_tf)}</div></div>
+    <div class="stat"><div class="k">${T[lang].hi_mae_lear}</div><div class="v" style="color:var(--text);text-shadow:none">${fmt(h.total.mae_lear)}</div></div>
+    <div class="stat"><div class="k">${T[lang].hi_mae_naive}</div><div class="v" style="color:var(--text);text-shadow:none">${fmt(h.total.mae_naive)}</div></div>`;
+  // 日別
+  const dl=h.daily.map(d=>d.date), src=h.daily.map(d=>d.source==="live"?"live":"x");
+  const o=baseOpts(U); o.plugins.shade={days:[],n:0};
+  o.scales.x.ticks={color:css("--text-2"),maxTicksLimit:13,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,7);}};
+  o.plugins.tooltip.callbacks.title=it=>`${it[0].label} · ${T[lang].src[h.daily[it[0].dataIndex].source]}`;
+  const dayShade={id:"dayshade",beforeDatasetsDraw(c){const {ctx,chartArea:a,scales:{x}}=c;const st=(x.getPixelForValue(1)-x.getPixelForValue(0))/2;ctx.save();ctx.fillStyle=css("--shade");
+    h.daily.forEach((d,k)=>{if(d.source!=="live"){const p=x.getPixelForValue(k);ctx.fillRect(Math.max(a.left,p-st),a.top,2*st+0.5,a.bottom-a.top);}});ctx.restore();}};
+  charts.push(new Chart(document.getElementById("hi-daily"),{type:"line",plugins:[dayShade],data:{labels:dl,datasets:[
+    line("Naive",h.daily.map(d=>d.mae_naive),css("--naive"),{borderWidth:1,borderDash:[3,3],tension:0}),
+    line("LEAR",h.daily.map(d=>d.mae_lear),css("--lear"),{borderWidth:1.2,tension:0}),
+    line("Transformer",h.daily.map(d=>d.mae_tf),css("--tf"),{borderWidth:1.5,tension:0})]},options:o}));
+  // 月別表
+  const tb=document.getElementById("hi-months"); if(!hiMonth)hiMonth=h.months[h.months.length-1].month;
+  tb.innerHTML=`<thead><tr><th>${T[lang].hi_month}</th><th>${T[lang].hi_days}</th><th>${T[lang].hi_mean}</th><th>Transformer</th><th>LEAR</th><th>Naive</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th style="text-align:left">${T[lang].hi_src}</th></tr></thead><tbody>`+
+    h.months.slice().reverse().map(m=>{const b=Math.min(m.mae_tf,m.mae_lear,m.mae_naive),c=v=>v===b?"best":"";
+      return `<tr data-m="${m.month}" class="${m.month===hiMonth?"on":""}"><td>${m.month}</td><td>${m.days}</td><td>${fmt(m.mean)}</td><td class="${c(m.mae_tf)}">${fmt(m.mae_tf)}</td><td class="${c(m.mae_lear)}">${fmt(m.mae_lear)}</td><td class="${c(m.mae_naive)}">${fmt(m.mae_naive)}</td>${AREAS.map(a=>`<td>${fmt(m.mae_area[a])}</td>`).join("")}<td style="text-align:left">${Object.keys(m.sources).map(k=>T[lang].src[k]).join(" / ")}</td></tr>`;}).join("")+"</tbody>";
+  tb.querySelectorAll("tbody tr").forEach(r=>r.onclick=()=>{hiMonth=r.dataset.m;clearCharts();renderAll();document.getElementById("hi-sel").scrollIntoView({behavior:"smooth",block:"start"});});
+  // 月選択・エリア
+  const sel=document.getElementById("hi-sel"); sel.innerHTML=h.months.slice().reverse().map(m=>`<option value="${m.month}" ${m.month===hiMonth?"selected":""}>${m.month}</option>`).join("");
+  sel.onchange=()=>{hiMonth=sel.value;clearCharts();renderAll();};
+  const ac=document.getElementById("hi-area"); ac.innerHTML="";
+  AREAS.forEach((a,i)=>{const b=document.createElement("button");b.textContent=AREA_NAME[lang][i];b.className=a===hiArea?"on":"";b.onclick=()=>{hiArea=a;clearCharts();renderAll();};ac.appendChild(b);});
+  const M=await loadMonth(hiMonth); if(!M)return;
+  const A=M.areas[hiArea], n=A.actual.length, err=A.tf.map((v,k)=>v==null?null:+(v-A.actual[k]).toFixed(2));
+  const mae=x=>x.reduce((s,v,k)=>s+Math.abs(v-A.actual[k]),0)/n, bias=err.reduce((s,v)=>s+v,0)/n;
+  document.getElementById("hi-mstats").innerHTML=[["Transformer MAE",mae(A.tf),true],["LEAR MAE",mae(A.lear)],["Naive MAE",mae(A.naive)],[T[lang].hi_bias,bias]].map(([k,v,hl])=>
+    `<div class="stat"><div class="k">${AREA_CODE[AREAS.indexOf(hiArea)]} · ${k}</div><div class="v" ${hl?"":'style="color:var(--text);text-shadow:none"'}>${(k===T[lang].hi_bias&&v>0?"+":"")+fmt(v)}</div></div>`).join("");
+  const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`, labels=[]; M.dates.forEach(d=>slots.forEach(s=>labels.push(`${md(d)} ${s}`)));
+  const tick={color:css("--text-2"),autoSkip:false,maxRotation:0,callback:(v,k)=>(k%48===24&&(Math.floor(k/48)%Math.ceil(M.dates.length/10)===0))?labels[k].split(" ")[0]:""};
+  const grid={display:true,drawTicks:false,color:c=>c.index%48===0&&c.index>0?css("--grid"):"transparent"};
+  const o1=baseOpts(U); o1.plugins.shade={days:M.source,n,color:css("--shade")}; o1.scales.x={grid,ticks:tick};
+  o1.plugins.tooltip.callbacks.title=it=>`${it[0].label} · ${T[lang].src[M.source[Math.floor(it[0].dataIndex/48)]]}`;
+  charts.push(new Chart(document.getElementById("hi-chart"),{type:"line",plugins:[shadePlugin],data:{labels,datasets:[
+    line(T[lang].lg_actual,A.actual,css("--act"),{borderWidth:1.2,tension:0}),line(T[lang].lg_forecast,A.tf,css("--fc"),{borderWidth:1.2,tension:0})]},options:o1}));
+  const o2=baseOpts(U); o2.scales.y.beginAtZero=false; o2.scales.x={grid,ticks:tick}; o2.plugins.shade={days:M.source,n,color:css("--shade")};
+  o2.plugins.tooltip.callbacks.title=o1.plugins.tooltip.callbacks.title;
+  charts.push(new Chart(document.getElementById("hi-err"),{type:"bar",plugins:[shadePlugin],data:{labels,datasets:[{label:lang==="ja"?"誤差":"Error",data:err,
+    backgroundColor:err.map(v=>v>=0?css("--lear"):css("--xgb")),borderWidth:0,barPercentage:1,categoryPercentage:1}]},options:o2}));
+  // ダウンロード
+  document.getElementById("hi-json").href=`data/history/${hiMonth}.json`;
+  document.getElementById("hi-csv").onclick=e=>{e.preventDefault();
+    const rows=["date,time,area,source,actual,transformer,lear,naive,error_transformer"];
+    M.dates.forEach((d,di)=>AREAS.forEach(a=>{const X=M.areas[a];for(let s=0;s<48;s++){const k=di*48+s;
+      rows.push([d,slots[s],a,M.source[di],X.actual[k],X.tf[k],X.lear[k],X.naive[k],(X.tf[k]-X.actual[k]).toFixed(2)].join(","));}}));
+    const blob=new Blob(["# source of actual prices: JEPX (Japan Electric Power Exchange); forecasts: jepx-forecast\n"+rows.join("\n")],{type:"text/csv"});
+    const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=`jepx_history_${hiMonth}.csv`;l.click();URL.revokeObjectURL(u);};
+}
+
 function renderBacktest(){
   const b=DATA.backtest, tb=document.getElementById("bt-table");
   if(!b){tb.innerHTML="";return;}
@@ -356,7 +451,7 @@ function renderStatus(){
   el.innerHTML=(f.ex_ante===false?`<span class="live" style="color:var(--warn);text-shadow:none">EX-POST</span>`:`<span class="live">${L.live}</span>`)+`<span>${L.tg} <b>${f.target_date}</b></span><span>${L.is} <b>${f.issued_at.replace("T"," ").slice(0,16)} JST</b></span>`+
     `<span>${L.md} <b>${f.model_label}</b></span><span>${L.sc} <b>${t&&t.days?t.days.length:0}${L.d}</b></span><span>${L.nx} <b>08:30 JST</b></span>`;
 }
-function renderAll(){applyI18n();renderStatus();clearCharts();renderForecast();renderWeek();renderTrack();renderBacktest();renderMethod();}
+function renderAll(){applyI18n();renderStatus();clearCharts();renderForecast();renderWeek();renderTrack();renderHistory();renderBacktest();renderMethod();}
 
 function showTab(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
@@ -365,8 +460,8 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.da
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("lang",lang);renderAll();});
 
 (async()=>{
-  [DATA.forecast,DATA.week,DATA.track,DATA.backtest,DATA.method]=await Promise.all(
-    ["forecast_latest.json","recent_week.json","track_record.json","backtest.json","method.json"].map(load));
+  [DATA.forecast,DATA.week,DATA.track,DATA.backtest,DATA.method,DATA.hist]=await Promise.all(
+    ["forecast_latest.json","recent_week.json","track_record.json","backtest.json","method.json","history/index.json"].map(load));
   showTab((location.hash||"#forecast").slice(1)); renderAll();
 })();
 </script>

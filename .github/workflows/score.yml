@@ -18,5 +18,6 @@ jobs:
         with: { torch: "false" }
       - run: python scripts/score.py
       - run: python scripts/build_week.py
+      - run: python scripts/build_history.py
       - uses: ./.github/actions/commit
         with: { message: "score: add cleared prices to track record" }
