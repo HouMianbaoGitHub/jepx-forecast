@@ -96,6 +96,13 @@ h3.sec::before{content:"## ";color:var(--accent)}
 .warn{border:1px solid var(--border);border-left:3px solid var(--warn);background:var(--surface);padding:9px 14px;border-radius:4px;font-size:12px;margin:0 0 14px;color:var(--text-2)}
 .warn::before{content:"[!] ";font-family:var(--mono);color:var(--warn);font-weight:700}
 .warn.bad{border-left-color:var(--bad)} .warn.bad::before{color:var(--bad)}
+.sig{float:right;color:var(--dim);font-size:11px;text-decoration:none;opacity:.45;transition:opacity .3s}
+.sig .a{display:inline-block;max-width:0;overflow:hidden;white-space:nowrap;vertical-align:bottom;transition:max-width .6s steps(8)}
+.sig:hover{opacity:1;color:var(--text-2);text-decoration:none} .sig:hover .a{max-width:8em;color:var(--neon)}
+#egg{position:fixed;right:18px;bottom:18px;z-index:60;font-family:var(--mono);font-size:12px;line-height:1.7;background:rgba(7,9,13,.96);
+  border:1px solid var(--accent);border-radius:4px;padding:10px 14px;color:var(--text);box-shadow:0 0 24px rgba(16,185,129,.25);
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s,transform .3s}
+#egg.on{opacity:1;transform:none} #egg .g{color:var(--neon)} #egg .m{color:var(--dim)}
 footer{border-top:1px solid var(--border);padding:18px 0;font-size:12px;color:var(--text-2);font-family:var(--mono)}
 a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decoration:underline}
 .empty{padding:40px;text-align:center;color:var(--text-2);border:1px dashed var(--border);border-radius:6px;font-family:var(--mono)}
@@ -214,7 +221,9 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
   <span data-i18n="source"></span> <a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a> ·
   <span data-i18n="source_weather"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) ·
   <a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>
+  <a class="sig" href="https://github.com/HouMianbaoGitHub" target="_blank" rel="noopener" aria-label="whoami"><span class="q">$ whoami</span><span class="a"> → 扫地僧</span></a>
 </div></footer>
+<div id="egg" role="status" aria-live="polite"></div>
 
 <script>
 const AREAS=["Hokkaido","Tohoku","Tokyo","Chubu","Hokuriku","Kansai","Chugoku","Shikoku","Kyushu"];
@@ -462,6 +471,16 @@ function showTab(id){document.querySelectorAll("section").forEach(s=>s.classList
   history.replaceState(null,"",`#${id}`);}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);renderAll();});
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("lang",lang);renderAll();});
+
+// 扫地僧
+console.log("%c\n       ||\n       ||\n       ||        jepx-forecast\n       ||        sweeping prices since 2026\n      /||\\\n     //||\\\\\n    ///||\\\\\\\n","color:#3dffa8;font-family:monospace");
+console.log("%c$ whoami\n%c扫地僧 · HouMianbao  —  https://github.com/HouMianbaoGitHub\n%c// 欢迎来看源码。The code is open: https://github.com/HouMianbaoGitHub/jepx-forecast",
+  "color:#7d8a99;font-family:monospace","color:#3dffa8;font-family:monospace;font-size:13px","color:#4b5663;font-family:monospace");
+(()=>{let buf="",t=null;const egg=document.getElementById("egg");
+  document.addEventListener("keydown",e=>{if(e.target.closest&&e.target.closest("input,select,textarea"))return;
+    buf=(buf+(e.key||"")).slice(-6).toLowerCase();
+    if(buf==="whoami"){egg.innerHTML='<span class="m">$</span> whoami<br><span class="g">扫地僧</span> <span class="m">· HouMianbao</span><br><span class="m">// 扫地十年，略懂电价。</span>';
+      egg.classList.add("on");clearTimeout(t);t=setTimeout(()=>egg.classList.remove("on"),5000);}});})();
 
 (async()=>{
   [DATA.forecast,DATA.week,DATA.track,DATA.backtest,DATA.method,DATA.hist]=await Promise.all(
