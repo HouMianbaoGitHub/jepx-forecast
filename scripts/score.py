@@ -32,8 +32,8 @@ for f in sorted(glob.glob(os.path.join(DOCS, "forecasts", "*.json"))):
         "forecast": j["models"]["transformer"]})
     added.append(t)
 
-if not added and "nmae" in track.get("summary", {}):
-    print("新たに採点できる予測はありません。"); sys.exit(0)
+if not track["days"] or (not added and "nmae" in track.get("summary", {})):
+    print("新たに採点できる予測はありません。"); sys.exit(0)        # 締切前に発行された予測がまだ無いときも正常終了
 track["days"].sort(key=lambda d: d["date"])
 for d in track["days"][:-KEEP_SERIES]:
     d.pop("actual", None); d.pop("forecast", None)
