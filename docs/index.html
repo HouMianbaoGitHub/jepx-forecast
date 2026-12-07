@@ -109,6 +109,14 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 .days div.shade{background:var(--surface-2)}
 .days b{display:block;font-size:12px;color:var(--text);font-weight:500}
 .days span{color:var(--text-2)}
+.hm{display:grid;grid-template-columns:62px repeat(48,minmax(0,1fr)) minmax(120px,170px);gap:1px 1px;align-items:center;font-family:var(--mono);font-size:11px}
+.hm .lb{color:var(--text);font-family:var(--sans);font-size:12px;padding-right:6px}
+.hm .c{height:15px;background:var(--surface-2)}
+.hm .c.w{background:var(--warn)} .hm .c.h{background:var(--bad)}
+.hm .sm{color:var(--text-2);padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm .sm b{color:var(--text);font-weight:500}
+.hm .ax{color:var(--dim);font-size:10px;grid-column:span 6}
+@media (max-width:760px){.hm{grid-template-columns:44px repeat(48,minmax(0,1fr))}.hm .sm,.hm .axr{display:none}}
 </style>
 </head>
 <body>
@@ -139,6 +147,14 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
       <div class="stat"><div class="k" data-i18n="target_date"></div><div class="v" id="fc-target">–</div></div>
       <div class="stat"><div class="k" data-i18n="issued_at"></div><div class="v" id="fc-issued" style="font-size:16px">–</div></div>
       <div class="stat"><div class="k" data-i18n="model"></div><div class="v" id="fc-model" style="font-size:16px">–</div></div>
+    </div>
+    <div id="fc-spike" style="display:none;margin:0 0 20px">
+      <h3 class="sec" id="sp-title"></h3>
+      <div class="legend"><span><i class="box" style="background:var(--bad);border-color:var(--bad)"></i><span id="sp-lg-h"></span></span>
+        <span><i class="box" style="background:var(--warn);border-color:var(--warn)"></i><span id="sp-lg-w"></span></span>
+        <span><i class="box" style="background:var(--surface-2)"></i><span id="sp-lg-n"></span></span></div>
+      <div class="card" style="padding:12px 14px"><div class="hm" id="sp-grid"></div></div>
+      <p class="note" id="sp-note" style="margin-top:8px"></p>
     </div>
     <div class="legend"><span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast"></span></span>
       <span><i class="dash" style="border-color:var(--ref)"></i><span id="lg-ref"></span></span></div>
@@ -226,7 +242,10 @@ const T={
   tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
   target_date:"対象日（受渡日）",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
-  lg_ref:d=>`参考：${d} の実績`,download:"予測値のダウンロード：",avg:"日平均",
+  lg_ref:d=>`参考：${d} の実績`,
+  sp_title:t=>`高価格アラート：${t} 円/kWh 以上になる確率`,sp_lg_h:p=>`${p}% 以上（高い）`,sp_lg_w:(a,b)=>`${a}〜${b}%（注意）`,sp_lg_n:p=>`${p}% 未満`,
+  sp_none:"アラートなし",sp_watch:"注意",sp_max:"最大",
+  sp_note:e=>`過去 1 年のバックテスト（〜${e.test_end}，30 円以上のコマは全体の ${(e.rate*100).toFixed(1)}%）：AUC ${e.auc.toFixed(2)}。確率 50% 以上で警告した場合、的中率 ${Math.round(e.precision*100)}%、高価格コマの捕捉率 ${Math.round(e.recall*100)}%。価格の水準ではなく「高くなる可能性」の参考情報です。`,download:"予測値のダウンロード：",avg:"日平均",
   track_intro:"公開済みの予測（約定前に発行）と、その後に公表された実績価格の比較です。予測は公開後に一切修正しません。",
   tr_days:"検証済み日数",tr_mae:"Transformer の MAE（円/kWh）",tr_rmae:"Naive 比（rMAE）",tr_nmae:"誤差率（MAE ÷ 平均価格）",tr_mae_lear:"参考：LEAR の MAE",tr_mae_naive:"参考：Naive の MAE",tr_daily_title:"日別の MAE（全 9 エリア平均, 円/kWh）。エリア列は Transformer の誤差",
   date:"日付",naive:"Naive",
@@ -248,7 +267,10 @@ const T={
   tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
   target_date:"Delivery date",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
-  lg_ref:d=>`Reference: actual on ${d}`,download:"Download forecasts: ",avg:"daily avg",
+  lg_ref:d=>`Reference: actual on ${d}`,
+  sp_title:t=>`High-price alert: probability of ≥ ${t} JPY/kWh`,sp_lg_h:p=>`≥ ${p}% (high)`,sp_lg_w:(a,b)=>`${a}–${b}% (watch)`,sp_lg_n:p=>`< ${p}%`,
+  sp_none:"No alert",sp_watch:"watch",sp_max:"max",
+  sp_note:e=>`One-year backtest (to ${e.test_end}; slots ≥ 30 JPY were ${(e.rate*100).toFixed(1)}% of all): AUC ${e.auc.toFixed(2)}. Alerting at ≥ 50% probability, ${Math.round(e.precision*100)}% of alerts were correct and ${Math.round(e.recall*100)}% of high-price slots were caught. This indicates the chance of a high price, not its level.`,download:"Download forecasts: ",avg:"daily avg",
   track_intro:"Published forecasts (issued before market clearing) compared with the prices JEPX later cleared. Forecasts are never revised after publication.",
   tr_days:"Days scored",tr_mae:"Transformer MAE (JPY/kWh)",tr_rmae:"Relative to naive (rMAE)",tr_nmae:"Error rate (MAE / mean price)",tr_mae_lear:"Benchmark: LEAR MAE",tr_mae_naive:"Benchmark: naive MAE",tr_daily_title:"Daily MAE (mean over 9 areas, JPY/kWh). Area columns: Transformer error",
   date:"Date",naive:"Naive",
@@ -306,6 +328,7 @@ function renderForecast(){
   document.getElementById("lg-ref").textContent=T[lang].lg_ref(f.reference_date);
   document.getElementById("dl-csv").href=`data/forecasts/${f.target_date}.csv`;
   document.getElementById("dl-json").href=`data/forecasts/${f.target_date}.json`;
+  renderSpike(f);
   AREAS.forEach((a,i)=>{
     const fc=f.forecast[a], ref=f.reference[a]||[];
     const avg=fc.reduce((s,x)=>s+x,0)/fc.length;
@@ -316,6 +339,28 @@ function renderForecast(){
       line(T[lang].lg_forecast,fc,css("--fc")),
       line(T[lang].lg_ref(f.reference_date),ref,css("--ref"),{borderDash:[4,3],borderWidth:1.5})]},options:baseOpts()}));
   });
+}
+
+function spans(idx){const out=[];idx.forEach(k=>{const l=out[out.length-1];if(l&&l[1]===k-1)l[1]=k;else out.push([k,k]);});
+  return out.map(([a,b])=>`${slots[a]}–${b===47?"24:00":slots[b+1]}`);}
+function renderSpike(f){
+  const box=document.getElementById("fc-spike"), sp=f.spike;
+  if(!sp){box.style.display="none";return;} box.style.display="";
+  const hi=sp.levels.high, wa=sp.levels.watch, L=T[lang], pc=x=>Math.round(x*100);
+  document.getElementById("sp-title").textContent=L.sp_title(sp.threshold);
+  document.getElementById("sp-lg-h").textContent=L.sp_lg_h(pc(hi));
+  document.getElementById("sp-lg-w").textContent=L.sp_lg_w(pc(wa),pc(hi));
+  document.getElementById("sp-lg-n").textContent=L.sp_lg_n(pc(wa));
+  let h="";
+  AREAS.forEach((a,i)=>{const p=sp.prob[a];
+    h+=`<div class="lb">${AREA_NAME[lang][i]}</div>`;
+    p.forEach((x,k)=>{h+=`<div class="c ${x>=hi?"h":x>=wa?"w":""}" title="${AREA_NAME[lang][i]} ${slots[k]}  ${pc(x)}%"></div>`;});
+    const H=p.map((x,k)=>x>=hi?k:-1).filter(k=>k>=0), W=p.map((x,k)=>x>=wa?k:-1).filter(k=>k>=0), mx=Math.max(...p);
+    const txt=H.length?`<b>${spans(H).join(", ")}</b>`:W.length?`${L.sp_watch} ${spans(W).join(", ")}`:L.sp_none;
+    h+=`<div class="sm" title="${spans(W).join(", ")}">${txt} · ${L.sp_max} ${pc(mx)}%</div>`;});
+  h+=`<div></div>`+["00","06","12","18","00","06","12","18"].slice(0,4).map(t=>`<div class="ax" style="grid-column:span 12">${t}:00</div>`).join("")+`<div class="axr"></div>`;
+  document.getElementById("sp-grid").innerHTML=h;
+  document.getElementById("sp-note").textContent=sp.eval?L.sp_note(sp.eval):"";
 }
 
 let trArea="Tokyo";

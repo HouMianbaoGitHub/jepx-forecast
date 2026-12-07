@@ -40,6 +40,8 @@ METHOD = {
 <p><b>比較用</b>：LEAR（asinh 変換＋Lasso，Lago ほか 2021）と Naive（月・土・日は前週同日、それ以外は前日の同時刻）。</p>
 <h2>バックテストの要点</h2>
 <p>2025-12-06〜2026-12-05 の 365 日で、Transformer＋気象予報の MAE は 2.70 円/kWh（Naive 比 0.72）、LEAR＋気象予報は 2.90 円/kWh。差は Diebold–Mariano 検定で有意（p&lt;0.001）でした。改善は主に日中（8〜17 時）で、日射量と価格の非線形な関係を捉えているためと考えられます。Transformer は過去 28 日を参照し 9 エリアのデータを共有している点も比較モデルと異なり、改善がアーキテクチャ自体によるものかは切り分けていません。</p>
+<h2>高価格アラート</h2>
+<p>各エリア・各コマについて、スポット価格が 30 円/kWh 以上になる確率を XGBoost の分類モデルで推定し、50% 以上を「高い」、20〜50% を「注意」として表示します。入力は毎朝の予測時点で必ず得られる情報だけです：Transformer の予測値（当該コマ、当日のエリア平均・最大、全国）、前日・前週同時刻の価格、直近 7 日・28 日の平均価格、直近 7 日に 30 円以上となった頻度、カレンダー。学習には 2021-12〜2026-12 の Transformer のアウトオブサンプル予測を使いました。1 年間のバックテスト（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）では AUC 0.97、確率 50% 以上で警告した場合の的中率 80%、高価格コマの捕捉率 61% で、確率はおおむね実際の頻度と一致しました。高価格がまれな時期（2025 年は 0.6%）には捕捉率が下がります。価格がどこまで上がるかではなく「高くなる可能性」を示す参考情報です。</p>
 <h2>限界</h2>
 <ul><li>需給実績・発電計画・燃料価格・連系線の情報は使っていません。</li>
 <li>市場環境が大きく変わる時期（燃料価格の急変、需給ひっ迫）には誤差が大きくなります。</li></ul>
@@ -60,6 +62,8 @@ METHOD = {
 <p><b>Benchmarks</b>: LEAR (asinh-transformed Lasso, Lago et al. 2021) and naive (same slot a week earlier on Mon/Sat/Sun, otherwise a day earlier).</p>
 <h2>Backtest highlights</h2>
 <p>Over 365 days (2025-12-06 to 2026-12-05) the Transformer with weather forecasts reached an MAE of 2.70 JPY/kWh (0.72 of naive), versus 2.90 for LEAR with weather. The difference is significant in a Diebold–Mariano test (p&lt;0.001). The gain is concentrated in daytime (08–17h), consistent with a non-linear irradiance–price relation. The Transformer also sees 28 days of history and pools all areas, so the gain is not attributed to the architecture alone.</p>
+<h2>High-price alert</h2>
+<p>For each area and slot, an XGBoost classifier estimates the probability that the spot price reaches 30 JPY/kWh or more; ≥ 50% is shown as “high” and 20–50% as “watch”. It only uses information available every morning at forecast time: the Transformer forecast (the slot, the area’s daily mean and maximum, the national level), prices for the same slot one day and one week earlier, 7- and 28-day mean prices, the share of slots at or above 30 JPY over the last 7 days, and the calendar. It was trained on out-of-sample Transformer forecasts from 2021-12 to 2026-12. In a one-year backtest (2025-12-06 to 2026-12-05; 8.2% of slots were at or above 30 JPY) the AUC was 0.97; alerting at ≥ 50% probability, 80% of alerts were correct and 61% of high-price slots were caught, and the probabilities matched observed frequencies well. When high prices are rare (0.6% of slots in 2025) fewer of them are caught. The alert indicates the chance of a high price, not how high it will go.</p>
 <h2>Limitations</h2>
 <ul><li>No information on demand/supply plans, outages, fuel prices or interconnector constraints.</li>
 <li>Errors grow when market conditions shift abruptly (fuel price shocks, supply tightness).</li></ul>

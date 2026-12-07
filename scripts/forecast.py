@@ -54,10 +54,25 @@ d = len(dx) - 1
 TOK = md.tokens(APx, SPx, Vx, WN, CAL, st); FUT = md.future_tokens(TOK)
 states = [torch.load(p, map_location="cpu") for p in sorted(glob.glob(os.path.join(md.MODELS, "tf_s*.pt")))]
 lear = dict(np.load(os.path.join(md.MODELS, "lear.npz")))
-preds = {"transformer": md.predict_transformer(states, TOK, FUT, d, st),
+tf_raw = md.predict_transformer(states, TOK, FUT, d, st)
+preds = {"transformer": tf_raw,
          "lear": md.predict_lear(lear, APx, SPx, Vx, CAL, WN, d),
          "naive": md.predict_naive(APx, dx, d)}
 preds = {m: np.clip(p, 0.01, None) for m, p in preds.items()}        # JEPX の下限 0.01 円
+# 高価格アラート：各コマが閾値（30 円/kWh）以上になる確率。モデルが無い・失敗した場合は省略し、予測の発行は止めない。
+spike_out, spike_p = None, None
+try:
+    from jepxfc import spike
+    sm, smeta = spike.load(md.MODELS)
+    if sm is not None:
+        spike_p = spike.predict(sm, spike.features(APx, CAL, dx.month.values, tf_raw, d)).reshape(dt.NA, dt.S)
+        k = max(smeta["eval"]); ev = smeta["eval"][k]; hi = smeta["alert_levels"]["high"]
+        spike_out = {"threshold": smeta["threshold_jpy"], "levels": smeta["alert_levels"],
+                     "prob": {a: [round(float(x), 3) for x in spike_p[i]] for i, a in enumerate(dt.AREAS)},
+                     "eval": {"test_end": k, "auc": round(ev["auc"], 3), "bss": round(ev["bss"], 3), "rate": round(ev["rate"], 4),
+                              "precision": round(ev[f"alert{hi}"]["precision"], 3), "recall": round(ev[f"alert{hi}"]["recall"], 3)}}
+except Exception as e:
+    print(f"高価格アラートを省略しました：{e}")
 as_dict = lambda p: {a: [round(float(x), 2) for x in p[i]] for i, a in enumerate(dt.AREAS)}
 info = json.load(open(os.path.join(md.MODELS, "train_info.json")))
 
@@ -66,16 +81,19 @@ out = {"target_date": tstr, "issued_at": str(now)[:19], "ex_ante": bool(ex_ante)
        "model_label": f"Transformer ×{len(states)}",
        "trained_through": info.get("val_end"), "unit": "JPY/kWh",
        "models": {m: as_dict(p) for m, p in preds.items()}}
+if spike_out: out["spike"] = spike_out
 json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 with open(os.path.join(FCDIR, f"{tstr}.csv"), "w", newline="", encoding="utf-8") as f:
-    w = csv.writer(f); w.writerow(["date", "slot", "time", "area", "transformer", "lear", "naive"])
+    w = csv.writer(f); w.writerow(["date", "slot", "time", "area", "transformer", "lear", "naive"] + (["p_ge30"] if spike_p is not None else []))
     for i, a in enumerate(dt.AREAS):
         for s in range(dt.S):
             w.writerow([tstr, s + 1, f"{s // 2:02d}:{30 * (s % 2):02d}", a] +
-                       [round(float(preds[m][i, s]), 2) for m in ["transformer", "lear", "naive"]])
+                       [round(float(preds[m][i, s]), 2) for m in ["transformer", "lear", "naive"]] +
+                       ([round(float(spike_p[i, s]), 3)] if spike_p is not None else []))
 if ex_ante or not os.path.exists(os.path.join(DOCS, "forecast_latest.json")):
     latest = {"target_date": tstr, "issued_at": out["issued_at"], "model_label": out["model_label"], "ex_ante": out["ex_ante"],
               "forecast": out["models"]["transformer"], "lear": out["models"]["lear"],
               "reference_date": str(prev.date()), "reference": as_dict(AP[-1])}
+    if spike_out: latest["spike"] = spike_out
     json.dump(latest, open(os.path.join(DOCS, "forecast_latest.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print(f"{tstr} 予測発行（ex_ante={ex_ante}）：全エリア平均 {preds['transformer'].mean():.2f} 円/kWh")

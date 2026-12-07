@@ -2,3 +2,4 @@ numpy>=1.24
 pandas>=2.0
 scikit-learn>=1.3
 # torch は CPU 版を別途インストール: pip install torch --index-url https://download.pytorch.org/whl/cpu
+xgboost-cpu==3.4.1   # 高価格アラート（models/spike_xgb.json）。学習時と同じ版に固定（版が違うと確率がずれる）
