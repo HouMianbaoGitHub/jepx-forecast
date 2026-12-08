@@ -1,10 +1,8 @@
 name: daily-score
-# JEPX の約定結果公表後（JST 10:15〜11:45，13:30）に採点。新しい結果が無ければ何もコミットしない。
+# JEPX の約定結果公表後に採点（JST 10:17〜17:47 に 30 分おき；schedule の遅延・欠落対策）。新しい結果が無ければ何もコミットしない。
 on:
   schedule:
-    - cron: "15,45 1 * * *"   # 10:15, 10:45 JST
-    - cron: "15,45 2 * * *"   # 11:15, 11:45 JST
-    - cron: "30 4 * * *"      # 13:30 JST
+    - cron: "17,47 1-8 * * *"   # 10:17〜17:47 JST
   workflow_dispatch:
 concurrency: { group: pipeline, cancel-in-progress: false }
 permissions: { contents: write }

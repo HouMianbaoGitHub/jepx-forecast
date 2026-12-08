@@ -1,9 +1,10 @@
 name: daily-forecast
-# 毎朝 JST 08:30（予備 09:10）に翌日の予測を発行。締切 09:55 JST を過ぎたら発行しない（スクリプト側で判定）。
+# 翌日の予測を発行。GitHub の schedule は数時間遅れたり落ちたりするため、JST 06:07〜09:37 に 15 分おきに起動し、
+# 最初に間に合った回が発行する（発行済みならスキップ）。締切 09:55 JST を過ぎたら発行しない（スクリプト側で判定）。
 on:
   schedule:
-    - cron: "30 23 * * *"   # 08:30 JST
-    - cron: "10 0 * * *"    # 09:10 JST（予備）
+    - cron: "7,22,37,52 21-23 * * *"   # 06:07〜08:52 JST
+    - cron: "7,22,37 0 * * *"          # 09:07〜09:37 JST
   workflow_dispatch:
     inputs:
       target: { description: "検証用：対象日 YYYY-MM-DD（空欄 = 明日）", required: false, default: "" }
