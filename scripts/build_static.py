@@ -14,7 +14,7 @@ ROWS = [("Naive", "Naive（前週/前日の同時刻）", "Naive (same slot, pre
         ("LEAR_weather_fc", "LEAR＋気象予報", "LEAR + weather forecast", "--lear", True),
         ("XGBoost_weather_fc", "XGBoost＋気象予報", "XGBoost + weather forecast", "--xgb", True),
         ("Transformer_weather_fc", "Transformer＋気象予報（本サイトの予測）", "Transformer + weather forecast (this site)", "--tf", True)]
-ZH_LABEL = {'Naive': 'Naive（上周/前一天同一时段）', 'LEAR_price': 'LEAR（仅价格）', 'XGBoost_price': 'XGBoost（仅价格）', 'Transformer_price': 'Transformer（仅价格）', 'LEAR_weather_fc': 'LEAR＋天气预报', 'XGBoost_weather_fc': 'XGBoost＋天气预报', 'Transformer_weather_fc': 'Transformer＋天气预报（本站预测）'}
+ZH_LABEL = {'Naive': '朴素预测（上周或前一天同一时段）', 'LEAR_price': 'LEAR（仅电价）', 'XGBoost_price': 'XGBoost（仅电价）', 'Transformer_price': 'Transformer（仅电价）', 'LEAR_weather_fc': 'LEAR + 天气预报', 'XGBoost_weather_fc': 'XGBoost + 天气预报', 'Transformer_weather_fc': 'Transformer + 天气预报（本站预测）'}
 # nMAE 用：テスト期間の平均実績価格（9 エリア・全コマ）
 dates, AP, _, _ = dt.load_prices()
 tm = (dates >= "2025-12-06") & (dates <= "2026-12-05"); PM = float(AP[tm].mean())
@@ -74,28 +74,28 @@ METHOD = {
 <p>Prices: Japan Electric Power Exchange (JEPX) <a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>. Weather: Open-Meteo (CC BY 4.0). Holidays: Cabinet Office of Japan. Code is open on GitHub.</p>
 """,
 "zh": """
-<h2>预测什么</h2>
-<p>JEPX 现货市场（日前市场）9 个区域的区域电价（每天 48 个 30 分钟时段）。在交割日前一天早上（日本时间 8:30 左右，早于 10:00 的投标截止）发布预测；JEPX 公布出清结果后自动评分，并加入预测实绩。预测发布后不做任何修改。</p>
-<h2>使用的信息</h2>
+<h2>预测对象</h2>
+<p>JEPX 日前现货市场中 9 个供电区的分区电价（每天 48 个 30 分钟时段）。每天在运行日前一天早上（日本时间 8:30 左右，早于 10:00 的申报截止）发布预测。JEPX 公布出清结果后自动评分，并计入预测成绩。预测一经公开，不再修改。</p>
+<h2>输入信息</h2>
 <ul>
-<li>截至前一天的区域电价、系统电价和成交量（JEPX）</li>
-<li>日历（星期、法定节假日、盂兰盆节、年末年初、季节）</li>
-<li>各区域代表城市的气温、日照辐射和风速（Open-Meteo）：过去用再分析值，交割日用最新预报</li>
+<li>截至前一天的分区电价、系统电价和出清电量（JEPX）</li>
+<li>日历：星期、法定节假日、盂兰盆节、年末年初假期、季节</li>
+<li>各供电区代表城市的气温、太阳辐照度和风速（Open-Meteo）：历史时段用再分析数据，运行日用最新的天气预报</li>
 </ul>
 <h2>模型</h2>
-<p><b>Transformer</b>：把每一天当作一个 token，对过去 28 天加交割日的 token 序列做自注意力（self-attention），一次输出交割日的 48 个时段。9 个区域共用一个模型（带区域嵌入，约 9 万个参数），取 3 个随机种子的平均作为预测值。每周用最新数据重新训练。</p>
-<p><b>对照模型</b>：LEAR（asinh 变换＋Lasso，Lago 等 2021）和 Naive（周一、周六、周日用上周同一天，其他日子用前一天的同一时段）。</p>
-<h2>回测要点</h2>
-<p>在 2025-12-06 至 2026-12-05 的 365 天里，Transformer＋天气预报的 MAE 为 2.70 日元/kWh（相对 Naive 为 0.72），LEAR＋天气预报为 2.90 日元/kWh，差异在 Diebold–Mariano 检验中显著（p&lt;0.001）。改进主要出现在白天（8–17 时），可能是因为模型捕捉到了日照与电价之间的非线性关系。Transformer 还参考过去 28 天、并在 9 个区域之间共享数据，这一点也与对照模型不同，因此没有区分改进是否来自模型结构本身。</p>
+<p><b>Transformer</b>：每天作为一个词元（token），对"过去 28 天 + 运行日"的词元序列做自注意力（self-attention），一次输出运行日全部 48 个时段的电价。9 个供电区共用一个模型（带供电区嵌入，约 9 万个参数），以 3 个随机种子的平均值作为预测值。每周用最新数据重新训练一次。</p>
+<p><b>对照模型</b>：LEAR（asinh 变换 + Lasso 回归，Lago 等，2021）和朴素预测（周一、周六、周日取上周同一天，其他日子取前一天，均为同一时段的电价）。</p>
+<h2>回测结果要点</h2>
+<p>在 2025-12-06 至 2026-12-05 的 365 天中，Transformer + 天气预报的 MAE 为 2.70 日元/kWh（相对朴素预测为 0.72），LEAR + 天气预报为 2.90 日元/kWh；两者之差经 Diebold–Mariano 检验显著（p&lt;0.001）。改进主要出现在白天（8–17 时），可能是因为模型捕捉到了太阳辐照度与电价之间的非线性关系。不过，Transformer 还参考了过去 28 天的数据，并在 9 个供电区之间共享信息，这两点也与对照模型不同；因此尚未区分改进有多少来自模型结构本身。</p>
 <h2>高价预警</h2>
-<p>对每个区域、每个时段，用 XGBoost 分类模型估计现货电价达到 30 日元/kWh 以上的概率，颜色越深概率越高；右栏列出概率 50% 以上的时段。输入只用每天早上预测时一定能拿到的信息：Transformer 的预测值（该时段、当天区域平均与最大值、全国）、前一天和上周同一时段的价格、最近 7 天与 28 天的平均价格、最近 7 天出现 30 日元以上的频率、日历。训练使用 2021-12 至 2026-12 的 Transformer 样本外预测。在一年的回测中（2025-12-06 至 2026-12-05，30 日元以上的时段占全部的 8.2%），AUC 为 0.97；以概率 50% 以上发出预警时，命中率 80%，高价时段的捕捉率 61%，预测概率与实际频率大致一致。高价很少出现的时期（2025 年为 0.6%）捕捉率会下降。它表示"变高的可能性"，不表示价格会涨到多高。</p>
+<p>对每个供电区的每个时段，用 XGBoost 分类模型估计现货电价达到 30 日元/kWh 以上的概率。颜色越深表示概率越高，右栏列出概率 ≥ 50% 的时段。输入只使用每天早上预测时一定能获得的信息：Transformer 的预测值（该时段，以及当天的供电区平均值、最大值和全国值）、前一天和上周同一时段的电价、最近 7 天和 28 天的平均电价、最近 7 天电价 ≥ 30 日元的频率，以及日历。训练数据为 2021-12 至 2026-12 的 Transformer 样本外预测。在一年的回测中（2025-12-06 至 2026-12-05，电价 ≥ 30 日元的时段占 8.2%），AUC 为 0.97；若在概率 ≥ 50% 时发出预警，精确率为 80%，召回率为 61%，预测概率与实际发生频率大体一致。高价时段很少的时期（例如 2025 年仅 0.6%），召回率会下降。该预警表示出现高价的可能性，不代表电价会涨到多高。</p>
 <h2>局限</h2>
-<ul><li>没有使用供需实绩、发电计划、燃料价格和联络线的信息。</li>
-<li>市场环境剧烈变化时（燃料价格急变、供需紧张），误差会变大。</li></ul>
+<ul><li>未使用供需实绩、发电计划、燃料价格和跨区联络线的信息。</li>
+<li>市场环境剧烈变化时（如燃料价格急变、供需紧张），误差会变大。</li></ul>
 <h2>免责声明</h2>
-<p>本站预测仅为研究目的公开，不构成投资、交易或其他决策的建议。不保证准确性和完整性，对基于本站信息造成的任何损失不承担责任。</p>
+<p>本站预测仅为研究目的而公开，不构成投资、交易或其他决策的建议。本站不保证预测的准确性和完整性，对因使用本站信息而造成的任何损失概不负责。</p>
 <h2>数据来源</h2>
-<p>价格：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。气象：Open-Meteo（CC BY 4.0）。节假日：日本内阁府。代码在 GitHub 公开。</p>
+<p>电价：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。气象：Open-Meteo（CC BY 4.0）。节假日：日本内阁府。代码在 GitHub 上公开。</p>
 """}
 json.dump(METHOD, open(os.path.join(DOCS, "method.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("backtest.json / method.json を出力しました")
