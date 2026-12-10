@@ -68,6 +68,26 @@ section{display:none} section.on{display:block;animation:fadein .25s ease-out}
 .stat::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:2px;background:var(--accent);border-radius:2px;width:3px}
 .stat:nth-child(6n+2)::before{background:var(--c2)} .stat:nth-child(6n+3)::before{background:var(--c3)} .stat:nth-child(6n+4)::before{background:var(--c4)} .stat:nth-child(6n+5)::before{background:var(--c5)} .stat:nth-child(6n+6)::before{background:var(--c6)}
 .stat.cps::before{background:var(--sc)}
+.arch h3.sec{margin-top:26px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.flow>.nd{max-width:300px}
+.nd{border:1px solid var(--border);border-left:4px solid var(--nc,var(--accent));background:var(--surface);border-radius:6px;padding:8px 12px;font-size:13px;line-height:1.45;box-shadow:0 1px 3px rgba(31,42,55,.06)}
+.nd b{display:block;font-size:13px}.nd small{color:var(--text-2);font-size:11.5px;display:block}
+.nd.res{border-style:dashed;border-left-style:solid;background:var(--surface-2)}
+.tagx{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 6px;border-radius:9px;margin-left:6px;vertical-align:1px;color:#fff;background:var(--nc,var(--accent))}
+.ar{color:var(--dim);font-size:20px;font-family:var(--mono)}
+.stack{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:760px}
+.stack .ar{text-align:center;line-height:1.3}
+.tokbar{display:flex;height:34px;border-radius:5px;overflow:hidden;margin:8px 0 4px;font-family:var(--mono);font-size:11px}
+.tokbar div{display:flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap;overflow:hidden;border-right:2px solid var(--surface)}
+.toklg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--text-2)}
+.toklg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.seq{display:flex;gap:3px;align-items:flex-end;margin:6px 0 2px;flex-wrap:nowrap;overflow:hidden}
+.seq span{flex:1 1 0;min-width:6px;height:26px;border-radius:3px;background:var(--c1);opacity:.55}
+.seq span.t{background:var(--c2);opacity:1;height:34px}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.cols2{grid-template-columns:1fr}}
+
 .stat .k{font-family:var(--mono);font-size:11px;color:var(--text-2);text-transform:uppercase;letter-spacing:.04em}
 .stat .v{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--neon);font-variant-numeric:tabular-nums}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -143,7 +163,8 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <button data-tab="history" data-n="04" data-i18n="tab_history"></button>
     <button data-tab="compare" data-n="05" data-i18n="tab_compare"></button>
     <button data-tab="backtest" data-n="06" data-i18n="tab_backtest"></button>
-    <button data-tab="method" data-n="07" data-i18n="tab_method"></button>
+    <button data-tab="arch" data-n="07" data-i18n="tab_arch"></button>
+    <button data-tab="method" data-n="08" data-i18n="tab_method"></button>
   </nav>
 </div></header>
 
@@ -250,6 +271,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
   </section>
 
   <!-- 手法 -->
+  <section id="arch"><div id="arch-body"></div></section>
   <section id="method"><div class="prose" id="method-body"></div></section>
 </main>
 
@@ -268,7 +290,7 @@ const AREA_NAME={ja:["北海道","東北","東京","中部","北陸","関西","�
 const UNIT={ja:"円/kWh",en:"JPY/kWh",zh:"日元/kWh"};
 const T={
  ja:{title:"JEPX スポット価格 翌日予測",subtitle:"9 エリアのエリアプライスを毎朝、市場の入札締切（10:00）前に予測・公開し、約定後に実績で検証します。",
-  tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",tab_compare:"モデル比較",cp_intro:"同じ期間について、実績価格と各モデルの予測を重ねて表示します。凡例をクリックするとモデルの表示・非表示を切り替えられます。「全国」は 9 エリアの単純平均です。",cp_all:"全国（9 エリア平均）",cp_day_title:"1 日分の 9 エリア比較",cp_area_title:"エリア別・期間別の比較",cp_week_title:"7 日間の 30 分値",cp_daily_title:"日平均価格の推移（全期間）",cp_hour_title:"時刻別の MAE（全期間、円/kWh）：どの時間帯で差が出るか",cp_note:"Transformer・LEAR は前日の情報だけで作った予測（2026-12-05 まではバックテスト）。Naive は前週または前日の同時刻の実績をそのまま使います。",cp_naive:"Naive",
+  tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",tab_arch:"モデル構造",tab_compare:"モデル比較",cp_intro:"同じ期間について、実績価格と各モデルの予測を重ねて表示します。凡例をクリックするとモデルの表示・非表示を切り替えられます。「全国」は 9 エリアの単純平均です。",cp_all:"全国（9 エリア平均）",cp_day_title:"1 日分の 9 エリア比較",cp_area_title:"エリア別・期間別の比較",cp_week_title:"7 日間の 30 分値",cp_daily_title:"日平均価格の推移（全期間）",cp_hour_title:"時刻別の MAE（全期間、円/kWh）：どの時間帯で差が出るか",cp_note:"Transformer・LEAR は前日の情報だけで作った予測（2026-12-05 まではバックテスト）。Naive は前週または前日の同時刻の実績をそのまま使います。",cp_naive:"Naive",
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
   target_date:"対象日（受渡日）",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
   lg_ref:d=>`参考：${d} の実績`,
@@ -293,7 +315,7 @@ const T={
   src:{live:"事前予測",expost:"事後計算",backtest:"バックテスト",none:"予測なし"},wd:["日","月","火","水","木","金","土"],
   no_track:"予測の検証結果はまだありません。運用開始後、毎日自動で追加されます。",no_fc:"予測データを読み込めませんでした。",expost:"この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。"},
  en:{title:"JEPX Day-ahead Price Forecast",subtitle:"Every morning, before the 10:00 JST gate closure, we publish forecasts of all 9 JEPX area prices and score them against the cleared prices.",
-  tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",tab_compare:"Model comparison",cp_intro:"Actual prices and each model's forecast over the same period, overlaid. Click a legend item to show or hide a model. \"Japan\" is the simple mean of the 9 areas.",cp_all:"Japan (mean of 9 areas)",cp_day_title:"One day, all 9 areas",cp_area_title:"One area (or Japan) over time",cp_week_title:"Half-hourly values over 7 days",cp_daily_title:"Daily average price over the whole period",cp_hour_title:"MAE by time of day (whole period, JPY/kWh): where the models differ",cp_note:"Transformer and LEAR use only information available the day before (backtest up to 2026-12-05). Naive simply repeats the actual price of the same slot one week or one day earlier.",cp_naive:"Naive",
+  tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",tab_arch:"Model architecture",tab_compare:"Model comparison",cp_intro:"Actual prices and each model's forecast over the same period, overlaid. Click a legend item to show or hide a model. \"Japan\" is the simple mean of the 9 areas.",cp_all:"Japan (mean of 9 areas)",cp_day_title:"One day, all 9 areas",cp_area_title:"One area (or Japan) over time",cp_week_title:"Half-hourly values over 7 days",cp_daily_title:"Daily average price over the whole period",cp_hour_title:"MAE by time of day (whole period, JPY/kWh): where the models differ",cp_note:"Transformer and LEAR use only information available the day before (backtest up to 2026-12-05). Naive simply repeats the actual price of the same slot one week or one day earlier.",cp_naive:"Naive",
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
   target_date:"Delivery date",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
   lg_ref:d=>`Reference: actual on ${d}`,
@@ -318,7 +340,7 @@ const T={
   src:{live:"Ex ante",expost:"Ex post",backtest:"Backtest",none:"No forecast"},wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
   no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."},
  zh:{title:"JEPX 日前现货电价预测",subtitle:"每天在申报截止（前一天 10:00）之前，预测并公开日本 9 个供电区的分区电价；出清后用实际电价评分。",
-  tab_forecast:"明日预测",tab_week:"最近 7 天",tab_history:"历史数据",tab_track:"预测成绩",tab_backtest:"回测",tab_method:"方法与免责声明",tab_compare:"模型对比",cp_intro:"把同一期间的实际电价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。\"全国\"为 9 个供电区的简单平均。",cp_all:"全国（9 区平均）",cp_day_title:"单日 9 个供电区对比",cp_area_title:"按供电区和期间对比",cp_week_title:"7 天的 30 分钟电价",cp_daily_title:"日均电价走势（全部期间）",cp_hour_title:"各时刻的 MAE（全部期间，日元/kWh）：差异出现在哪些时段",cp_note:"Transformer 和 LEAR 只使用前一天能获得的信息（2026-12-05 之前为回测）。朴素预测直接沿用上周或前一天同一时段的实际电价。",cp_naive:"朴素预测",
+  tab_forecast:"明日预测",tab_week:"最近 7 天",tab_history:"历史数据",tab_track:"预测成绩",tab_backtest:"回测",tab_method:"方法与免责声明",tab_arch:"模型结构",tab_compare:"模型对比",cp_intro:"把同一期间的实际电价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。\"全国\"为 9 个供电区的简单平均。",cp_all:"全国（9 区平均）",cp_day_title:"单日 9 个供电区对比",cp_area_title:"按供电区和期间对比",cp_week_title:"7 天的 30 分钟电价",cp_daily_title:"日均电价走势（全部期间）",cp_hour_title:"各时刻的 MAE（全部期间，日元/kWh）：差异出现在哪些时段",cp_note:"Transformer 和 LEAR 只使用前一天能获得的信息（2026-12-05 之前为回测）。朴素预测直接沿用上周或前一天同一时段的实际电价。",cp_naive:"朴素预测",
   disclaimer_short:"本站预测仅用于研究，不构成投资或交易建议。因使用本预测而产生的任何决策或损失，本站概不负责。",
   target_date:"运行日",issued_at:"发布时间（日本时间）",model:"模型",lg_forecast:"预测",lg_actual:"实际电价（JEPX）",
   lg_ref:d=>`参考：${d} 的实际电价`,
@@ -630,6 +652,102 @@ function renderBacktest(){
     options:(()=>{const o=baseOpts(`MAE（${UNIT[lang]}）`);o.scales.x.ticks={color:css("--text-2"),autoSkip:false,maxRotation:0};return o;})()}));
 }
 
+// ---- モデル構造 ----
+const ARCH={
+zh:{
+ intro:"本站每天的预测由下面几部分组成。实线框为目前在线运行的部分；虚线框为研究中、尚未上线的部分。",
+ t_flow:"整体流程", t_tf:"Transformer 内部结构（本站当前模型）", t_tok:"每个“日 token”的内容（253 个特征）", t_p3:"下一步：6 种结构的 Transformer 等权平均（P3，准备上线）", t_xgb:"XGBoost 修正层（研究中，尚未上线）", t_spike:"高价警报（在线）",
+ live:"在线", res:"研究中", plan:"准备中",
+ in1:["输入数据","JEPX 分区电价、系统电价、出清电量（截至前一天）；Open-Meteo 天气（实况 + 目标日预报）；日历"],
+ tf1:["Transformer ×3","3 个随机种子分别训练，取平均"], out1:["点预测","9 个供电区 × 48 个时段（日元/kWh）"],
+ lear:["LEAR（对照）","每个供电区、每个时段一个 LASSO 线性回归"], naive:["朴素预测（对照）","沿用上周或前一天同一时段的电价"],
+ xgb1:["XGBoost 修正层","学习 Transformer 的误差并加以修正"], fin:["最终预测","Transformer 预测 + 修正量"],
+ sp1:["高价警报","XGBoost 分类器：各时段电价 ≥ 30 日元/kWh 的概率"],
+ seq:"输入序列：对每个供电区，取过去 28 天、每天一个 token，再接上目标日的 1 个 token（共 29 个）。目标日 token 里的电价和出清电量置零，天气换成前一天发布的预报。",
+ seqL:["过去 28 天","目标日"],
+ tok:[["分区电价",48],["系统电价",48],["出清电量",48],["区内天气 3 项 × 24 小时",72],["全国平均太阳辐照度",24],["目标日标记",1],["日历",12]],
+ tokN:"电价做 asinh 变换后标准化；天气 3 项为气温、太阳辐照度、100 m 风速；日历为星期、节假日、盂兰盆节、年末年初、季节（sin/cos）。",
+ st:[["输入","29 个 token × 253 个特征（每个供电区一条序列）"],["线性投影 253 → 64","加上供电区嵌入（9 个区各一个向量）和位置嵌入（第几天）"],["Transformer 编码器 × 2 层","4 头自注意力，前馈层 128，Pre-LayerNorm，dropout 0.1：每一天都能“看”到其余 28 天"],["只取目标日 token 的输出","LayerNorm → 线性层 64 → 48"],["输出","48 个时段的电价（标准化尺度 → 还原为日元/kWh）"]],
+ trn:"训练：损失函数为 MAE（L1），优化器 AdamW（学习率 0.001），按验证期 MAE 提前停止；9 个供电区共用一个网络。",
+ p3:[["base","即上面的结构"],["nb","加入相邻供电区（联络线相连）的平均电价和天气"],["skip","输出 = 前一天同一时段电价 + Transformer 的修正"],["h1","超参数搜索所得：过去 14 天，宽度 192"],["h2","过去 14 天，宽度 128，4 层"],["h3","过去 14 天，宽度 96"]],
+ p3N:"6 个结构不同的 Transformer 各自训练后取等权平均。另外：天气改为按人口和设备容量加权的区域平均，训练时目标日天气也使用前一天的预报（与实际运行一致）。",
+ xin:["Transformer 的点预测和分位数预测","全国申报曲线（买入/卖出报价曲线）特征（前两天公布）","前一天、上周同一时段的电价","目标日天气预报（加权）","OCCTO 广域备用率（后天断面）","HJKS 已公布的停机信息","日历（休日、飞石连休等）"],
+ xN:"XGBoost（目标为绝对误差）学习“实际电价 − Transformer 预测”；每 30 天用此前全部样本外数据重新训练。所有特征都在前一天 8:30 之前可得。",
+ spN:"特征：Transformer 预测（当时段、当日区内平均/最大、全国）、前一天/上周同时段电价、近 7/28 天平均、近 7 天超过 30 日元的频率、日历。"
+},
+ja:{
+ intro:"本サイトの毎日の予測は、以下の部品で構成されています。実線の枠は現在稼働中、点線の枠は研究中で未導入の部分です。",
+ t_flow:"全体の流れ", t_tf:"Transformer の内部構造（現行モデル）", t_tok:"各「日トークン」の中身（253 特徴量）", t_p3:"次の段階：構造の異なる Transformer 6 本の等重み平均（P3、導入準備中）", t_xgb:"XGBoost 補正層（研究中・未導入）", t_spike:"高価格アラート（稼働中）",
+ live:"稼働中", res:"研究中", plan:"準備中",
+ in1:["入力データ","JEPX エリアプライス・システムプライス・約定量（前日まで）、Open-Meteo 気象（実況＋対象日の予報）、カレンダー"],
+ tf1:["Transformer ×3","乱数シード 3 本を個別に学習し平均"], out1:["点予測","9 エリア × 48 コマ（円/kWh）"],
+ lear:["LEAR（比較用）","エリア・コマごとの LASSO 線形回帰"], naive:["Naive（比較用）","前週または前日の同時刻の価格"],
+ xgb1:["XGBoost 補正層","Transformer の誤差を学習して補正"], fin:["最終予測","Transformer 予測 ＋ 補正量"],
+ sp1:["高価格アラート","XGBoost 分類器：各コマが 30 円/kWh 以上になる確率"],
+ seq:"入力系列：エリアごとに、過去 28 日分（1 日 1 トークン）に予測対象日の 1 トークンを加えた計 29 トークン。対象日トークンの価格・約定量は 0、気象は前日発表の予報。",
+ seqL:["過去 28 日","対象日"],
+ tok:[["エリアプライス",48],["システムプライス",48],["約定量",48],["エリア気象 3 項目 × 24 時間",72],["全国平均日射量",24],["対象日フラグ",1],["カレンダー",12]],
+ tokN:"価格は asinh 変換のうえ標準化。気象 3 項目は気温・日射量・100 m 風速。カレンダーは曜日・祝日・お盆・年末年始・季節（sin/cos）。",
+ st:[["入力","29 トークン × 253 特徴量（エリアごとに 1 系列）"],["線形射影 253 → 64","エリア埋め込み（9 エリア各 1 ベクトル）と位置埋め込み（何日目か）を加算"],["Transformer エンコーダ × 2 層","4 ヘッド自己注意、FFN 128、Pre-LayerNorm、dropout 0.1：各日が他の 28 日を参照"],["対象日トークンの出力だけを使用","LayerNorm → 線形 64 → 48"],["出力","48 コマの価格（標準化尺度 → 円/kWh に戻す）"]],
+ trn:"学習：損失は MAE（L1）、最適化は AdamW（学習率 0.001）、検証期間の MAE で早期終了。9 エリアで 1 つのネットワークを共有。",
+ p3:[["base","上の構造そのもの"],["nb","隣接エリア（連系線でつながるエリア）の平均価格・気象を追加"],["skip","出力 = 前日同コマ価格 ＋ Transformer の補正"],["h1","ハイパーパラメータ探索の結果：過去 14 日、幅 192"],["h2","過去 14 日、幅 128、4 層"],["h3","過去 14 日、幅 96"]],
+ p3N:"構造の異なる 6 本を個別に学習し等重み平均。あわせて、気象は人口・設備容量で加重したエリア平均に変更し、学習時の対象日気象も前日発表の予報を使用（運用と同じ条件）。",
+ xin:["Transformer の点予測と分位点予測","全国入札カーブの特徴量（2 日前公表）","前日・前週同コマの価格","対象日の気象予報（加重）","OCCTO 広域予備率（翌々日断面）","HJKS 公表済みの停止情報","カレンダー（休日・飛び石など）"],
+ xN:"XGBoost（絶対誤差を目的関数）が「実績 − Transformer 予測」を学習。30 日ごとに、それ以前のサンプル外データ全体で再学習。特徴量はすべて前日 8:30 までに入手可能。",
+ spN:"特徴量：Transformer 予測（当該コマ・当日エリア平均/最大・全国）、前日/前週同時刻の価格、直近 7/28 日平均、直近 7 日に 30 円を超えた頻度、カレンダー。"
+},
+en:{
+ intro:"Each daily forecast on this site is built from the parts below. Solid boxes run in production; dashed boxes are research components not yet deployed.",
+ t_flow:"Overall pipeline", t_tf:"Inside the Transformer (current model)", t_tok:"What each \"day token\" contains (253 features)", t_p3:"Next step: equal-weight average of 6 Transformer variants (P3, being deployed)", t_xgb:"XGBoost correction layer (research, not yet deployed)", t_spike:"High-price alert (in production)",
+ live:"live", res:"research", plan:"planned",
+ in1:["Inputs","JEPX area prices, system price, cleared volume (up to the day before); Open-Meteo weather (observed + forecast for the target day); calendar"],
+ tf1:["Transformer ×3","trained with 3 random seeds and averaged"], out1:["Point forecast","9 areas × 48 slots (JPY/kWh)"],
+ lear:["LEAR (benchmark)","one LASSO linear regression per area and slot"], naive:["Naive (benchmark)","same slot one week or one day earlier"],
+ xgb1:["XGBoost correction","learns the Transformer's error and corrects it"], fin:["Final forecast","Transformer + correction"],
+ sp1:["High-price alert","XGBoost classifier: probability that a slot is ≥ 30 JPY/kWh"],
+ seq:"Input sequence: for each area, one token per day for the past 28 days plus one token for the target day (29 in total). In the target-day token, prices and volume are zero and weather is the forecast issued the day before.",
+ seqL:["past 28 days","target day"],
+ tok:[["area price",48],["system price",48],["cleared volume",48],["area weather, 3 variables × 24 h",72],["national mean solar radiation",24],["target-day flag",1],["calendar",12]],
+ tokN:"Prices are asinh-transformed and standardised. The 3 weather variables are temperature, solar radiation and 100 m wind speed. Calendar: day of week, holiday, Obon, New Year, season (sin/cos).",
+ st:[["Input","29 tokens × 253 features (one sequence per area)"],["Linear projection 253 → 64","plus an area embedding (one vector per area) and a positional embedding (which day)"],["Transformer encoder × 2 layers","4-head self-attention, feed-forward 128, pre-LayerNorm, dropout 0.1: every day attends to the other 28"],["Take only the target-day token","LayerNorm → linear 64 → 48"],["Output","48 half-hourly prices (standardised scale → back to JPY/kWh)"]],
+ trn:"Training: MAE (L1) loss, AdamW (learning rate 0.001), early stopping on validation MAE; one network shared by all 9 areas.",
+ p3:[["base","the structure above"],["nb","adds mean price and weather of neighbouring areas (linked by interconnectors)"],["skip","output = previous day's price in the same slot + Transformer correction"],["h1","from hyperparameter search: 14-day look-back, width 192"],["h2","14-day look-back, width 128, 4 layers"],["h3","14-day look-back, width 96"]],
+ p3N:"Six structurally different Transformers are trained separately and averaged with equal weights. Weather becomes a population- and capacity-weighted area mean, and training also uses day-ahead weather forecasts for the target day, as in operation.",
+ xin:["Transformer point and quantile forecasts","national bid-curve features (published two days ahead)","prices in the same slot one day and one week earlier","target-day weather forecast (weighted)","OCCTO wide-area reserve margin (two days ahead)","outages already announced on HJKS","calendar (holidays, bridge days)"],
+ xN:"XGBoost (absolute-error objective) learns \"actual − Transformer forecast\", refitted every 30 days on all earlier out-of-sample data. Every feature is available by 08:30 on the day before.",
+ spN:"Features: Transformer forecast (slot, daily area mean/max, national), prices one day and one week earlier, 7- and 28-day means, how often the last 7 days exceeded 30 JPY, calendar."
+}};
+function renderArch(){
+  const A=ARCH[lang]||ARCH.en, el=document.getElementById("arch-body");
+  const nd=(x,c,kind)=>`<div class="nd${kind==="res"?" res":""}" style="--nc:var(${c})"><b>${x[0]}${kind?`<span class="tagx">${A[kind]}</span>`:""}</b><small>${x[1]}</small></div>`;
+  const ar=`<span class="ar">→</span>`, dn=`<div class="ar">↓</div>`;
+  const TC=["--c1","--c6","--c4","--c3","--c5","--c2","--dim"], tot=A.tok.reduce((s,x)=>s+x[1],0);
+  el.innerHTML=`<div class="arch"><p class="note">${A.intro}</p>
+  <h3 class="sec">${A.t_flow}</h3>
+  <div class="flow">${nd(A.in1,"--dim")}${ar}${nd(A.tf1,"--c1","live")}${ar}${nd(A.out1,"--c1")}${ar}${nd(A.xgb1,"--c6","res")}${ar}${nd(A.fin,"--c6","res")}</div>
+  <div class="flow" style="margin-left:24px"><span class="ar">↳</span>${nd(A.sp1,"--bad","live")}<span style="width:18px"></span>${nd(A.lear,"--lear")}${nd(A.naive,"--naive")}</div>
+  <h3 class="sec">${A.t_tf}</h3>
+  <p class="note">${A.seq}</p>
+  <div class="card" style="max-width:760px"><div class="seq">${"<span></span>".repeat(28)}<span class="t"></span></div>
+    <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text-2);font-family:var(--mono)"><span>D−28 … D−1 · ${A.seqL[0]}</span><span style="color:var(--c2)">D · ${A.seqL[1]}</span></div></div>
+  <div class="stack" style="margin-top:12px">${A.st.map((x,i)=>nd(x,i===2?"--c6":i===4?"--c2":"--c1")).join(dn)}</div>
+  <p class="note" style="margin-top:10px">${A.trn}</p>
+  <h3 class="sec">${A.t_tok}</h3>
+  <div class="tokbar">${A.tok.map((x,i)=>`<div style="flex:${Math.max(x[1],6)};background:var(${TC[i]})" title="${x[0]}: ${x[1]}">${x[1]>=24?x[1]:""}</div>`).join("")}</div>
+  <div class="toklg">${A.tok.map((x,i)=>`<span><i style="background:var(${TC[i]})"></i>${x[0]} · ${x[1]}</span>`).join("")}<span>= ${tot}</span></div>
+  <p class="note" style="margin-top:8px">${A.tokN}</p>
+  <h3 class="sec">${A.t_p3}</h3>
+  <div class="flow">${A.p3.map((x,i)=>nd(x,"--c"+(i+1),"plan")).join("")}</div>
+  <div class="flow">${ar}${nd(["1/6 Σ",A.out1[1]],"--c1")}</div>
+  <p class="note">${A.p3N}</p>
+  <h3 class="sec">${A.t_xgb}</h3>
+  <div class="flow"><div class="nd res" style="--nc:var(--dim)"><ul style="margin:0;padding-left:18px;font-size:12.5px">${A.xin.map(x=>`<li>${x}</li>`).join("")}</ul></div>${ar}${nd(A.xgb1,"--c6","res")}${ar}${nd(A.fin,"--c6","res")}</div>
+  <p class="note">${A.xN}</p>
+  <h3 class="sec">${A.t_spike}</h3>
+  <div class="flow">${nd(A.out1,"--c1")}${ar}${nd(A.sp1,"--bad","live")}</div>
+  <p class="note">${A.spN}</p></div>`;
+}
+
 function renderMethod(){document.getElementById("method-body").innerHTML=(DATA.method&&(DATA.method[lang]||DATA.method.en))||"";}
 
 function renderStatus(){
@@ -638,7 +756,7 @@ function renderStatus(){
   el.innerHTML=(f.ex_ante===false?`<span class="live" style="color:var(--warn);text-shadow:none">EX-POST</span>`:`<span class="live">${L.live}</span>`)+`<span>${L.tg} <b>${f.target_date}</b></span><span>${L.is} <b>${f.issued_at.replace("T"," ").slice(0,16)} JST</b></span>`+
     `<span>${L.md} <b>${f.model_label}</b></span><span>${L.sc} <b>${t&&t.days?t.days.length:0}${L.d}</b></span><span>${L.nx} <b>08:30 JST</b></span>`;
 }
-function renderAll(){applyI18n();renderStatus();clearCharts();renderForecast();renderWeek();renderTrack();renderHistory();renderCompare();renderBacktest();renderMethod();}
+function renderAll(){applyI18n();renderStatus();clearCharts();renderForecast();renderWeek();renderTrack();renderHistory();renderCompare();renderBacktest();renderArch();renderMethod();}
 
 function showTab(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));

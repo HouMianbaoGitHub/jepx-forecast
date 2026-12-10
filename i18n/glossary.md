@@ -109,3 +109,20 @@
 | 予測発行時刻 | issued at | 发布时间 |
 | 日平均 | daily average | 日均 |
 | 参考：前日の実績 | reference: actual on the previous day | 参考：前一天的实际电价 |
+| モデル比較 | Model comparison | 模型对比 |
+| モデル構造 | Model architecture | 模型结构 |
+
+## モデル構造ページの用語
+
+| 日本語 | English | 简体中文 | 備考 |
+|---|---|---|---|
+| 入札カーブ | bid curve | 申报曲线（买入/卖出报价曲线） | 不用"投标曲线"，与"申报截止"一致 |
+| 補正層 | correction layer | 修正层 | XGBoost が Transformer の誤差を学習 |
+| 日トークン | day token | 日 token | token 不译 |
+| 埋め込み | embedding | 嵌入 | |
+| 自己注意 | self-attention | 自注意力 | |
+| 早期終了 | early stopping | 提前停止 | |
+| 乱数シード | random seed | 随机种子 | |
+| 広域予備率 | wide-area reserve margin | 广域备用率 | OCCTO |
+| 飛び石 | bridge day | 飞石连休 | 休日に挟まれた平日 |
+| 等重み平均 | equal-weight average | 等权平均 | |
