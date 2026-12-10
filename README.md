@@ -50,4 +50,5 @@ python scripts/build_static.py     # backtest.json / method.json の再生成
 
 - 価格：日本卸電力取引所（JEPX）https://www.jepx.jp/ 。JEPX の生データ（CSV）は本リポジトリに含めず、実行時に JEPX から取得します。
 - 気象：Open-Meteo（CC BY 4.0）。祝日：内閣府。
+- 本サイト・本リポジトリの予測データは [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)、プログラムは [MIT](LICENSE) で公開します。実績価格の著作権は JEPX、気象データは Open-Meteo に帰属し、これらのライセンスの対象外です。
 - 本リポジトリの予測は研究目的であり、投資・取引の助言ではありません。

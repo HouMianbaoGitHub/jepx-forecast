@@ -287,7 +287,10 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 <footer><div class="wrap">
   <span data-i18n="source"></span> <a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a> ·
   <span data-i18n="source_weather"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) ·
-  <a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>
+  <a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a><br>
+  <span data-i18n="lic_fc"></span> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ·
+  <span data-i18n="lic_code"></span> <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> ·
+  <span data-i18n="lic_note"></span>
 </div></footer>
 
 <script>
@@ -314,7 +317,7 @@ bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予�
   bt_intro:(a,b)=>`過去データによる検証（${a} 〜 ${b}，365 日）。各モデルは同じ情報（前日までの価格・約定量、カレンダー、対象日の前日発表の気象予報）だけを使い、テスト期間中は再学習していません。`,
   bt_table_title:"エリア別 MAE（円/kWh，低いほど良い）",bt_table_note:"太字は各列で最も誤差が小さいモデル。rMAE は Naive（前週または前日の同時刻価格）に対する比率。nMAE は MAE をテスト期間の平均実績価格で割った値（%）。0.01 円のコマで発散する MAPE の代わりに使っています。",
   bt_chart_title:"エリア別 MAE の比較",
-  source:"価格データ出典：日本卸電力取引所（JEPX）",source_weather:"気象データ：",
+  source:"価格データ出典：日本卸電力取引所（JEPX）",source_weather:"気象データ：",lic_fc:"本サイトの予測データ：",lic_code:"プログラム：",lic_note:"実績価格の著作権は JEPX、気象データは Open-Meteo に帰属し、上記ライセンスの対象外です。",
   wk_intro:"実績が公表済みの直近 7 日間について、9 エリアの実績価格と本サイトの予測（Transformer）を 30 分ごとに並べています。",
   wk_shade:"事前予測ではない日（バックテスト・事後計算）",wk_note:"「事前予測」は入札締切（前日 10:00）前に公開したもので、公開後は修正していません。運用開始直後で事前予測が 7 日分に満たない間は、バックテスト（過去データでの検証）または約定後の事後計算で補い、灰色の背景で区別しています。",
   hi_intro:"これまでの全期間について、実績価格・本サイトの予測（Transformer）・比較モデル（LEAR、Naive）とその誤差を公開しています。月を選ぶと 30 分ごとの値を確認・ダウンロードできます。",
@@ -341,7 +344,7 @@ bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid
   bt_intro:(a,b)=>`Out-of-sample backtest (${a} – ${b}, 365 days). All models use the same information (prices and volumes up to the previous day, calendar, and the weather forecast issued one day ahead) and are not retrained during the test period.`,
   bt_table_title:"MAE by area (JPY/kWh, lower is better)",bt_table_note:"Bold: lowest error in each column. rMAE: ratio to the naive forecast (same slot one week or one day earlier). nMAE: MAE divided by the mean actual price over the test period (%), used instead of MAPE, which blows up in 0.01 JPY slots.",
   bt_chart_title:"MAE by area",
-  source:"Price data source: Japan Electric Power Exchange (JEPX)",source_weather:"Weather data: ",
+  source:"Price data source: Japan Electric Power Exchange (JEPX)",source_weather:"Weather data: ",lic_fc:"Forecast data on this site: ",lic_code:"Code: ",lic_note:"Actual prices are © JEPX and weather data come from Open-Meteo; neither is covered by these licences.",
   wk_intro:"Actual area prices and this site's forecast (Transformer) for the latest 7 days with published results, every half hour, for all 9 areas.",
   wk_shade:"Not an ex-ante forecast (backtest / ex post)",wk_note:"Ex-ante forecasts are published before the 10:00 JST gate closure on the previous day and never revised. Until 7 days of ex-ante forecasts have accumulated, the remaining days are filled with backtest (out-of-sample, historical) or ex-post forecasts, shown on a grey background.",
   hi_intro:"The full history of actual prices, this site's forecast (Transformer), the benchmarks (LEAR, naive) and their errors. Pick a month to inspect and download the half-hourly values.",
@@ -368,7 +371,7 @@ bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线�
   bt_intro:(a,b)=>`用历史数据做的样本外检验（${a} 至 ${b}，共 365 天）。各模型使用的信息完全相同：截至前一天的电价和出清电量、日历，以及运行日前一天发布的天气预报；测试期间不重新训练。`,
   bt_table_title:"各供电区的平均绝对误差 MAE（日元/kWh，越低越好）",bt_table_note:"粗体表示该列误差最小的模型。rMAE 为相对朴素预测（取上周或前一天同一时段的电价）的误差之比；nMAE 为 MAE 除以测试期平均实际电价（%）。部分时段电价低至 0.01 日元，会使平均绝对百分比误差（MAPE）失真，因此用 nMAE 代替。",
   bt_chart_title:"各供电区 MAE 对比",
-  source:"电价数据来源：日本卸電力取引所（JEPX）",source_weather:"气象数据：",
+  source:"电价数据来源：日本卸電力取引所（JEPX）",source_weather:"气象数据：",lic_fc:"本站预测数据：",lic_code:"程序代码：",lic_note:"实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。",
   wk_intro:"列出已公布出清结果的最近 7 天里，9 个供电区每 30 分钟的实际电价与本站预测（Transformer）。",
   wk_shade:"非事前预测（回测或事后预测）",wk_note:"\"事前预测\"在申报截止（运行日前一天 10:00）之前公开，公开后不再修改。事前预测不足 7 天时，其余日期用回测或出清后的事后预测补齐，并以灰色背景区分。",
   hi_intro:"公开全部历史期间的实际电价、本站预测（Transformer）、对照模型（LEAR、朴素预测）及各自的误差。选择月份后，可查看并下载每 30 分钟的数据。",
