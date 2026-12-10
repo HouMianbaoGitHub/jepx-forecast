@@ -3,8 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JEPX スポット価格 翌日予測 | JEPX Day-ahead Price Forecast</title>
-<meta name="description" content="JEPX スポット市場 9 エリアのエリアプライス翌日予測（研究目的）。予測は市場約定前に公開し、実績で毎日検証します。">
+<title>JEPX スポット価格予測｜翌日・9 エリア・30 分値を毎朝公開</title>
+<meta name="description" content="日本卸電力取引所（JEPX）スポット市場（一日前市場）の翌日エリアプライスを、9 エリア × 48 コマで毎朝の入札締切前に予測・公開し、約定結果で毎日検証しています。Transformer による予測、高価格アラート、バックテスト、予測データのダウンロード（研究目的）。">
+<link rel="canonical" href="https://houmianbaogithub.github.io/jepx-forecast/">
+<link rel="alternate" hreflang="ja" href="https://houmianbaogithub.github.io/jepx-forecast/">
+<link rel="alternate" hreflang="en" href="https://houmianbaogithub.github.io/jepx-forecast/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://houmianbaogithub.github.io/jepx-forecast/zh/">
+<link rel="alternate" hreflang="x-default" href="https://houmianbaogithub.github.io/jepx-forecast/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JEPX スポット価格 翌日予測">
+<meta property="og:title" content="JEPX スポット価格予測｜翌日・9 エリア・30 分値を毎朝公開">
+<meta property="og:description" content="日本卸電力取引所（JEPX）スポット市場（一日前市場）の翌日エリアプライスを、9 エリア × 48 コマで毎朝の入札締切前に予測・公開し、約定結果で毎日検証しています。Transformer による予測、高価格アラート、バックテスト、予測データのダウンロード（研究目的）。">
+<meta property="og:url" content="https://houmianbaogithub.github.io/jepx-forecast/">
+<meta property="og:image" content="https://houmianbaogithub.github.io/jepx-forecast/og.png">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:locale:alternate" content="zh_CN">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JEPX スポット価格予測｜翌日・9 エリア・30 分値を毎朝公開">
+<meta name="twitter:description" content="日本卸電力取引所（JEPX）スポット市場（一日前市場）の翌日エリアプライスを、9 エリア × 48 コマで毎朝の入札締切前に予測・公開し、約定結果で毎日検証しています。Transformer による予測、高価格アラート、バックテスト、予測データのダウンロード（研究目的）。">
+<meta name="twitter:image" content="https://houmianbaogithub.github.io/jepx-forecast/og.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "JEPX スポット価格 翌日予測", "url": "https://houmianbaogithub.github.io/jepx-forecast/", "inLanguage": "ja", "description": "日本卸電力取引所（JEPX）スポット市場（一日前市場）の翌日エリアプライスを、9 エリア × 48 コマで毎朝の入札締切前に予測・公開し、約定結果で毎日検証しています。Transformer による予測、高価格アラート、バックテスト、予測データのダウンロード（研究目的）。"}, {"@type": "Dataset", "name": "JEPX スポット価格予測｜翌日・9 エリア・30 分値を毎朝公開", "description": "日本卸電力取引所（JEPX）スポット市場（一日前市場）の翌日エリアプライスを、9 エリア × 48 コマで毎朝の入札締切前に予測・公開し、約定結果で毎日検証しています。Transformer による予測、高価格アラート、バックテスト、予測データのダウンロード（研究目的）。", "url": "https://houmianbaogithub.github.io/jepx-forecast/", "inLanguage": "ja", "isAccessibleForFree": true, "keywords": ["JEPX", "electricity price forecast", "day-ahead market", "Japan", "spot price", "電力価格予測", "スポット市場", "电价预测"], "spatialCoverage": {"@type": "Place", "name": "Japan"}, "temporalCoverage": "2025-12-06/..", "variableMeasured": "JEPX day-ahead area price forecast (JPY/kWh, 9 areas x 48 half-hour slots)", "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://houmianbaogithub.github.io/jepx-forecast/data/forecast_latest.json"}]}]}</script>
+<script>window.PAGE_LANG="ja";window.ROOT="";</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
@@ -21,8 +41,8 @@
   --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-html[lang=zh]{--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC","Microsoft YaHei","Noto Sans SC",monospace}
-html[lang=zh] body,html[lang=zh] .prose{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",var(--sans)}
+html[lang^=zh]{--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC","Microsoft YaHei","Noto Sans SC",monospace}
+html[lang^=zh] body,html[lang^=zh] .prose{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",var(--sans)}
 html,body{overflow-x:hidden}
 body{margin:0;font-family:var(--sans);color:var(--text);line-height:1.6;background:var(--bg);
   background-image:radial-gradient(circle at 8% 0%,rgba(37,125,224,.10),transparent 38%),radial-gradient(circle at 92% 4%,rgba(244,114,48,.09),transparent 34%),radial-gradient(circle at 50% 100%,rgba(0,184,148,.07),transparent 40%);
@@ -49,9 +69,10 @@ h1 .cur{display:inline-block;width:.6em;height:1.05em;background:var(--neon);ver
 .status .live[style]::before{background:var(--warn);box-shadow:none}
 .status .live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c3);box-shadow:0 0 0 3px rgba(0,184,148,.2);margin-right:6px;vertical-align:1px;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
-.lang{display:flex;gap:0;border:1px solid var(--border);border-radius:4px;overflow:hidden}
-.lang button,.seg button,.controls button{font-family:var(--mono);font-size:12px;cursor:pointer;border:0;background:transparent;color:var(--text-2);padding:5px 12px}
-.lang button.on{background:var(--accent);color:#fff;font-weight:700}
+.lang{display:flex;align-self:flex-start;flex-shrink:0;gap:0;border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.lang a{display:block;white-space:nowrap;line-height:1.4;font-family:var(--mono);font-size:12px;text-decoration:none;color:var(--text-2);padding:5px 12px}
+.lang a.on{background:var(--accent);color:#fff;font-weight:700}
+.seg button,.controls button{font-family:var(--mono);font-size:12px;cursor:pointer;border:0;background:transparent;color:var(--text-2);padding:5px 12px}
 .controls button{border:1px solid var(--border);border-radius:4px}
 .controls button.on{border-color:var(--accent);color:var(--neon);background:rgba(37,125,224,.08)}
 .tabs{display:flex;gap:2px;margin-top:10px;flex-wrap:wrap}
@@ -151,32 +172,32 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 <header><div class="wrap">
   <div class="top">
     <div><div class="kicker"><span class="p">~/jepx-forecast</span><span class="d">$</span> run --areas 9 --slots 48 --daily</div>
-      <h1><span data-i18n="title"></span><span class="cur"></span></h1>
-      <p class="sub" data-i18n="subtitle"></p></div>
-    <div class="lang"><button data-lang="ja">JA</button><button data-lang="en">EN</button><button data-lang="zh">中文</button></div>
+      <h1><span data-i18n="title">JEPX スポット価格 翌日予測</span><span class="cur"></span></h1>
+      <p class="sub" data-i18n="subtitle">9 エリアのエリアプライスを毎朝、市場の入札締切（10:00）前に予測・公開し、約定後に実績で検証します。</p></div>
+    <div class="lang"><a href="./" hreflang="ja" lang="ja" class="on">JA</a><a href="en/" hreflang="en" lang="en">EN</a><a href="zh/" hreflang="zh-Hans" lang="zh">中文</a></div>
   </div>
   <div class="status" id="status"></div>
   <nav class="tabs">
-    <button data-tab="forecast" data-n="01" data-i18n="tab_forecast"></button>
-    <button data-tab="week" data-n="02" data-i18n="tab_week"></button>
-    <button data-tab="track" data-n="03" data-i18n="tab_track"></button>
-    <button data-tab="history" data-n="04" data-i18n="tab_history"></button>
-    <button data-tab="compare" data-n="05" data-i18n="tab_compare"></button>
-    <button data-tab="backtest" data-n="06" data-i18n="tab_backtest"></button>
-    <button data-tab="arch" data-n="07" data-i18n="tab_arch"></button>
-    <button data-tab="method" data-n="08" data-i18n="tab_method"></button>
+    <button data-tab="forecast" data-n="01" data-i18n="tab_forecast">翌日の予測</button>
+    <button data-tab="week" data-n="02" data-i18n="tab_week">直近 1 週間</button>
+    <button data-tab="track" data-n="03" data-i18n="tab_track">予測実績</button>
+    <button data-tab="history" data-n="04" data-i18n="tab_history">履歴</button>
+    <button data-tab="compare" data-n="05" data-i18n="tab_compare">モデル比較</button>
+    <button data-tab="backtest" data-n="06" data-i18n="tab_backtest">バックテスト</button>
+    <button data-tab="arch" data-n="07" data-i18n="tab_arch">モデル構造</button>
+    <button data-tab="method" data-n="08" data-i18n="tab_method">手法・免責事項</button>
   </nav>
 </div></header>
 
 <main class="wrap">
   <!-- 明日の予測 -->
   <section id="forecast">
-    <div class="warn" data-i18n="disclaimer_short"></div>
-    <div class="warn bad" id="fc-expost" style="display:none" data-i18n="expost"></div>
+    <div class="warn" data-i18n="disclaimer_short">研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。</div>
+    <div class="warn bad" id="fc-expost" style="display:none" data-i18n="expost">この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。</div>
     <div class="meta">
-      <div class="stat"><div class="k" data-i18n="target_date"></div><div class="v" id="fc-target">–</div></div>
-      <div class="stat"><div class="k" data-i18n="issued_at"></div><div class="v" id="fc-issued" style="font-size:16px">–</div></div>
-      <div class="stat"><div class="k" data-i18n="model"></div><div class="v" id="fc-model" style="font-size:16px">–</div></div>
+      <div class="stat"><div class="k" data-i18n="target_date">対象日（受渡日）</div><div class="v" id="fc-target">–</div></div>
+      <div class="stat"><div class="k" data-i18n="issued_at">予測発行時刻（JST）</div><div class="v" id="fc-issued" style="font-size:16px">–</div></div>
+      <div class="stat"><div class="k" data-i18n="model">モデル</div><div class="v" id="fc-model" style="font-size:16px">–</div></div>
     </div>
     <div id="fc-spike" style="display:none;margin:0 0 20px">
       <h3 class="sec" id="sp-title"></h3>
@@ -184,109 +205,132 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
       <div class="card" style="padding:12px 14px"><div class="hm" id="sp-grid"></div></div>
       <p class="note" id="sp-note" style="margin-top:8px"></p>
     </div>
-    <div class="legend"><span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast"></span></span>
+    <div class="legend"><span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">予測</span></span>
       <span><i class="dash" style="border-color:var(--ref)"></i><span id="lg-ref"></span></span></div>
     <div class="grid3" id="fc-grid"></div>
-    <p class="note" style="margin-top:14px"><span data-i18n="download"></span>
+    <p class="note" style="margin-top:14px"><span data-i18n="download">予測値のダウンロード：</span>
       <a id="dl-csv" href="#">CSV</a> · <a id="dl-json" href="#">JSON</a></p>
   </section>
 
   <!-- 直近 1 週間 -->
   <section id="week">
-    <p class="note" data-i18n="wk_intro"></p>
+    <p class="note" data-i18n="wk_intro">実績が公表済みの直近 7 日間について、9 エリアの実績価格と本サイトの予測（Transformer）を 30 分ごとに並べています。</p>
     <div class="meta" id="wk-stats"></div>
-    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual"></span></span>
-      <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast"></span></span>
-      <span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade"></span></span></div>
+    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">実績（JEPX）</span></span>
+      <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">予測</span></span>
+      <span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade">事前予測ではない日（バックテスト・事後計算）</span></span></div>
     <div class="days" id="wk-days"></div>
     <div class="stack" id="wk-grid"></div>
-    <p class="note" style="margin-top:12px" data-i18n="wk_note"></p>
+    <p class="note" style="margin-top:12px" data-i18n="wk_note">「事前予測」は入札締切（前日 10:00）前に公開したもので、公開後は修正していません。運用開始直後で事前予測が 7 日分に満たない間は、バックテスト（過去データでの検証）または約定後の事後計算で補い、灰色の背景で区別しています。</p>
   </section>
 
   <!-- 予測実績 -->
   <section id="track">
-    <p class="note" data-i18n="track_intro"></p>
+    <p class="note" data-i18n="track_intro">公開済みの予測（約定前に発行）と、その後に公表された実績価格の比較です。予測は公開後に一切修正しません。</p>
     <div class="meta" id="tr-stats"></div>
     <div class="controls" id="tr-area"></div>
-    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual"></span></span>
-      <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast"></span></span></div>
+    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">実績（JEPX）</span></span>
+      <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">予測</span></span></div>
     <div class="card"><div class="chart big"><canvas id="tr-chart"></canvas></div></div>
-    <h3 class="sec" data-i18n="tr_daily_title"></h3>
+    <h3 class="sec" data-i18n="tr_daily_title">日別の MAE（全 9 エリア平均, 円/kWh）。エリア列は Transformer の誤差</h3>
     <div class="tablewrap"><table id="tr-table"></table></div>
   </section>
 
   <!-- 履歴 -->
   <section id="history">
-    <p class="note" data-i18n="hi_intro"></p>
+    <p class="note" data-i18n="hi_intro">これまでの全期間について、実績価格・本サイトの予測（Transformer）・比較モデル（LEAR、Naive）とその誤差を公開しています。月を選ぶと 30 分ごとの値を確認・ダウンロードできます。</p>
     <div class="meta" id="hi-stats"></div>
-    <h3 class="sec" data-i18n="hi_daily_title"></h3>
+    <h3 class="sec" data-i18n="hi_daily_title">日別の MAE（全 9 エリア平均, 円/kWh）</h3>
     <div class="legend"><span><i style="border-color:var(--tf)"></i>Transformer</span><span><i style="border-color:var(--lear)"></i>LEAR</span>
-      <span><i class="dash" style="border-color:var(--naive)"></i>Naive</span><span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade"></span></span></div>
+      <span><i class="dash" style="border-color:var(--naive)"></i>Naive</span><span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade">事前予測ではない日（バックテスト・事後計算）</span></span></div>
     <div class="card"><div class="chart" style="height:220px"><canvas id="hi-daily"></canvas></div></div>
-    <h3 class="sec" data-i18n="hi_month_title"></h3>
+    <h3 class="sec" data-i18n="hi_month_title">月別の MAE（円/kWh）</h3>
     <div class="tablewrap"><table id="hi-months"></table></div>
-    <p class="note" data-i18n="hi_month_note"></p>
-    <h3 class="sec" data-i18n="hi_detail_title"></h3>
+    <p class="note" data-i18n="hi_month_note">行をクリックすると下に詳細を表示します。太字は各月で最も誤差の小さいモデル。</p>
+    <h3 class="sec" data-i18n="hi_detail_title">月の詳細（30 分値）</h3>
     <div class="controls"><select id="hi-sel" class="sel"></select><span id="hi-area" class="controls" style="margin:0"></span></div>
     <div class="meta" id="hi-mstats"></div>
-    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual"></span></span>
-      <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast"></span></span>
-      <span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade"></span></span></div>
+    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">実績（JEPX）</span></span>
+      <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">予測</span></span>
+      <span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade">事前予測ではない日（バックテスト・事後計算）</span></span></div>
     <div class="card"><div class="chart" style="height:260px"><canvas id="hi-chart"></canvas></div></div>
-    <h3 class="sec" data-i18n="hi_err_title"></h3>
+    <h3 class="sec" data-i18n="hi_err_title">予測誤差（予測 − 実績, 円/kWh）：プラスは高く予測、マイナスは低く予測</h3>
     <div class="card"><div class="chart" style="height:170px"><canvas id="hi-err"></canvas></div></div>
-    <p class="note" style="margin-top:12px"><span data-i18n="hi_dl"></span> <a href="#" id="hi-csv">CSV</a> · <a href="#" id="hi-json">JSON</a></p>
-    <p class="note" data-i18n="hi_note"></p>
+    <p class="note" style="margin-top:12px"><span data-i18n="hi_dl">この月の全エリアのデータ（実績・予測・誤差）：</span> <a href="#" id="hi-csv">CSV</a> · <a href="#" id="hi-json">JSON</a></p>
+    <p class="note" data-i18n="hi_note">実績価格の出典：日本卸電力取引所（JEPX）。2025-12-06〜2026-12-05 はバックテスト（過去データでの検証・事後）、それ以降は事前予測（一部は事後計算）です。</p>
   </section>
 
   <!-- モデル比較 -->
   <section id="compare">
-    <p class="note" data-i18n="cp_intro"></p>
+    <p class="note" data-i18n="cp_intro">同じ期間について、実績価格と各モデルの予測を重ねて表示します。凡例をクリックするとモデルの表示・非表示を切り替えられます。「全国」は 9 エリアの単純平均です。</p>
     <div class="legend" id="cp-legend0" style="margin-top:6px"></div>
-    <h3 class="sec" data-i18n="cp_day_title"></h3>
+    <h3 class="sec" data-i18n="cp_day_title">1 日分の 9 エリア比較</h3>
     <div class="controls"><button id="cp-prev">◀</button><select id="cp-day" class="sel"></select><button id="cp-next">▶</button></div>
     <div class="grid3" id="cp-day-grid"></div>
-    <h3 class="sec" data-i18n="cp_area_title"></h3>
+    <h3 class="sec" data-i18n="cp_area_title">エリア別・期間別の比較</h3>
     <div class="controls"><span id="cp-area" class="controls" style="margin:0"></span></div>
-    <h3 class="sec" data-i18n="cp_week_title"></h3>
+    <h3 class="sec" data-i18n="cp_week_title">7 日間の 30 分値</h3>
     <div class="controls"><select id="cp-week" class="sel"></select></div>
     <div class="meta" id="cp-wstats"></div>
     <div class="card"><div class="chart" style="height:300px"><canvas id="cp-week-chart"></canvas></div></div>
-    <h3 class="sec" data-i18n="cp_daily_title"></h3>
+    <h3 class="sec" data-i18n="cp_daily_title">日平均価格の推移（全期間）</h3>
     <div class="card"><div class="chart" style="height:260px"><canvas id="cp-daily-chart"></canvas></div></div>
-    <h3 class="sec" data-i18n="cp_hour_title"></h3>
+    <h3 class="sec" data-i18n="cp_hour_title">時刻別の MAE（円/kWh）：どの時間帯で差が出るか</h3>
     <p class="note" id="cp-hour-days"></p>
     <div class="card"><div class="chart" style="height:240px"><canvas id="cp-hour-chart"></canvas></div></div>
-    <p class="note" style="margin-top:12px" data-i18n="cp_note"></p>
+    <p class="note" style="margin-top:12px" data-i18n="cp_note">いずれも前日までの情報だけで作った予測です。2026-12-05 まではバックテスト（Transformer は構造の異なる 6 本の平均 P3、30 日ごとに再学習）、それ以降はサイトが締切前に発行した予測です（P3 への切り替えは 2026-12-12 受渡分から、それまでは旧 Transformer）。補正層（P3 の予測を XGBoost の分位点回帰で補正、帯は 5〜95% の区間）と DNN（Lago ほか 2021 の多層パーセプトロン、毎日再学習）は研究用モデルで、バックテスト期間だけ表示します。Naive は前週または前日の同時刻の実績をそのまま使います。</p>
   </section>
 
   <!-- バックテスト -->
   <section id="backtest">
-    <h3 class="sec" data-i18n="bt3_title"></h3>
+    <h3 class="sec" data-i18n="bt3_title">現行モデルのバックテスト（30 日ごとに再学習）</h3>
     <p class="note" id="bt3-intro"></p>
     <div class="tablewrap"><table id="bt3-table"></table></div>
     <p class="note" id="bt3-note"></p>
-    <h3 class="sec" data-i18n="bty_title"></h3>
+    <h3 class="sec" data-i18n="bty_title">テスト年ごとの MAE（円/kWh）</h3>
     <div class="tablewrap"><table id="bt3-years"></table></div>
-    <p class="note" data-i18n="bty_note"></p>
-    <h3 class="sec" data-i18n="bt_old_title"></h3>
+    <p class="note" data-i18n="bty_note">各年とも同じ方法（30 日ごとに再学習、LEAR は毎日）によるアウトオブサンプル予測。太字は各年で最も誤差が小さいモデル。補正層は学習用に最初の 1 年を使うため 2023 年から。* DNN のハイパーパラメータはこの期間で調整したため、この年の DNN は楽観的な値です。2022 年は燃料価格の高騰で価格水準・変動とも大きく、全モデルの誤差が大きくなっています。</p>
+    <h3 class="sec" data-i18n="bt_old_title">初期の比較（テスト期間中は再学習しない固定モデル）</h3>
     <p class="note" id="bt-intro"></p>
-    <h3 class="sec" data-i18n="bt_table_title"></h3>
+    <h3 class="sec" data-i18n="bt_table_title">エリア別 MAE（円/kWh，低いほど良い）</h3>
     <div class="tablewrap"><table id="bt-table"></table></div>
-    <p class="note" data-i18n="bt_table_note"></p>
-    <h3 class="sec" data-i18n="bt_chart_title"></h3>
+    <p class="note" data-i18n="bt_table_note">太字は各列で最も誤差が小さいモデル。rMAE は Naive（前週または前日の同時刻価格）に対する比率。nMAE は MAE をテスト期間の平均実績価格で割った値（%）。0.01 円のコマで発散する MAPE の代わりに使っています。</p>
+    <h3 class="sec" data-i18n="bt_chart_title">エリア別 MAE の比較</h3>
     <div class="legend" id="bt-legend"></div>
     <div class="card"><div class="chart big"><canvas id="bt-chart"></canvas></div></div>
   </section>
 
   <!-- 手法 -->
   <section id="arch"><div id="arch-body"></div></section>
-  <section id="method"><div class="prose" id="method-body"></div></section>
+  <section id="method"><div class="prose" id="method-body">
+<h2>何を予測しているか</h2>
+<p>JEPX スポット市場（一日前市場）の 9 エリアのエリアプライス（30 分 × 48 コマ）を、受渡日の前日朝（JST 8:30 頃、入札締切 10:00 より前）に予測して公開します。約定結果の公表後、自動で採点し「予測実績」に追加します。公開後の予測は修正しません。</p>
+<h2>使っている情報</h2>
+<ul>
+<li>前日までのエリアプライス・システムプライス・約定量（JEPX）</li>
+<li>カレンダー（曜日、祝日、お盆、年末年始、季節）</li>
+<li>各エリアの気温・日射量・風速（Open-Meteo）：過去は再解析値、対象日は最新の予報。Transformer では複数地点を人口（気温）・太陽光設備容量（日射量）・風力設備容量（風速）で加重平均した値、LEAR では代表都市の値を使います。</li>
+</ul>
+<h2>モデル</h2>
+<p><b>Transformer ×6（P3）</b>：1 日を 1 トークンとし、過去の日トークン列＋対象日のトークンに自己注意（self-attention）をかけ、対象日の 48 コマを同時に出力します。構造の異なる 6 本（基本形、隣接エリアの価格・気象を加えたもの、前日同コマ価格への補正として出力するもの、ハイパーパラメータ探索で選んだ過去 14 日参照の 3 本）を個別に学習し、等重み平均を予測値とします。いずれも 9 エリア共通のモデル（エリア埋め込み付き）で、学習時も対象日の気象には前日発表の予報を使います（運用と同じ条件）。毎週、直近までのデータで再学習します。2026-12-12 受渡分から使用しており、それ以前は 1 構造（乱数シード 3 つの平均）の Transformer でした。構造の詳細は「モデル構造」ページにあります。</p>
+<p><b>比較用</b>：LEAR（asinh 変換＋Lasso，Lago ほか 2021）と Naive（月・土・日は前週同日、それ以外は前日の同時刻）。</p>
+<h2>バックテストの要点</h2>
+<p>2025-12-06〜2026-12-05 の 365 日（本番と同じく 30 日ごとに再学習、LEAR は毎日再学習）で、P3 の MAE は 2.43 円/kWh（Naive 比 0.65）、旧 Transformer は 2.54、LEAR は 2.83 円/kWh でした。P3 と LEAR、P3 と旧 Transformer の差はいずれも Diebold–Mariano 検定で有意（p&lt;0.001）です。改善は主に日中（8〜17 時）で、日射量と価格の非線形な関係を捉えているためと考えられます。Transformer は過去の複数日を参照し 9 エリアのデータを共有している点も比較モデルと異なり、改善がアーキテクチャ自体によるものかは切り分けていません。</p>
+<h2>高価格アラート</h2>
+<p>各エリア・各コマについて、スポット価格が 30 円/kWh 以上になる確率を XGBoost の分類モデルで推定し、50% 以上を「高い」、20〜50% を「注意」として表示します。入力は毎朝の予測時点で必ず得られる情報だけです：P3 の予測値（当該コマ、当日のエリア平均・最大、全国）、前日・前週同時刻の価格、直近 7 日・28 日の平均価格、直近 7 日に 30 円以上となった頻度、カレンダー。学習には 2021-12〜2026-12 の P3 のアウトオブサンプル予測（30 日ごとに再学習）を使いました。1 年間のバックテスト（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）では AUC 0.97、確率 50% 以上で警告した場合の的中率 82%、高価格コマの捕捉率 59% で、確率はおおむね実際の頻度と一致しました。高価格がまれな時期（2025 年は 0.6%）には捕捉率が下がります。価格がどこまで上がるかではなく「高くなる可能性」を示す参考情報です。</p>
+<h2>限界</h2>
+<ul><li>需給実績・発電計画・燃料価格・連系線の情報は使っていません。</li>
+<li>市場環境が大きく変わる時期（燃料価格の急変、需給ひっ迫）には誤差が大きくなります。</li></ul>
+<h2>免責事項</h2>
+<p>本サイトの予測は研究目的で公開しているものであり、投資・取引その他の判断の助言ではありません。正確性・完全性は保証せず、本サイトの情報に基づく一切の損害について責任を負いません。</p>
+<h2>データ出典</h2>
+<p>価格：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。気象：Open-Meteo（CC BY 4.0）。祝日：内閣府。コードは GitHub で公開しています。</p>
+</div></section>
 </main>
 
 <footer><div class="wrap">
-  <span data-i18n="source"></span> <a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a> ·
-  <span data-i18n="source_weather"></span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) ·
+  <span data-i18n="source">価格データ出典：日本卸電力取引所（JEPX）</span> <a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a> ·
+  <span data-i18n="source_weather">気象データ：</span> <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) ·
   <a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>
 </div></footer>
 
@@ -380,7 +424,8 @@ bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线�
   src:{live:"事前预测",expost:"事后预测",backtest:"回测",none:"无预测"},wd:["日","一","二","三","四","五","六"],
   no_track:"暂无评分结果。正式运行后，每天自动追加。",no_fc:"无法读取预测数据。",expost:"该预测在出清之后才做出，仅供检验（事后预测），不计入预测成绩。"}
 };
-let lang=localStorage.getItem("lang")||(navigator.language.startsWith("ja")?"ja":navigator.language.startsWith("zh")?"zh":"en");
+// 言語は URL で決まる（/ = 日本語，/en/，/zh/）。検索エンジンが言語ごとに別ページとして索引できるようにするため。
+let lang=window.PAGE_LANG||"ja"; const ROOT=window.ROOT||"";
 if(!T[lang])lang="en";
 const DATA={};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -404,13 +449,11 @@ function baseOpts(yTitle){
 }
 const line=(label,data,color,extra={})=>({label,data,borderColor:color,backgroundColor:color,borderWidth:2,pointRadius:0,pointHoverRadius:4,tension:0.15,...extra});
 
-async function load(name){try{const r=await fetch(`data/${name}?t=${Date.now()}`);if(!r.ok)throw 0;return await r.json();}catch(e){return null;}}
+async function load(name){try{const r=await fetch(`${ROOT}data/${name}?t=${Date.now()}`);if(!r.ok)throw 0;return await r.json();}catch(e){return null;}}
 
 function applyI18n(){
   document.documentElement.lang=lang;
   document.querySelectorAll("[data-i18n]").forEach(el=>{const v=T[lang][el.dataset.i18n];if(typeof v==="string")el.textContent=v;});
-  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.lang===lang));
-  document.title=T[lang].title;
 }
 function clearCharts(){while(charts.length)charts.pop().destroy();}
 
@@ -422,8 +465,8 @@ function renderForecast(){
   document.getElementById("fc-model").textContent=f.model_label;
   document.getElementById("fc-expost").style.display=f.ex_ante===false?"":"none";
   document.getElementById("lg-ref").textContent=T[lang].lg_ref(f.reference_date);
-  document.getElementById("dl-csv").href=`data/forecasts/${f.target_date}.csv`;
-  document.getElementById("dl-json").href=`data/forecasts/${f.target_date}.json`;
+  document.getElementById("dl-csv").href=`${ROOT}data/forecasts/${f.target_date}.csv`;
+  document.getElementById("dl-json").href=`${ROOT}data/forecasts/${f.target_date}.json`;
   renderSpike(f);
   AREAS.forEach((a,i)=>{
     const fc=f.forecast[a], ref=f.reference[a]||[];
@@ -567,7 +610,7 @@ async function renderHistory(){
   charts.push(new Chart(document.getElementById("hi-err"),{type:"bar",plugins:[shadePlugin],data:{labels,datasets:[{label:{ja:"誤差",en:"Error",zh:"误差"}[lang],data:err,
     backgroundColor:err.map(v=>v>=0?css("--lear"):css("--xgb")),borderWidth:0,barPercentage:1,categoryPercentage:1}]},options:o2}));
   // ダウンロード
-  document.getElementById("hi-json").href=`data/history/${hiMonth}.json`;
+  document.getElementById("hi-json").href=`${ROOT}data/history/${hiMonth}.json`;
   document.getElementById("hi-csv").onclick=e=>{e.preventDefault();
     const rows=["date,time,area,source,actual,transformer,lear,naive,error_transformer"];
     M.dates.forEach((d,di)=>AREAS.forEach(a=>{const X=M.areas[a];for(let s=0;s<48;s++){const k=di*48+s;
@@ -823,7 +866,7 @@ function showTab(id){document.querySelectorAll("section").forEach(s=>s.classList
   document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
   history.replaceState(null,"",`#${id}`);}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);renderAll();});
-document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("lang",lang);renderAll();});
+document.querySelectorAll(".lang a").forEach(a=>a.onclick=e=>{e.preventDefault();location.href=a.getAttribute("href")+location.hash;});  // 開いているタブを保つ
 
 (async()=>{
   [DATA.forecast,DATA.week,DATA.track,DATA.backtest,DATA.method,DATA.hist,DATA.bt3]=await Promise.all(

@@ -2,7 +2,9 @@
 
 JEPX スポット市場 9 エリアのエリアプライス（30 分 × 48 コマ）を、毎朝・入札締切（10:00 JST）前に予測して公開し、約定後に自動で採点する研究プロジェクトです。
 
-Web: https://houmianbaogithub.github.io/jepx-forecast/
+Web: [日本語](https://houmianbaogithub.github.io/jepx-forecast/) · [English](https://houmianbaogithub.github.io/jepx-forecast/en/) · [中文](https://houmianbaogithub.github.io/jepx-forecast/zh/)
+
+サイトのページは `site/index.template.html` から `python scripts/build_pages.py` で言語別に生成します（`docs/index.html`, `docs/en/`, `docs/zh/`, `docs/sitemap.xml`）。`docs/` の HTML は直接編集しないでください。
 
 ## 仕組み
 
