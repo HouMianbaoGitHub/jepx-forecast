@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }   # 触发后才推送的提交也要拿到（排队运行时避免基于旧快照而冲突）
       - uses: ./.github/actions/setup
         with: { torch: "false" }
       - run: python scripts/score.py

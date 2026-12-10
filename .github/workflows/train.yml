@@ -12,6 +12,7 @@ jobs:
     timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }   # 触发后才推送的提交也要拿到（排队运行时避免基于旧快照而冲突）
       - uses: ./.github/actions/setup
       - name: Download data once
         run: python -c "from jepxfc import data as dt; dt.download_jepx(); dt.load_holidays(); dt.weather_history_cached()"
