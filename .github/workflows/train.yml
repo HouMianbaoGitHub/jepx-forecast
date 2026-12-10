@@ -1,5 +1,6 @@
 name: weekly-retrain
-# 毎週日曜 JST 03:00 に最新データで再学習（Transformer 3 seeds + LEAR）。
+# 毎週日曜 JST 03:00 に最新データで再学習（主予測 P3 = 構造の異なる Transformer 6 本 + 比較用 LEAR）。
+# 旧 Transformer（tf_s*.pt）は再学習しない：P3 が使えない日の予備としてそのまま残す。
 on:
   schedule:
     - cron: "0 18 * * 6"    # 日曜 03:00 JST
@@ -15,16 +16,29 @@ jobs:
         with: { ref: "${{ github.ref_name }}" }   # 触发后才推送的提交也要拿到（排队运行时避免基于旧快照而冲突）
       - uses: ./.github/actions/setup
       - name: Download data once
-        run: python -c "from jepxfc import data as dt; dt.download_jepx(); dt.load_holidays(); dt.weather_history_cached()"
+        run: |
+          python -c "from jepxfc import data as dt; dt.download_jepx(); dt.load_holidays(); dt.weather_history_cached()"
+          python scripts/train_p3.py --weather-only
       - name: Train (parallel processes)
         run: |
-          N=$(nproc); T=$(( N > 4 ? N / 4 : 1 ))
-          for s in 0 1 2; do python scripts/train.py --no-download --skip-lear --seeds $s --threads $T > train_s$s.log 2>&1 & done
+          start=$(date +%s)
+          for m in base nb skip h1 h2 h3; do python scripts/train_p3.py --no-download --members $m --threads 1 > train_p3_$m.log 2>&1 & done
           python scripts/train.py --no-download --only-lear > train_lear.log 2>&1 &
           wait
-          tail -n 3 train_*.log
+          echo "elapsed $(( $(date +%s) - start )) s"
+          tail -n 2 train_*.log
           ok=1; grep -q "完了" train_lear.log || ok=0
-          for s in 0 1 2; do grep -q "seed $s 完了" train_s$s.log || ok=0; done
+          for m in base nb skip h1 h2 h3; do grep -q "$m 完了" train_p3_$m.log || ok=0; done
           [ "$ok" = 1 ] || { echo "training failed"; exit 1; }
+      - name: Merge training info
+        run: |
+          python - <<'PY'
+          import glob, json, os, time
+          p = "models/train_info.json"; info = json.load(open(p, encoding="utf-8"))
+          for f in sorted(glob.glob("models/train_info_p3_*.json")):
+              info.update(json.load(open(f, encoding="utf-8"))); os.remove(f)
+          info["p3_trained_at"] = time.strftime("%Y-%m-%d %H:%M")
+          json.dump(info, open(p, "w", encoding="utf-8"), indent=1, ensure_ascii=False); print(info)
+          PY
       - uses: ./.github/actions/commit
         with: { message: "train: weekly retrain", paths: "models" }

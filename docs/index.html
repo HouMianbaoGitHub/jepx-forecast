@@ -14,7 +14,7 @@
   --bg:#f5f8fd; --surface:#ffffff; --surface-2:#eef3fa; --border:#dbe3ee; --grid:#e9eef5;
   --text:#1f2a37; --text-2:#5a6676; --dim:#97a3b2;
   --accent:#257de0; --neon:#1b64be; --accent-2:#00b894; --warn:#f2a600; --bad:#ec4647;
-  --fc:#257de0; --act:#f47230; --ref:#f47230; --naive:#97a3b2; --lear:#00b894; --xgb:#6a4ce2; --tf:#257de0;
+  --fc:#257de0; --act:#f47230; --ref:#f47230; --naive:#97a3b2; --lear:#00b894; --xgb:#6a4ce2; --tf:#257de0; --stk:#c2255c; --dnn:#8d6e00;
   --shade:rgba(37,125,224,.07);
   --c1:#257de0; --c2:#f47230; --c3:#00b894; --c4:#f2a600; --c5:#ee7fac; --c6:#6a4ce2;
   --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -255,12 +255,18 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <h3 class="sec" data-i18n="cp_daily_title"></h3>
     <div class="card"><div class="chart" style="height:260px"><canvas id="cp-daily-chart"></canvas></div></div>
     <h3 class="sec" data-i18n="cp_hour_title"></h3>
+    <p class="note" id="cp-hour-days"></p>
     <div class="card"><div class="chart" style="height:240px"><canvas id="cp-hour-chart"></canvas></div></div>
     <p class="note" style="margin-top:12px" data-i18n="cp_note"></p>
   </section>
 
   <!-- バックテスト -->
   <section id="backtest">
+    <h3 class="sec" data-i18n="bt3_title"></h3>
+    <p class="note" id="bt3-intro"></p>
+    <div class="tablewrap"><table id="bt3-table"></table></div>
+    <p class="note" id="bt3-note"></p>
+    <h3 class="sec" data-i18n="bt_old_title"></h3>
     <p class="note" id="bt-intro"></p>
     <h3 class="sec" data-i18n="bt_table_title"></h3>
     <div class="tablewrap"><table id="bt-table"></table></div>
@@ -290,7 +296,9 @@ const AREA_NAME={ja:["北海道","東北","東京","中部","北陸","関西","�
 const UNIT={ja:"円/kWh",en:"JPY/kWh",zh:"日元/kWh"};
 const T={
  ja:{title:"JEPX スポット価格 翌日予測",subtitle:"9 エリアのエリアプライスを毎朝、市場の入札締切（10:00）前に予測・公開し、約定後に実績で検証します。",
-  tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",tab_arch:"モデル構造",tab_compare:"モデル比較",cp_intro:"同じ期間について、実績価格と各モデルの予測を重ねて表示します。凡例をクリックするとモデルの表示・非表示を切り替えられます。「全国」は 9 エリアの単純平均です。",cp_all:"全国（9 エリア平均）",cp_day_title:"1 日分の 9 エリア比較",cp_area_title:"エリア別・期間別の比較",cp_week_title:"7 日間の 30 分値",cp_daily_title:"日平均価格の推移（全期間）",cp_hour_title:"時刻別の MAE（全期間、円/kWh）：どの時間帯で差が出るか",cp_note:"Transformer・LEAR は前日の情報だけで作った予測（2026-12-05 まではバックテスト）。Naive は前週または前日の同時刻の実績をそのまま使います。",cp_naive:"Naive",
+  tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",tab_arch:"モデル構造",tab_compare:"モデル比較",cp_stk:"補正層（中央値）",cp_band:"補正層の 90% 区間",bt3_title:"現行モデルのバックテスト（30 日ごとに再学習）",bt_old_title:"初期の比較（テスト期間中は再学習しない固定モデル）",cp_hour_days:(a,b,n)=>`対象：${a} 〜 ${b} のうち、表示中の全モデルの予測がそろう ${n} 日。`,
+bt3_intro:(a,b)=>`${a} 〜 ${b} の 365 日。本番と同じく、Transformer 系と補正層は 30 日ごと、LEAR は毎日、その時点までのデータだけで再学習した予測（アウトオブサンプル）です。対象日の気象は前日発表の予報を使っています。`,
+bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予備率・停止情報などを加えて XGBoost の分位点回帰で補正し、中央値と 5〜95% の区間を出します（90% 区間の実際の的中率 ${c}%，平均幅 ${w} 円/kWh，pinball 損失×2 = ${pb}）。Diebold–Mariano 検定の t 値：P3 対 LEAR ${t1}，補正層 対 P3 ${t2}（負なら前者が良い，いずれも p<0.001）。補正層と DNN は研究用で、サイトの予測にはまだ使っていません。`,cp_intro:"同じ期間について、実績価格と各モデルの予測を重ねて表示します。凡例をクリックするとモデルの表示・非表示を切り替えられます。「全国」は 9 エリアの単純平均です。",cp_all:"全国（9 エリア平均）",cp_day_title:"1 日分の 9 エリア比較",cp_area_title:"エリア別・期間別の比較",cp_week_title:"7 日間の 30 分値",cp_daily_title:"日平均価格の推移（全期間）",cp_hour_title:"時刻別の MAE（円/kWh）：どの時間帯で差が出るか",cp_note:"いずれも前日までの情報だけで作った予測です。2026-12-05 まではバックテスト（Transformer は構造の異なる 6 本の平均 P3、30 日ごとに再学習）、それ以降はサイトが締切前に発行した予測です（P3 への切り替えは 2026-12-12 受渡分から、それまでは旧 Transformer）。補正層（P3 の予測を XGBoost の分位点回帰で補正、帯は 5〜95% の区間）と DNN（Lago ほか 2021 の多層パーセプトロン、毎日再学習）は研究用モデルで、バックテスト期間だけ表示します。Naive は前週または前日の同時刻の実績をそのまま使います。",cp_naive:"Naive",
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
   target_date:"対象日（受渡日）",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
   lg_ref:d=>`参考：${d} の実績`,
@@ -315,7 +323,9 @@ const T={
   src:{live:"事前予測",expost:"事後計算",backtest:"バックテスト",none:"予測なし"},wd:["日","月","火","水","木","金","土"],
   no_track:"予測の検証結果はまだありません。運用開始後、毎日自動で追加されます。",no_fc:"予測データを読み込めませんでした。",expost:"この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。"},
  en:{title:"JEPX Day-ahead Price Forecast",subtitle:"Every morning, before the 10:00 JST gate closure, we publish forecasts of all 9 JEPX area prices and score them against the cleared prices.",
-  tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",tab_arch:"Model architecture",tab_compare:"Model comparison",cp_intro:"Actual prices and each model's forecast over the same period, overlaid. Click a legend item to show or hide a model. \"Japan\" is the simple mean of the 9 areas.",cp_all:"Japan (mean of 9 areas)",cp_day_title:"One day, all 9 areas",cp_area_title:"One area (or Japan) over time",cp_week_title:"Half-hourly values over 7 days",cp_daily_title:"Daily average price over the whole period",cp_hour_title:"MAE by time of day (whole period, JPY/kWh): where the models differ",cp_note:"Transformer and LEAR use only information available the day before (backtest up to 2026-12-05). Naive simply repeats the actual price of the same slot one week or one day earlier.",cp_naive:"Naive",
+  tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",tab_arch:"Model architecture",tab_compare:"Model comparison",cp_stk:"Correction layer (median)",cp_band:"Correction layer 90% interval",bt3_title:"Backtest of the current models (refit every 30 days)",bt_old_title:"Initial comparison (fixed models, no refit during the test period)",cp_hour_days:(a,b,n)=>`Days used: the ${n} days between ${a} and ${b} on which every model shown has a forecast.`,
+bt3_intro:(a,b)=>`365 days, ${a} – ${b}. As in production, the Transformer models and the correction layer are refit every 30 days and LEAR every day, each using only data available at that time (out of sample). Delivery-day weather is the forecast issued the day before.`,
+bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid-curve, reserve-margin and outage information in an XGBoost quantile regression and outputs a median and a 5–95% interval (observed coverage of the 90% interval ${c}%, mean width ${w} JPY/kWh, pinball loss ×2 = ${pb}). Diebold–Mariano t statistics: P3 vs LEAR ${t1}, correction layer vs P3 ${t2} (negative = first is better; both p<0.001). The correction layer and the DNN are research models and are not yet used for the site's forecasts.`,cp_intro:"Actual prices and each model's forecast over the same period, overlaid. Click a legend item to show or hide a model. \"Japan\" is the simple mean of the 9 areas.",cp_all:"Japan (mean of 9 areas)",cp_day_title:"One day, all 9 areas",cp_area_title:"One area (or Japan) over time",cp_week_title:"Half-hourly values over 7 days",cp_daily_title:"Daily average price over the whole period",cp_hour_title:"MAE by time of day (JPY/kWh): where the models differ",cp_note:"All forecasts use only information available the day before. Up to 2026-12-05 they are backtests (the Transformer is P3, the mean of 6 different structures, refit every 30 days); after that they are the forecasts the site issued before gate closure (P3 from delivery day 2026-12-12, the previous Transformer before that). The correction layer (P3 corrected by XGBoost quantile regression; the band is the 5–95% interval) and the DNN (the multilayer perceptron of Lago et al. 2021, recalibrated daily) are research models and are shown for the backtest period only. Naive repeats the actual price of the same slot one week or one day earlier.",cp_naive:"Naive",
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
   target_date:"Delivery date",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
   lg_ref:d=>`Reference: actual on ${d}`,
@@ -340,7 +350,9 @@ const T={
   src:{live:"Ex ante",expost:"Ex post",backtest:"Backtest",none:"No forecast"},wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
   no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."},
  zh:{title:"JEPX 日前现货电价预测",subtitle:"每天在申报截止（前一天 10:00）之前，预测并公开日本 9 个供电区的分区电价；出清后用实际电价评分。",
-  tab_forecast:"明日预测",tab_week:"最近 7 天",tab_history:"历史数据",tab_track:"预测成绩",tab_backtest:"回测",tab_method:"方法与免责声明",tab_arch:"模型结构",tab_compare:"模型对比",cp_intro:"把同一期间的实际电价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。\"全国\"为 9 个供电区的简单平均。",cp_all:"全国（9 区平均）",cp_day_title:"单日 9 个供电区对比",cp_area_title:"按供电区和期间对比",cp_week_title:"7 天的 30 分钟电价",cp_daily_title:"日均电价走势（全部期间）",cp_hour_title:"各时刻的 MAE（全部期间，日元/kWh）：差异出现在哪些时段",cp_note:"Transformer 和 LEAR 只使用前一天能获得的信息（2026-12-05 之前为回测）。朴素预测直接沿用上周或前一天同一时段的实际电价。",cp_naive:"朴素预测",
+  tab_forecast:"明日预测",tab_week:"最近 7 天",tab_history:"历史数据",tab_track:"预测成绩",tab_backtest:"回测",tab_method:"方法与免责声明",tab_arch:"模型结构",tab_compare:"模型对比",cp_stk:"修正层（中位数）",cp_band:"修正层 90% 区间",bt3_title:"现行模型的回测（每 30 天重训）",bt_old_title:"初期对比（测试期间不重训的固定模型）",cp_hour_days:(a,b,n)=>`统计范围：${a} 至 ${b} 之间，当前显示的所有模型都有预测的 ${n} 天。`,
+bt3_intro:(a,b)=>`${a} 至 ${b}，共 365 天。与线上运行一致：Transformer 系列和修正层每 30 天重训一次，LEAR 每天重训，每次都只用当时已有的数据（样本外预测）。运行日的天气使用前一天发布的预报。`,
+bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线、广域备用率和停机信息等，用 XGBoost 分位数回归加以修正，输出中位数和 5–95% 区间（90% 区间的实际覆盖率 ${c}%，平均宽度 ${w} 日元/kWh，pinball 损失 ×2 = ${pb}）。Diebold–Mariano 检验的 t 值：P3 对 LEAR 为 ${t1}，修正层对 P3 为 ${t2}（负值表示前者更好，p 均 < 0.001）。修正层和 DNN 是研究模型，目前还没有用于本站的预测。`,cp_intro:"把同一期间的实际电价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。\"全国\"为 9 个供电区的简单平均。",cp_all:"全国（9 区平均）",cp_day_title:"单日 9 个供电区对比",cp_area_title:"按供电区和期间对比",cp_week_title:"7 天的 30 分钟电价",cp_daily_title:"日均电价走势（全部期间）",cp_hour_title:"各时刻的 MAE（日元/kWh）：差异出现在哪些时段",cp_note:"所有预测都只使用前一天能获得的信息。2026-12-05 之前为回测（Transformer 为 P3，即 6 种不同结构的平均，每 30 天重训）；之后是本站在申报截止前发布的预测（从 2026-12-12 运行日起改用 P3，此前为旧版 Transformer）。修正层（用 XGBoost 分位数回归修正 P3 的预测，阴影带为 5–95% 区间）和 DNN（Lago 等 2021 的多层感知机，每天重训）是研究模型，只在回测期间显示。朴素预测直接沿用上周或前一天同一时段的实际电价。",cp_naive:"朴素预测",
   disclaimer_short:"本站预测仅用于研究，不构成投资或交易建议。因使用本预测而产生的任何决策或损失，本站概不负责。",
   target_date:"运行日",issued_at:"发布时间（日本时间）",model:"模型",lg_forecast:"预测",lg_actual:"实际电价（JEPX）",
   lg_ref:d=>`参考：${d} 的实际电价`,
@@ -377,12 +389,12 @@ Chart.defaults.font.family='"JetBrains Mono",ui-monospace,monospace';Chart.defau
 Chart.defaults.plugins.tooltip.backgroundColor="rgba(255,255,255,.97)";Chart.defaults.plugins.tooltip.borderColor="#257de0";Chart.defaults.plugins.tooltip.borderWidth=1;Chart.defaults.plugins.tooltip.titleColor="#1b64be";Chart.defaults.plugins.tooltip.bodyColor="#1f2a37";Chart.defaults.plugins.tooltip.cornerRadius=3;
 // 图内图例：折线 = 线段（虚线保持虚线），柱状 = 方块；空标签不显示
 function LEGEND(){return {display:true,position:"top",align:"end",labels:{color:css("--text-2"),font:{size:11},usePointStyle:true,pointStyleWidth:30,boxHeight:8,padding:14,
-  generateLabels:ch=>Chart.defaults.plugins.legend.labels.generateLabels(ch).filter(i=>i.text).map(i=>{const d=ch.data.datasets[i.datasetIndex],bar=(d.type||ch.config.type)==="bar";
+  generateLabels:ch=>Chart.defaults.plugins.legend.labels.generateLabels(ch).filter(i=>i.text&&!ch.data.datasets[i.datasetIndex]._noLegend).map(i=>{const d=ch.data.datasets[i.datasetIndex],bar=(d.type||ch.config.type)==="bar"||!!d.fill;
     return {...i,pointStyle:bar?"rect":"line",lineDash:d.borderDash||[],lineWidth:bar?0:Math.max(2,d.borderWidth||2),strokeStyle:d.borderColor,fillStyle:bar?(Array.isArray(d.backgroundColor)?d.backgroundColor[0]:d.backgroundColor):d.borderColor};})}};}
 function baseOpts(yTitle){
   return {responsive:true,maintainAspectRatio:false,animation:false,
     interaction:{mode:"index",intersect:false},
-    plugins:{legend:LEGEND(),tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)} ${UNIT[lang]}`}}},
+    plugins:{legend:LEGEND(),tooltip:{filter:c=>!c.dataset._band,callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)} ${UNIT[lang]}`}}},
     scales:{x:{grid:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:7,maxRotation:0}},
             y:{beginAtZero:true,grid:{color:css("--grid")},border:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:5},
                title:{display:!!yTitle,text:yTitle,color:css("--text-2")}}}};
@@ -564,9 +576,25 @@ async function renderHistory(){
 // ---- モデル比較 ----
 let cpArea="ALL", cpWeek=null, cpDay=null, cpHide={};
 const ds0=(k,data)=>{const m=CP_MODELS.find(x=>x[0]===k);return line(cpName(k),data,css(m[1]),{borderWidth:m[2],borderDash:m[3]||[],tension:0,hidden:!!cpHide[k]});};
-const CP_MODELS=[["actual","--act",2,null],["tf","--tf",1.6,null],["lear","--lear",1.3,null],["naive","--naive",1.1,[4,3]]];
-const cpName=k=>k==="actual"?T[lang].lg_actual:k==="tf"?"Transformer":k==="lear"?"LEAR":T[lang].cp_naive;
+const CP_MODELS=[["actual","--act",2,null],["tf","--tf",1.6,null],["stk","--stk",1.4,null],["lear","--lear",1.3,null],["dnn","--dnn",1.3,[2,2]],["naive","--naive",1.1,[4,3]]];
+const CP_PRED=["tf","stk","lear","dnn","naive"];
+const cpName=k=>k==="actual"?T[lang].lg_actual:k==="tf"?"Transformer":k==="lear"?"LEAR":k==="stk"?T[lang].cp_stk:k==="dnn"?"DNN":T[lang].cp_naive;
 async function loadAllMonths(){const h=DATA.hist; if(!h)return []; return Promise.all(h.months.map(m=>loadMonth(m.month)));}
+// 研究モデル（バックテスト期間のみ）：補正層の分位数と DNN を月データに合流させる（無い日は null）
+async function loadCompareMonths(){
+  if(DATA.resIdx===undefined)DATA.resIdx=await load("research/index.json");
+  const MS=(await loadAllMonths()).filter(Boolean), R=DATA.resIdx;
+  return Promise.all(MS.map(async M=>{
+    if(M._res)return M; M._res=true;
+    const r=R&&R.months.includes(M.month)?await load(`research/${M.month}.json`):null;
+    AREAS.forEach(a=>{const A=M.areas[a]; ["stk","dnn","q05","q95"].forEach(k=>A[k]=new Array(A.actual.length).fill(null));
+      if(!r)return; M.dates.forEach((d,j)=>{const i=r.dates.indexOf(d); if(i<0)return; const B=r.areas[a];
+        for(let t=0;t<48;t++){A.stk[j*48+t]=B.q50[i*48+t];A.q05[j*48+t]=B.q05[i*48+t];A.q95[j*48+t]=B.q95[i*48+t];if(B.dnn.length)A.dnn[j*48+t]=B.dnn[i*48+t];}});});
+    return M;}));}
+const cpHas=(D,k)=>D[k]&&D[k].some(v=>v!=null);
+// 補正層の 90% 区間（帯）：下端を見えない線、上端を塗りつぶしで描く
+const cpBand=(lo,hi)=>[line("q05",lo,"transparent",{borderWidth:0,pointRadius:0,pointHoverRadius:0,tension:0,hidden:!!cpHide.stk,_band:1,_noLegend:1}),
+  line(T[lang].cp_band,hi,"transparent",{borderWidth:0,pointRadius:0,pointHoverRadius:0,tension:0,fill:"-1",backgroundColor:css("--stk")+"26",hidden:!!cpHide.stk,_band:1})];
 function cpSeries(M,key){ // 1 か月分の 30 分値（選択エリア or 9 エリア平均）
   if(cpArea!=="ALL")return M.areas[cpArea][key];
   const n=M.areas[AREAS[0]].actual.length, out=new Array(n);
@@ -578,12 +606,13 @@ async function renderCompare(){
   const ac=document.getElementById("cp-area"); ac.innerHTML="";
   [["ALL",T[lang].cp_all],...AREAS.map((a,i)=>[a,AREA_NAME[lang][i]])].forEach(([a,nm])=>{const b=document.createElement("button");b.textContent=nm;b.className=a===cpArea?"on":"";
     b.onclick=()=>{cpArea=a;clearCharts();renderAll();};ac.appendChild(b);});
-  document.getElementById("cp-legend0").innerHTML=CP_MODELS.map(([k,c,w,d])=>`<span data-k="${k}" style="cursor:pointer;opacity:${cpHide[k]?.35:1}"><i class="${d?"dash":""}" style="border-color:var(${c})"></i>${cpName(k)}</span>`).join("");
+  if(DATA.resIdx===undefined)DATA.resIdx=await load("research/index.json");
+  document.getElementById("cp-legend0").innerHTML=CP_MODELS.filter(m=>m[0]!=="dnn"||(DATA.resIdx&&DATA.resIdx.dnn)).map(([k,c,w,d])=>`<span data-k="${k}" style="cursor:pointer;opacity:${cpHide[k]?.35:1}"><i class="${d?"dash":""}" style="border-color:var(${c})"></i>${cpName(k)}</span>`).join("");
   document.querySelectorAll("#cp-legend0 span").forEach(el=>el.onclick=()=>{cpHide[el.dataset.k]=!cpHide[el.dataset.k];clearCharts();renderAll();});
-  const MS=(await loadAllMonths()).filter(Boolean); if(!MS.length)return;
+  const MS=await loadCompareMonths(); if(!MS.length)return;
   // 全期間を連結
-  const dates=[], src=[], S={}; CP_MODELS.forEach(([k])=>S[k]=[]);
-  MS.forEach(M=>{dates.push(...M.dates);src.push(...M.source);CP_MODELS.forEach(([k])=>S[k].push(...cpSeries(M,k)));});
+  const dates=[], src=[], S={}; [...CP_MODELS.map(m=>m[0]),"q05","q95"].forEach(k=>S[k]=[]);
+  MS.forEach(M=>{dates.push(...M.dates);src.push(...M.source);Object.keys(S).forEach(k=>S[k].push(...cpSeries(M,k)));});
   // 1 日分 × 9 エリア
   const ND=dates.length; let lastAct=ND-1;
   while(lastAct>0&&MS.length&&(()=>{const mi=MS.findIndex(M=>M.dates.includes(dates[lastAct]));const M=MS[mi],j=M.dates.indexOf(dates[lastAct]);return M.areas[AREAS[0]].actual[j*48+20]==null;})())lastAct--;
@@ -597,14 +626,15 @@ async function renderCompare(){
   { const M=MS.find(M=>M.dates.includes(dates[cpDay])), j=M.dates.indexOf(dates[cpDay]);
     const g=document.getElementById("cp-day-grid"); g.innerHTML="";
     AREAS.forEach((a,i)=>{
-      const D={}; CP_MODELS.forEach(([k])=>D[k]=M.areas[a][k].slice(j*48,j*48+48));
+      const D={}; [...CP_MODELS.map(m=>m[0]),"q05","q95"].forEach(k=>D[k]=M.areas[a][k].slice(j*48,j*48+48));
       const e=k=>{let s=0,c=0;D[k].forEach((v,t)=>{const y=D.actual[t];if(v!=null&&y!=null){s+=Math.abs(v-y);c++;}});return c?s/c:null;};
       const card=document.createElement("div");card.className="card";
-      card.innerHTML=`<h3 data-code="${AREA_CODE[i]}"><span class="nm" style="font:inherit;color:var(--text)">${AREA_NAME[lang][i]}</span><span>MAE TF ${fmt(e("tf"))} · LEAR ${fmt(e("lear"))} · ${T[lang].cp_naive} ${fmt(e("naive"))}</span></h3><div class="chart"><canvas></canvas></div>`;
+      card.innerHTML=`<h3 data-code="${AREA_CODE[i]}"><span class="nm" style="font:inherit;color:var(--text)">${AREA_NAME[lang][i]}</span><span>MAE ${CP_PRED.filter(k=>cpHas(D,k)).map(k=>`${k==="tf"?"TF":cpName(k)} ${fmt(e(k))}`).join(" · ")}</span></h3><div class="chart"><canvas></canvas></div>`;
       g.appendChild(card);
-      const o=baseOpts(); o.plugins.tooltip.mode="index"; o.plugins.legend.reverse=true; o.plugins.tooltip.intersect=false; o.interaction={mode:"index",intersect:false};
+      const o=baseOpts(); o.plugins.tooltip.mode="index"; o.plugins.legend.display=false;  // 小さい図なので上部の共通凡例を使う
+      o.plugins.tooltip.intersect=false; o.interaction={mode:"index",intersect:false};
       charts.push(new Chart(card.querySelector("canvas"),{type:"line",data:{labels:slots,datasets:[
-        ds0("naive",D.naive),ds0("lear",D.lear),ds0("tf",D.tf),ds0("actual",D.actual)]},options:o}));
+        ...(cpHas(D,"q05")?cpBand(D.q05,D.q95):[]),...CP_PRED.slice().reverse().filter(k=>cpHas(D,k)).map(k=>ds0(k,D[k])),ds0("actual",D.actual)]},options:o}));
     }); }
   const ds=(k,data,extra={})=>{const m=CP_MODELS.find(x=>x[0]===k);
     return line(cpName(k),data,css(m[1]),{borderWidth:m[2],borderDash:m[3]||[],tension:0,hidden:!!cpHide[k],...extra});};
@@ -617,31 +647,51 @@ async function renderCompare(){
   sel.onchange=()=>{cpWeek=+sel.value;clearCharts();renderAll();};
   // 7 日間の 30 分値
   const a0=cpWeek*48, a1=a0+7*48, labels=[]; for(let d=cpWeek;d<cpWeek+7;d++)slots.forEach(t=>labels.push(`${md(dates[d])} ${t}`));
-  const W={}; CP_MODELS.forEach(([k])=>W[k]=S[k].slice(a0,a1));
-  const mae=k=>{let s=0,c=0;W[k].forEach((v,i)=>{const y=W.actual[i];if(v!=null&&y!=null){s+=Math.abs(v-y);c++;}});return c?s/c:null;};
-  const best=Math.min(...["tf","lear","naive"].map(mae));
-  document.getElementById("cp-wstats").innerHTML=["tf","lear","naive"].map(k=>`<div class="stat cps" style="--sc:var(${CP_MODELS.find(x=>x[0]===k)[1]})"><div class="k">${cpName(k)} · MAE</div><div class="v" ${mae(k)===best?"":'style="color:var(--text)"'}>${fmt(mae(k))}</div></div>`).join("");
+  const W={}; Object.keys(S).forEach(k=>W[k]=S[k].slice(a0,a1));
+  const WK=CP_PRED.filter(k=>cpHas(W,k));
+  const mae=k=>{let s=0,c=0;W[k].forEach((v,i)=>{const y=W.actual[i];if(y!=null&&WK.every(m=>W[m][i]!=null)){s+=Math.abs(v-y);c++;}});return c?s/c:null;}; // 全モデルがそろうコマだけ
+  const best=Math.min(...WK.map(mae).filter(x=>x!=null));
+  document.getElementById("cp-wstats").innerHTML=WK.map(k=>`<div class="stat cps" style="--sc:var(${CP_MODELS.find(x=>x[0]===k)[1]})"><div class="k">${cpName(k)} · MAE</div><div class="v" ${mae(k)===best?"":'style="color:var(--text)"'}>${fmt(mae(k))}</div></div>`).join("");
   const grid={display:true,drawTicks:false,color:c=>c.index%48===0&&c.index>0?css("--grid"):"transparent"};
   const o1=baseOpts(U); o1.scales.x={grid,ticks:{color:css("--text-2"),autoSkip:false,maxRotation:0,callback:(v,k)=>k%48===24?labels[k].split(" ")[0]:""}};
   o1.plugins.shade={days:src.slice(cpWeek,cpWeek+7),n:7*48,color:css("--shade")};
   o1.plugins.tooltip.mode="index"; o1.plugins.legend.reverse=true; o1.plugins.tooltip.intersect=false; o1.interaction={mode:"index",intersect:false};
   charts.push(new Chart(document.getElementById("cp-week-chart"),{type:"line",plugins:[shadePlugin],data:{labels,datasets:[
-    ds("naive",W.naive),ds("lear",W.lear),ds("tf",W.tf),ds("actual",W.actual)]},options:o1}));
+    ...(cpHas(W,"q05")?cpBand(W.q05,W.q95):[]),...WK.slice().reverse().map(k=>ds(k,W[k])),ds("actual",W.actual)]},options:o1}));
   // 日平均
   const dm=k=>dates.map((_,d)=>{let s=0,c=0;for(let t=0;t<48;t++){const v=S[k][d*48+t];if(v!=null){s+=v;c++;}}return c?+(s/c).toFixed(2):null;});
   const o2=baseOpts(U); o2.scales.x.ticks={color:css("--text-2"),maxTicksLimit:13,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,7);}};
   o2.plugins.tooltip.mode="index"; o2.plugins.legend.reverse=true; o2.plugins.tooltip.intersect=false; o2.interaction={mode:"index",intersect:false};
   charts.push(new Chart(document.getElementById("cp-daily-chart"),{type:"line",data:{labels:dates,datasets:[
-    ds("naive",dm("naive"),{borderWidth:1}),ds("lear",dm("lear"),{borderWidth:1.1}),ds("tf",dm("tf"),{borderWidth:1.3}),ds("actual",dm("actual"),{borderWidth:1.6})]},options:o2}));
+    ...CP_PRED.slice().reverse().filter(k=>cpHas(S,k)).map(k=>ds(k,dm(k),{borderWidth:1.1})),ds("actual",dm("actual"),{borderWidth:1.6})]},options:o2}));
   // 時刻別 MAE
-  const hm=k=>slots.map((_,t)=>{let s=0,c=0;for(let d=0;d<ND;d++){const v=S[k][d*48+t],y=S.actual[d*48+t];if(v!=null&&y!=null){s+=Math.abs(v-y);c++;}}return c?+(s/c).toFixed(3):null;});
+  // 全モデルがそろう日だけで比べる（研究モデルはバックテスト期間のみ）
+  const HK=CP_PRED.filter(k=>cpHas(S,k)), okd=[...Array(ND).keys()].filter(d=>HK.every(k=>S[k][d*48+20]!=null)&&S.actual[d*48+20]!=null);
+  document.getElementById("cp-hour-days").textContent=okd.length?T[lang].cp_hour_days(dates[okd[0]],dates[okd[okd.length-1]],okd.length):"";
+  const hm=k=>slots.map((_,t)=>{let s=0,c=0;for(const d of okd){const v=S[k][d*48+t],y=S.actual[d*48+t];if(v!=null&&y!=null){s+=Math.abs(v-y);c++;}}return c?+(s/c).toFixed(3):null;});
   const o3=baseOpts(U); o3.scales.x.ticks={color:css("--text-2"),autoSkip:false,maxRotation:0,callback:(v,k)=>k%6===0?slots[k]:""};
   o3.plugins.tooltip.mode="index"; o3.plugins.legend.reverse=true; o3.plugins.tooltip.intersect=false; o3.interaction={mode:"index",intersect:false};
   charts.push(new Chart(document.getElementById("cp-hour-chart"),{type:"line",data:{labels:slots,datasets:[
-    ds("naive",hm("naive")),ds("lear",hm("lear")),ds("tf",hm("tf"))]},options:o3}));
+    ...CP_PRED.slice().reverse().filter(k=>cpHas(S,k)).map(k=>ds(k,hm(k)))]},options:o3}));
 }
 
+const BT3_LABEL={p3:{ja:"Transformer ×6（P3，本サイトの予測）",en:"Transformer ×6 (P3, this site)",zh:"Transformer ×6（P3，本站预测）"},
+  stack:{ja:"P3＋補正層（中央値，研究用）",en:"P3 + correction layer (median, research)",zh:"P3 + 修正层（中位数，研究模型）"},
+  dnn:{ja:"DNN（Lago ほか 2021，研究用）",en:"DNN (Lago et al. 2021, research)",zh:"DNN（Lago 等 2021，研究模型）"},
+  tf_old:{ja:"旧 Transformer（1 構造×3 seeds）",en:"Previous Transformer (1 structure × 3 seeds)",zh:"旧版 Transformer（单一结构 × 3 个种子）"},
+  lear:{ja:"LEAR（毎日再学習）",en:"LEAR (recalibrated daily)",zh:"LEAR（每天重训）"},naive:{ja:"Naive",en:"Naive",zh:"朴素预测"}};
+function renderBacktest3(){
+  const b=DATA.bt3, tb=document.getElementById("bt3-table"); if(!b){tb.innerHTML="";return;}
+  document.getElementById("bt3-intro").textContent=T[lang].bt3_intro(b.test_start,b.test_end);
+  const keys=["p3","stack","dnn","tf_old","lear","naive"].filter(k=>b.rows[k]), cols=[...AREAS,"MAE","RMSE","rMAE","nMAE"], best={};
+  cols.forEach(c=>best[c]=Math.min(...keys.map(k=>b.rows[k][c])));
+  tb.innerHTML=`<thead><tr><th>${T[lang].model}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th>MAE</th><th>RMSE</th><th>rMAE</th><th>nMAE%</th></tr></thead><tbody>`+
+    keys.map(k=>`<tr><td>${BT3_LABEL[k][lang]}</td>${cols.map(c=>`<td class="${b.rows[k][c]===best[c]?"best":""}">${fmt(b.rows[k][c],c==="rMAE"?3:c==="nMAE"?1:2)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+  const q=b.quantile, dm=b.dm;
+  document.getElementById("bt3-note").textContent=T[lang].bt3_note(fmt(q.cov90*100,1),fmt(q.w90,1),fmt(q.pinball2,3),dm.p3_vs_lear[0],dm.stack_vs_p3[0]);
+}
 function renderBacktest(){
+  renderBacktest3();
   const b=DATA.backtest, tb=document.getElementById("bt-table");
   if(!b){tb.innerHTML="";return;}
   document.getElementById("bt-intro").textContent=T[lang].bt_intro(b.test_start,b.test_end);
@@ -660,10 +710,10 @@ function renderBacktest(){
 const ARCH={
 zh:{
  intro:"本站每天的预测由下面几部分组成。实线框为目前在线运行的部分；虚线框为研究中、尚未上线的部分。",
- t_flow:"整体流程", t_tf:"Transformer 内部结构（本站当前模型）", t_tok:"每个“日 token”的内容（253 个特征）", t_p3:"下一步：6 种结构的 Transformer 等权平均（P3，准备上线）", t_xgb:"XGBoost 修正层（研究中，尚未上线）", t_spike:"高价警报（在线）",
+ t_flow:"整体流程", t_tf:"单个 Transformer 的内部结构（P3 的 base 成员，其余 5 个是它的变体）", t_tok:"每个“日 token”的内容（253 个特征）", t_p3:"本站当前模型：6 种结构的 Transformer 等权平均（P3）", t_xgb:"XGBoost 修正层（研究中，尚未上线）", t_spike:"高价警报（在线）",
  live:"在线", res:"研究中", plan:"准备中",
- in1:["输入数据","JEPX 分区电价、系统电价、出清电量（截至前一天）；Open-Meteo 天气（实况 + 目标日预报）；日历"],
- tf1:["Transformer ×3","3 个随机种子分别训练，取平均"], out1:["点预测","9 个供电区 × 48 个时段（日元/kWh）"],
+ in1:["输入数据","JEPX 分区电价、系统电价、出清电量（截至前一天）；Open-Meteo 天气（按人口和设备容量加权；实况 + 目标日预报）；日历"],
+ tf1:["Transformer ×6（P3）","6 种结构各自训练，取等权平均"], out1:["点预测","9 个供电区 × 48 个时段（日元/kWh）"],
  lear:["LEAR（对照）","每个供电区、每个时段一个 LASSO 线性回归"], naive:["朴素预测（对照）","沿用上周或前一天同一时段的电价"],
  xgb1:["XGBoost 修正层","学习 Transformer 的误差并加以修正"], fin:["最终预测","Transformer 预测 + 修正量"],
  sp1:["高价警报","XGBoost 分类器：各时段电价 ≥ 30 日元/kWh 的概率"],
@@ -674,17 +724,17 @@ zh:{
  st:[["输入","29 个 token × 253 个特征（每个供电区一条序列）"],["线性投影 253 → 64","加上供电区嵌入（9 个区各一个向量）和位置嵌入（第几天）"],["Transformer 编码器 × 2 层","4 头自注意力，前馈层 128，Pre-LayerNorm，dropout 0.1：每一天都能“看”到其余 28 天"],["只取目标日 token 的输出","LayerNorm → 线性层 64 → 48"],["输出","48 个时段的电价（标准化尺度 → 还原为日元/kWh）"]],
  trn:"训练：损失函数为 MAE（L1），优化器 AdamW（学习率 0.001），按验证期 MAE 提前停止；9 个供电区共用一个网络。",
  p3:[["base","即上面的结构"],["nb","加入相邻供电区（联络线相连）的平均电价和天气"],["skip","输出 = 前一天同一时段电价 + Transformer 的修正"],["h1","超参数搜索所得：过去 14 天，宽度 192"],["h2","过去 14 天，宽度 128，4 层"],["h3","过去 14 天，宽度 96"]],
- p3N:"6 个结构不同的 Transformer 各自训练后取等权平均。另外：天气改为按人口和设备容量加权的区域平均，训练时目标日天气也使用前一天的预报（与实际运行一致）。",
+ p3N:"6 个结构不同的 Transformer 各自训练后取等权平均。天气使用按人口和设备容量加权的区域平均，训练时目标日天气也使用前一天的预报（与实际运行一致）。",
  xin:["Transformer 的点预测和分位数预测","全国申报曲线（买入/卖出报价曲线）特征（前两天公布）","前一天、上周同一时段的电价","目标日天气预报（加权）","OCCTO 广域备用率（后天断面）","HJKS 已公布的停机信息","日历（休日、飞石连休等）"],
  xN:"XGBoost（目标为绝对误差）学习“实际电价 − Transformer 预测”；每 30 天用此前全部样本外数据重新训练。所有特征都在前一天 8:30 之前可得。",
- spN:"特征：Transformer 预测（当时段、当日区内平均/最大、全国）、前一天/上周同时段电价、近 7/28 天平均、近 7 天超过 30 日元的频率、日历。"
+ spN:"特征：P3 预测（当时段、当日区内平均/最大、全国）、前一天/上周同时段电价、近 7/28 天平均、近 7 天超过 30 日元的频率、日历。"
 },
 ja:{
  intro:"本サイトの毎日の予測は、以下の部品で構成されています。実線の枠は現在稼働中、点線の枠は研究中で未導入の部分です。",
- t_flow:"全体の流れ", t_tf:"Transformer の内部構造（現行モデル）", t_tok:"各「日トークン」の中身（253 特徴量）", t_p3:"次の段階：構造の異なる Transformer 6 本の等重み平均（P3、導入準備中）", t_xgb:"XGBoost 補正層（研究中・未導入）", t_spike:"高価格アラート（稼働中）",
+ t_flow:"全体の流れ", t_tf:"Transformer 1 本の内部構造（P3 の base。残り 5 本はその変形）", t_tok:"各「日トークン」の中身（253 特徴量）", t_p3:"現行モデル：構造の異なる Transformer 6 本の等重み平均（P3）", t_xgb:"XGBoost 補正層（研究中・未導入）", t_spike:"高価格アラート（稼働中）",
  live:"稼働中", res:"研究中", plan:"準備中",
- in1:["入力データ","JEPX エリアプライス・システムプライス・約定量（前日まで）、Open-Meteo 気象（実況＋対象日の予報）、カレンダー"],
- tf1:["Transformer ×3","乱数シード 3 本を個別に学習し平均"], out1:["点予測","9 エリア × 48 コマ（円/kWh）"],
+ in1:["入力データ","JEPX エリアプライス・システムプライス・約定量（前日まで）、Open-Meteo 気象（人口・設備容量で加重；実況＋対象日の予報）、カレンダー"],
+ tf1:["Transformer ×6（P3）","構造の異なる 6 本を個別に学習し平均"], out1:["点予測","9 エリア × 48 コマ（円/kWh）"],
  lear:["LEAR（比較用）","エリア・コマごとの LASSO 線形回帰"], naive:["Naive（比較用）","前週または前日の同時刻の価格"],
  xgb1:["XGBoost 補正層","Transformer の誤差を学習して補正"], fin:["最終予測","Transformer 予測 ＋ 補正量"],
  sp1:["高価格アラート","XGBoost 分類器：各コマが 30 円/kWh 以上になる確率"],
@@ -695,17 +745,17 @@ ja:{
  st:[["入力","29 トークン × 253 特徴量（エリアごとに 1 系列）"],["線形射影 253 → 64","エリア埋め込み（9 エリア各 1 ベクトル）と位置埋め込み（何日目か）を加算"],["Transformer エンコーダ × 2 層","4 ヘッド自己注意、FFN 128、Pre-LayerNorm、dropout 0.1：各日が他の 28 日を参照"],["対象日トークンの出力だけを使用","LayerNorm → 線形 64 → 48"],["出力","48 コマの価格（標準化尺度 → 円/kWh に戻す）"]],
  trn:"学習：損失は MAE（L1）、最適化は AdamW（学習率 0.001）、検証期間の MAE で早期終了。9 エリアで 1 つのネットワークを共有。",
  p3:[["base","上の構造そのもの"],["nb","隣接エリア（連系線でつながるエリア）の平均価格・気象を追加"],["skip","出力 = 前日同コマ価格 ＋ Transformer の補正"],["h1","ハイパーパラメータ探索の結果：過去 14 日、幅 192"],["h2","過去 14 日、幅 128、4 層"],["h3","過去 14 日、幅 96"]],
- p3N:"構造の異なる 6 本を個別に学習し等重み平均。あわせて、気象は人口・設備容量で加重したエリア平均に変更し、学習時の対象日気象も前日発表の予報を使用（運用と同じ条件）。",
+ p3N:"構造の異なる 6 本を個別に学習し等重み平均。気象は人口・設備容量で加重したエリア平均を使い、学習時の対象日気象も前日発表の予報を使用（運用と同じ条件）。",
  xin:["Transformer の点予測と分位点予測","全国入札カーブの特徴量（2 日前公表）","前日・前週同コマの価格","対象日の気象予報（加重）","OCCTO 広域予備率（翌々日断面）","HJKS 公表済みの停止情報","カレンダー（休日・飛び石など）"],
  xN:"XGBoost（絶対誤差を目的関数）が「実績 − Transformer 予測」を学習。30 日ごとに、それ以前のサンプル外データ全体で再学習。特徴量はすべて前日 8:30 までに入手可能。",
- spN:"特徴量：Transformer 予測（当該コマ・当日エリア平均/最大・全国）、前日/前週同時刻の価格、直近 7/28 日平均、直近 7 日に 30 円を超えた頻度、カレンダー。"
+ spN:"特徴量：P3 の予測（当該コマ・当日エリア平均/最大・全国）、前日/前週同時刻の価格、直近 7/28 日平均、直近 7 日に 30 円を超えた頻度、カレンダー。"
 },
 en:{
  intro:"Each daily forecast on this site is built from the parts below. Solid boxes run in production; dashed boxes are research components not yet deployed.",
- t_flow:"Overall pipeline", t_tf:"Inside the Transformer (current model)", t_tok:"What each \"day token\" contains (253 features)", t_p3:"Next step: equal-weight average of 6 Transformer variants (P3, being deployed)", t_xgb:"XGBoost correction layer (research, not yet deployed)", t_spike:"High-price alert (in production)",
+ t_flow:"Overall pipeline", t_tf:"Inside one Transformer (the base member of P3; the other 5 are variants of it)", t_tok:"What each \"day token\" contains (253 features)", t_p3:"Current model: equal-weight average of 6 Transformer variants (P3)", t_xgb:"XGBoost correction layer (research, not yet deployed)", t_spike:"High-price alert (in production)",
  live:"live", res:"research", plan:"planned",
- in1:["Inputs","JEPX area prices, system price, cleared volume (up to the day before); Open-Meteo weather (observed + forecast for the target day); calendar"],
- tf1:["Transformer ×3","trained with 3 random seeds and averaged"], out1:["Point forecast","9 areas × 48 slots (JPY/kWh)"],
+ in1:["Inputs","JEPX area prices, system price, cleared volume (up to the day before); Open-Meteo weather weighted by population and capacity (observed + forecast for the target day); calendar"],
+ tf1:["Transformer ×6 (P3)","6 different structures, trained separately and averaged"], out1:["Point forecast","9 areas × 48 slots (JPY/kWh)"],
  lear:["LEAR (benchmark)","one LASSO linear regression per area and slot"], naive:["Naive (benchmark)","same slot one week or one day earlier"],
  xgb1:["XGBoost correction","learns the Transformer's error and corrects it"], fin:["Final forecast","Transformer + correction"],
  sp1:["High-price alert","XGBoost classifier: probability that a slot is ≥ 30 JPY/kWh"],
@@ -716,10 +766,10 @@ en:{
  st:[["Input","29 tokens × 253 features (one sequence per area)"],["Linear projection 253 → 64","plus an area embedding (one vector per area) and a positional embedding (which day)"],["Transformer encoder × 2 layers","4-head self-attention, feed-forward 128, pre-LayerNorm, dropout 0.1: every day attends to the other 28"],["Take only the target-day token","LayerNorm → linear 64 → 48"],["Output","48 half-hourly prices (standardised scale → back to JPY/kWh)"]],
  trn:"Training: MAE (L1) loss, AdamW (learning rate 0.001), early stopping on validation MAE; one network shared by all 9 areas.",
  p3:[["base","the structure above"],["nb","adds mean price and weather of neighbouring areas (linked by interconnectors)"],["skip","output = previous day's price in the same slot + Transformer correction"],["h1","from hyperparameter search: 14-day look-back, width 192"],["h2","14-day look-back, width 128, 4 layers"],["h3","14-day look-back, width 96"]],
- p3N:"Six structurally different Transformers are trained separately and averaged with equal weights. Weather becomes a population- and capacity-weighted area mean, and training also uses day-ahead weather forecasts for the target day, as in operation.",
+ p3N:"Six structurally different Transformers are trained separately and averaged with equal weights. Weather is a population- and capacity-weighted area mean, and training also uses day-ahead weather forecasts for the target day, as in operation.",
  xin:["Transformer point and quantile forecasts","national bid-curve features (published two days ahead)","prices in the same slot one day and one week earlier","target-day weather forecast (weighted)","OCCTO wide-area reserve margin (two days ahead)","outages already announced on HJKS","calendar (holidays, bridge days)"],
  xN:"XGBoost (absolute-error objective) learns \"actual − Transformer forecast\", refitted every 30 days on all earlier out-of-sample data. Every feature is available by 08:30 on the day before.",
- spN:"Features: Transformer forecast (slot, daily area mean/max, national), prices one day and one week earlier, 7- and 28-day means, how often the last 7 days exceeded 30 JPY, calendar."
+ spN:"Features: P3 forecast (slot, daily area mean/max, national), prices one day and one week earlier, 7- and 28-day means, how often the last 7 days exceeded 30 JPY, calendar."
 }};
 function renderArch(){
   const A=ARCH[lang]||ARCH.en, el=document.getElementById("arch-body");
@@ -741,7 +791,7 @@ function renderArch(){
   <div class="toklg">${A.tok.map((x,i)=>`<span><i style="background:var(${TC[i]})"></i>${x[0]} · ${x[1]}</span>`).join("")}<span>= ${tot}</span></div>
   <p class="note" style="margin-top:8px">${A.tokN}</p>
   <h3 class="sec">${A.t_p3}</h3>
-  <div class="flow">${A.p3.map((x,i)=>nd(x,"--c"+(i+1),"plan")).join("")}</div>
+  <div class="flow">${A.p3.map((x,i)=>nd(x,"--c"+(i+1),"live")).join("")}</div>
   <div class="flow">${ar}${nd(["1/6 Σ",A.out1[1]],"--c1")}</div>
   <p class="note">${A.p3N}</p>
   <h3 class="sec">${A.t_xgb}</h3>
@@ -769,8 +819,8 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.da
 document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("lang",lang);renderAll();});
 
 (async()=>{
-  [DATA.forecast,DATA.week,DATA.track,DATA.backtest,DATA.method,DATA.hist]=await Promise.all(
-    ["forecast_latest.json","recent_week.json","track_record.json","backtest.json","method.json","history/index.json"].map(load));
+  [DATA.forecast,DATA.week,DATA.track,DATA.backtest,DATA.method,DATA.hist,DATA.bt3]=await Promise.all(
+    ["forecast_latest.json","recent_week.json","track_record.json","backtest.json","method.json","history/index.json","backtest_p3.json"].map(load));
   showTab((location.hash||"#forecast").slice(1)); renderAll();
 })();
 </script>

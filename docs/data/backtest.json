@@ -157,9 +157,9 @@
    "nMAE": 17.51,
    "key": "Transformer_weather_fc",
    "label": {
-    "ja": "Transformer＋気象予報（本サイトの予測）",
-    "en": "Transformer + weather forecast (this site)",
-    "zh": "Transformer + 天气预报（本站预测）"
+    "ja": "Transformer＋気象予報（旧版：2026-12-11 までのサイト予測）",
+    "en": "Transformer + weather forecast (previous site model, until 2026-12-11)",
+    "zh": "Transformer + 天气预报（旧版：2026-12-11 之前的本站预测）"
    },
    "chart": true,
    "color": "--tf"
