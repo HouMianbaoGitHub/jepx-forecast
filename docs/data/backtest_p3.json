@@ -34,6 +34,21 @@
    "rMAE": 0.6193,
    "nMAE": 15.08
   },
+  "dnn": {
+   "Hokkaido": 3.2523,
+   "Tohoku": 2.6786,
+   "Tokyo": 2.6455,
+   "Chubu": 2.5127,
+   "Hokuriku": 2.9774,
+   "Kansai": 2.543,
+   "Chugoku": 2.4045,
+   "Shikoku": 3.0835,
+   "Kyushu": 2.2566,
+   "MAE": 2.706,
+   "RMSE": 4.0771,
+   "rMAE": 0.7206,
+   "nMAE": 17.55
+  },
   "tf_old": {
    "Hokkaido": 3.0786,
    "Tohoku": 2.6251,
