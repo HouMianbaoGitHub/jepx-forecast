@@ -375,10 +375,14 @@ const fmt=(x,d=2)=>x==null||isNaN(x)?"–":Number(x).toFixed(d);
 
 Chart.defaults.font.family='"JetBrains Mono",ui-monospace,monospace';Chart.defaults.font.size=10;
 Chart.defaults.plugins.tooltip.backgroundColor="rgba(255,255,255,.97)";Chart.defaults.plugins.tooltip.borderColor="#257de0";Chart.defaults.plugins.tooltip.borderWidth=1;Chart.defaults.plugins.tooltip.titleColor="#1b64be";Chart.defaults.plugins.tooltip.bodyColor="#1f2a37";Chart.defaults.plugins.tooltip.cornerRadius=3;
+// 图内图例：折线 = 线段（虚线保持虚线），柱状 = 方块；空标签不显示
+function LEGEND(){return {display:true,position:"top",align:"end",labels:{color:css("--text-2"),font:{size:11},usePointStyle:true,pointStyleWidth:30,boxHeight:8,padding:14,
+  generateLabels:ch=>Chart.defaults.plugins.legend.labels.generateLabels(ch).filter(i=>i.text).map(i=>{const d=ch.data.datasets[i.datasetIndex],bar=(d.type||ch.config.type)==="bar";
+    return {...i,pointStyle:bar?"rect":"line",lineDash:d.borderDash||[],lineWidth:bar?0:Math.max(2,d.borderWidth||2),strokeStyle:d.borderColor,fillStyle:bar?(Array.isArray(d.backgroundColor)?d.backgroundColor[0]:d.backgroundColor):d.borderColor};})}};}
 function baseOpts(yTitle){
   return {responsive:true,maintainAspectRatio:false,animation:false,
     interaction:{mode:"index",intersect:false},
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)} ${UNIT[lang]}`}}},
+    plugins:{legend:LEGEND(),tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)} ${UNIT[lang]}`}}},
     scales:{x:{grid:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:7,maxRotation:0}},
             y:{beginAtZero:true,grid:{color:css("--grid")},border:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:5},
                title:{display:!!yTitle,text:yTitle,color:css("--text-2")}}}};
@@ -517,7 +521,7 @@ async function renderHistory(){
   const dayShade={id:"dayshade",beforeDatasetsDraw(c){const {ctx,chartArea:a,scales:{x}}=c;const st=(x.getPixelForValue(1)-x.getPixelForValue(0))/2;ctx.save();ctx.fillStyle=css("--shade");
     h.daily.forEach((d,k)=>{if(d.source!=="live"){const p=x.getPixelForValue(k);ctx.fillRect(Math.max(a.left,p-st),a.top,2*st+0.5,a.bottom-a.top);}});ctx.restore();}};
   charts.push(new Chart(document.getElementById("hi-daily"),{type:"line",plugins:[dayShade],data:{labels:dl,datasets:[
-    line("Naive",h.daily.map(d=>d.mae_naive),css("--naive"),{borderWidth:1,borderDash:[3,3],tension:0}),
+    line({ja:"Naive",en:"Naive",zh:"朴素预测"}[lang],h.daily.map(d=>d.mae_naive),css("--naive"),{borderWidth:1,borderDash:[3,3],tension:0}),
     line("LEAR",h.daily.map(d=>d.mae_lear),css("--lear"),{borderWidth:1.2,tension:0}),
     line("Transformer",h.daily.map(d=>d.mae_tf),css("--tf"),{borderWidth:1.5,tension:0})]},options:o}));
   // 月別表
@@ -598,7 +602,7 @@ async function renderCompare(){
       const card=document.createElement("div");card.className="card";
       card.innerHTML=`<h3 data-code="${AREA_CODE[i]}"><span class="nm" style="font:inherit;color:var(--text)">${AREA_NAME[lang][i]}</span><span>MAE TF ${fmt(e("tf"))} · LEAR ${fmt(e("lear"))} · ${T[lang].cp_naive} ${fmt(e("naive"))}</span></h3><div class="chart"><canvas></canvas></div>`;
       g.appendChild(card);
-      const o=baseOpts(); o.plugins.tooltip.mode="index"; o.plugins.tooltip.intersect=false; o.interaction={mode:"index",intersect:false};
+      const o=baseOpts(); o.plugins.tooltip.mode="index"; o.plugins.legend.reverse=true; o.plugins.tooltip.intersect=false; o.interaction={mode:"index",intersect:false};
       charts.push(new Chart(card.querySelector("canvas"),{type:"line",data:{labels:slots,datasets:[
         ds0("naive",D.naive),ds0("lear",D.lear),ds0("tf",D.tf),ds0("actual",D.actual)]},options:o}));
     }); }
@@ -620,19 +624,19 @@ async function renderCompare(){
   const grid={display:true,drawTicks:false,color:c=>c.index%48===0&&c.index>0?css("--grid"):"transparent"};
   const o1=baseOpts(U); o1.scales.x={grid,ticks:{color:css("--text-2"),autoSkip:false,maxRotation:0,callback:(v,k)=>k%48===24?labels[k].split(" ")[0]:""}};
   o1.plugins.shade={days:src.slice(cpWeek,cpWeek+7),n:7*48,color:css("--shade")};
-  o1.plugins.tooltip.mode="index"; o1.plugins.tooltip.intersect=false; o1.interaction={mode:"index",intersect:false};
+  o1.plugins.tooltip.mode="index"; o1.plugins.legend.reverse=true; o1.plugins.tooltip.intersect=false; o1.interaction={mode:"index",intersect:false};
   charts.push(new Chart(document.getElementById("cp-week-chart"),{type:"line",plugins:[shadePlugin],data:{labels,datasets:[
     ds("naive",W.naive),ds("lear",W.lear),ds("tf",W.tf),ds("actual",W.actual)]},options:o1}));
   // 日平均
   const dm=k=>dates.map((_,d)=>{let s=0,c=0;for(let t=0;t<48;t++){const v=S[k][d*48+t];if(v!=null){s+=v;c++;}}return c?+(s/c).toFixed(2):null;});
   const o2=baseOpts(U); o2.scales.x.ticks={color:css("--text-2"),maxTicksLimit:13,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,7);}};
-  o2.plugins.tooltip.mode="index"; o2.plugins.tooltip.intersect=false; o2.interaction={mode:"index",intersect:false};
+  o2.plugins.tooltip.mode="index"; o2.plugins.legend.reverse=true; o2.plugins.tooltip.intersect=false; o2.interaction={mode:"index",intersect:false};
   charts.push(new Chart(document.getElementById("cp-daily-chart"),{type:"line",data:{labels:dates,datasets:[
     ds("naive",dm("naive"),{borderWidth:1}),ds("lear",dm("lear"),{borderWidth:1.1}),ds("tf",dm("tf"),{borderWidth:1.3}),ds("actual",dm("actual"),{borderWidth:1.6})]},options:o2}));
   // 時刻別 MAE
   const hm=k=>slots.map((_,t)=>{let s=0,c=0;for(let d=0;d<ND;d++){const v=S[k][d*48+t],y=S.actual[d*48+t];if(v!=null&&y!=null){s+=Math.abs(v-y);c++;}}return c?+(s/c).toFixed(3):null;});
   const o3=baseOpts(U); o3.scales.x.ticks={color:css("--text-2"),autoSkip:false,maxRotation:0,callback:(v,k)=>k%6===0?slots[k]:""};
-  o3.plugins.tooltip.mode="index"; o3.plugins.tooltip.intersect=false; o3.interaction={mode:"index",intersect:false};
+  o3.plugins.tooltip.mode="index"; o3.plugins.legend.reverse=true; o3.plugins.tooltip.intersect=false; o3.interaction={mode:"index",intersect:false};
   charts.push(new Chart(document.getElementById("cp-hour-chart"),{type:"line",data:{labels:slots,datasets:[
     ds("naive",hm("naive")),ds("lear",hm("lear")),ds("tf",hm("tf"))]},options:o3}));
 }
