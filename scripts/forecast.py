@@ -90,7 +90,10 @@ with open(os.path.join(FCDIR, f"{tstr}.csv"), "w", newline="", encoding="utf-8")
             w.writerow([tstr, s + 1, f"{s // 2:02d}:{30 * (s % 2):02d}", a] +
                        [round(float(preds[m][i, s]), 2) for m in ["transformer", "lear", "naive"]] +
                        ([round(float(spike_p[i, s]), 3)] if spike_p is not None else []))
-if ex_ante or not os.path.exists(os.path.join(DOCS, "forecast_latest.json")):
+_lp = os.path.join(DOCS, "forecast_latest.json")
+_old = json.load(open(_lp, encoding="utf-8")) if os.path.exists(_lp) else {}
+# 事前予測は常に掲載。事後（ex_ante=False）でも，トップの予測より新しい対象日なら掲載（EX-POST 表示付き）
+if ex_ante or not _old or (tstr > _old.get("target_date", "") and not (_old.get("ex_ante") and _old.get("target_date", "") >= tstr)):
     latest = {"target_date": tstr, "issued_at": out["issued_at"], "model_label": out["model_label"], "ex_ante": out["ex_ante"],
               "forecast": out["models"]["transformer"], "lear": out["models"]["lear"],
               "reference_date": str(prev.date()), "reference": as_dict(AP[-1])}
