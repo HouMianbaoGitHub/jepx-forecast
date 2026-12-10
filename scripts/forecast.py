@@ -55,6 +55,19 @@ TOK = md.tokens(APx, SPx, Vx, WN, CAL, st); FUT = md.future_tokens(TOK)
 states = [torch.load(p, map_location="cpu") for p in sorted(glob.glob(os.path.join(md.MODELS, "tf_s*.pt")))]
 lear = dict(np.load(os.path.join(md.MODELS, "lear.npz")))
 tf_raw = md.predict_transformer(states, TOK, FUT, d, st)
+label = f"Transformer ×{len(states)}"
+# P3（構造の異なる Transformer 6 本の平均、加重気象）。モデルが揃っていればこれを主予測にする。
+from jepxfc import p3, wweather as ww
+if p3.available(md.MODELS):
+    Ww = np.full((len(dx), dt.NA, 3, 24), np.nan)
+    Ww[lo:] = dt.to_daily(ww.aggregate(ww.fetch_points("era5", dx[lo], dx[-2])), dx[lo:])
+    fcw = dt.to_daily(ww.latest_forecast(past_days=40, forecast_days=3), dx[lo:])
+    miss = np.isnan(Ww[lo:]); Ww[lo:][miss] = fcw[miss]; Ww[-1] = fcw[-1]
+    if np.isnan(Ww[-29:]).any():
+        sys.exit("加重気象データに欠損があります")
+    sl = slice(lo, None)                                   # 直近だけで十分（参照は最大 28 日 + 前日）
+    tf_raw, p3_members = p3.forecast(md.MODELS, APx[sl], SPx[sl], Vx[sl], Ww[sl], Ww[sl], CAL[sl])
+    label = f"Transformer ×{len(p3_members)}（構造別アンサンブル）"
 preds = {"transformer": tf_raw,
          "lear": md.predict_lear(lear, APx, SPx, Vx, CAL, WN, d),
          "naive": md.predict_naive(APx, dx, d)}
@@ -78,7 +91,7 @@ info = json.load(open(os.path.join(md.MODELS, "train_info.json")))
 
 out = {"target_date": tstr, "issued_at": str(now)[:19], "ex_ante": bool(ex_ante),
        "deadline": str(deadline)[:19], "main_model": "transformer",
-       "model_label": f"Transformer ×{len(states)}",
+       "model_label": label,
        "trained_through": info.get("val_end"), "unit": "JPY/kWh",
        "models": {m: as_dict(p) for m, p in preds.items()}}
 if spike_out: out["spike"] = spike_out

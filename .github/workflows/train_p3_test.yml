@@ -1,0 +1,56 @@
+name: p3-train-test
+# 移植確認用（p3-site ブランチのみ）：加重気象の取得と P3（Transformer 6 本）の学習時間を GitHub ランナーで実測する。
+# 本番の pipeline とは別の concurrency group。モデルはコミットせず artifact として保存する。
+on:
+  push:
+    branches: [p3-site]
+    paths: [".github/workflows/train_p3_test.yml"]
+  workflow_dispatch:
+concurrency: { group: p3-test, cancel-in-progress: true }
+permissions: { contents: read }
+jobs:
+  train-p3:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: requirements.txt }
+      - run: |
+          pip install -r requirements.txt
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Download data once
+        run: |
+          nproc
+          python -c "from jepxfc import data as dt; dt.download_jepx(); dt.load_holidays()"
+          python scripts/train_p3.py --weather-only
+      - name: Train 6 members (parallel processes)
+        run: |
+          start=$(date +%s)
+          for m in base nb skip h1 h2 h3; do python scripts/train_p3.py --no-download --members $m --threads 1 > train_p3_$m.log 2>&1 & done
+          wait
+          echo "elapsed $(( $(date +%s) - start )) s"
+          tail -n 2 train_p3_*.log
+          ok=1; for m in base nb skip h1 h2 h3; do grep -q "$m 完了" train_p3_$m.log || ok=0; done
+          [ "$ok" = 1 ] || { echo "training failed"; exit 1; }
+      - name: Forecast check (no commit)
+        run: |
+          python - <<'EOF'
+          import numpy as np, pandas as pd, sys
+          sys.path.insert(0, ".")
+          from jepxfc import data as dt, models as md, p3, wweather as ww
+          dates, AP, SP, V = dt.load_prices(); hol = dt.load_holidays()
+          W = dt.to_daily(ww.history("era5", update=False), dates); F1 = dt.to_daily(ww.history("fc_day1", update=False), dates)
+          WT = np.where(np.isnan(F1), W, F1); ok = ~np.isnan(W).any(axis=(1, 2, 3)); d = int(np.where(ok)[0].max())
+          CAL = md.calendar(dates, hol); sl = slice(d - 40, d + 1)
+          p, mem = p3.forecast(md.MODELS, AP[sl].copy(), SP[sl], V[sl], W[sl], WT[sl], CAL[sl])
+          y = AP[d]; print("in-sample check day", dates[d].date(), "P3 MAE", round(float(np.abs(p - y).mean()), 3),
+                         {m: round(float(np.abs(q - y).mean()), 3) for m, q in mem.items()})
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: p3-models
+          path: |
+            models/p3_*
+            models/train_info_p3_*
+            train_p3_*.log
