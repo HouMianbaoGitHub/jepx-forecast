@@ -115,7 +115,9 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 .hm{display:grid;grid-template-columns:62px repeat(48,minmax(0,1fr)) minmax(120px,170px);gap:1px 1px;align-items:center;font-family:var(--mono);font-size:11px}
 .hm .lb{color:var(--text);font-family:var(--sans);font-size:12px;padding-right:6px}
 .hm .c{height:15px;background:var(--surface-2)}
-.hm .c.w{background:var(--warn)} .hm .c.h{background:var(--bad)}
+.hm .c.l1{background:#fde4e1} .hm .c.l2{background:#fbc4bd} .hm .c.l3{background:#f69a8f} .hm .c.l4{background:#ee6b5f} .hm .c.l5{background:#dc3c3d} .hm .c.l6{background:#b3262a} .hm .c.l7{background:#7e1619}
+.sp-scale{display:flex;align-items:center;font-family:var(--mono);font-size:11px;color:var(--text-2);margin:0 0 12px;flex-wrap:wrap;gap:2px}
+.sp-scale i{display:inline-block;width:34px;height:15px;font-style:normal;font-size:10px;line-height:15px;text-align:center} .sp-scale .t{margin:0 6px}
 .hm .sm{color:var(--text-2);padding-left:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hm .sm b{color:var(--text);font-weight:500}
 .hm .ax{color:var(--dim);font-size:10px;grid-column:span 6}
@@ -153,9 +155,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     </div>
     <div id="fc-spike" style="display:none;margin:0 0 20px">
       <h3 class="sec" id="sp-title"></h3>
-      <div class="legend"><span><i class="box" style="background:var(--bad);border-color:var(--bad)"></i><span id="sp-lg-h"></span></span>
-        <span><i class="box" style="background:var(--warn);border-color:var(--warn)"></i><span id="sp-lg-w"></span></span>
-        <span><i class="box" style="background:var(--surface-2)"></i><span id="sp-lg-n"></span></span></div>
+      <div class="sp-scale" id="sp-lg"></div>
       <div class="card" style="padding:12px 14px"><div class="hm" id="sp-grid"></div></div>
       <p class="note" id="sp-note" style="margin-top:8px"></p>
     </div>
@@ -351,13 +351,14 @@ function renderSpike(f){
   if(!sp){box.style.display="none";return;} box.style.display="";
   const hi=sp.levels.high, wa=sp.levels.watch, L=T[lang], pc=x=>Math.round(x*100);
   document.getElementById("sp-title").textContent=L.sp_title(sp.threshold);
-  document.getElementById("sp-lg-h").textContent=L.sp_lg_h(pc(hi));
-  document.getElementById("sp-lg-w").textContent=L.sp_lg_w(pc(wa),pc(hi));
-  document.getElementById("sp-lg-n").textContent=L.sp_lg_n(pc(wa));
+  const BINS=[.05,.1,.2,.35,.5,.7,.85], RAMP=["#fde4e1","#fbc4bd","#f69a8f","#ee6b5f","#dc3c3d","#b3262a","#7e1619"], lv=x=>{let k=0;while(k<BINS.length&&x>=BINS[k])k++;return k;};
+  document.getElementById("sp-lg").innerHTML=`<span class="t">${lang==="ja"?"確率":"Probability"}　&lt;5%</span><i style="background:var(--surface-2)"></i>`+
+    RAMP.map((c,k)=>`<i style="background:${c};color:${k>3?"#fff":"#5a6676"}" title="${pc(BINS[k])}%${k<6?"–"+pc(BINS[k+1])+"%":"+"}">${pc(BINS[k])}</i>`).join("")+
+    `<span class="t">%</span><span class="t" style="margin-left:14px">${lang==="ja"?`右欄：太字＝${pc(hi)}%以上の時間帯`:`Right: bold = slots ≥ ${pc(hi)}%`}</span>`;
   let h="";
   AREAS.forEach((a,i)=>{const p=sp.prob[a];
     h+=`<div class="lb">${AREA_NAME[lang][i]}</div>`;
-    p.forEach((x,k)=>{h+=`<div class="c ${x>=hi?"h":x>=wa?"w":""}" title="${AREA_NAME[lang][i]} ${slots[k]}  ${pc(x)}%"></div>`;});
+    p.forEach((x,k)=>{const v=lv(x);h+=`<div class="c ${v?"l"+v:""}" title="${AREA_NAME[lang][i]} ${slots[k]}  ${pc(x)}%"></div>`;});
     const H=p.map((x,k)=>x>=hi?k:-1).filter(k=>k>=0), W=p.map((x,k)=>x>=wa?k:-1).filter(k=>k>=0), mx=Math.max(...p);
     const txt=H.length?`<b>${spans(H).join(", ")}</b>`:W.length?`${L.sp_watch} ${spans(W).join(", ")}`:L.sp_none;
     h+=`<div class="sm" title="${spans(W).join(", ")}">${txt} · ${L.sp_max} ${pc(mx)}%</div>`;});
