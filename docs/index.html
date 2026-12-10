@@ -21,6 +21,7 @@
   --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box}
+html[lang=zh] body,html[lang=zh] .prose{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",var(--sans)}
 html,body{overflow-x:hidden}
 body{margin:0;font-family:var(--sans);color:var(--text);line-height:1.6;background:var(--bg);
   background-image:radial-gradient(circle at 8% 0%,rgba(37,125,224,.10),transparent 38%),radial-gradient(circle at 92% 4%,rgba(244,114,48,.09),transparent 34%),radial-gradient(circle at 50% 100%,rgba(0,184,148,.07),transparent 40%);
@@ -130,7 +131,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <div><div class="kicker"><span class="p">~/jepx-forecast</span><span class="d">$</span> run --areas 9 --slots 48 --daily</div>
       <h1><span data-i18n="title"></span><span class="cur"></span></h1>
       <p class="sub" data-i18n="subtitle"></p></div>
-    <div class="lang"><button data-lang="ja">JA</button><button data-lang="en">EN</button></div>
+    <div class="lang"><button data-lang="ja">JA</button><button data-lang="en">EN</button><button data-lang="zh">中文</button></div>
   </div>
   <div class="status" id="status"></div>
   <nav class="tabs">
@@ -239,7 +240,9 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 const AREAS=["Hokkaido","Tohoku","Tokyo","Chubu","Hokuriku","Kansai","Chugoku","Shikoku","Kyushu"];
 const AREA_CODE=["HKD","THK","TKY","CBU","HKR","KNS","CGK","SKK","KYS"];
 const AREA_NAME={ja:["北海道","東北","東京","中部","北陸","関西","中国","四国","九州"],
-                 en:["Hokkaido","Tohoku","Tokyo","Chubu","Hokuriku","Kansai","Chugoku","Shikoku","Kyushu"]};
+                 en:["Hokkaido","Tohoku","Tokyo","Chubu","Hokuriku","Kansai","Chugoku","Shikoku","Kyushu"],
+                 zh:["北海道","东北","东京","中部","北陆","关西","中国","四国","九州"]};
+const UNIT={ja:"円/kWh",en:"JPY/kWh",zh:"日元/kWh"};
 const T={
  ja:{title:"JEPX スポット価格 翌日予測",subtitle:"9 エリアのエリアプライスを毎朝、市場の入札締切（10:00）前に予測・公開し、約定後に実績で検証します。",
   tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",
@@ -290,9 +293,35 @@ const T={
   hi_period:"Period",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer error rate (MAE / mean price)",hi_days:"Days",hi_month:"Month",hi_mean:"Mean price",hi_src:"Source",hi_all:"All areas",hi_bias:"Mean error (bias)",
   wk_mae:"7-day MAE (all areas, JPY/kWh)",wk_mae_area:"weekly MAE",wk_period:"Period",
   src:{live:"Ex ante",expost:"Ex post",backtest:"Backtest",none:"No forecast"},wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
-  no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."}
+  no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."},
+ zh:{title:"JEPX 现货电价 次日预测",subtitle:"每天早上在市场投标截止（10:00）之前，预测并公开 9 个区域的区域电价，出清后用实际价格检验。",
+  tab_forecast:"次日预测",tab_week:"最近一周",tab_history:"历史",tab_track:"预测实绩",tab_backtest:"回测",tab_method:"方法与免责声明",
+  disclaimer_short:"本站预测仅供研究，不构成投资或交易建议。对基于本预测的任何决策或损失不承担责任。",
+  target_date:"交割日",issued_at:"预测发布时间（JST）",model:"模型",lg_forecast:"预测",lg_actual:"实际（JEPX）",
+  lg_ref:d=>`参考：${d} 的实际价格`,
+  sp_title:t=>`高价预警：达到 ${t} 日元/kWh 以上的概率`,sp_lg_h:p=>`${p}% 以上（高）`,sp_lg_w:(a,b)=>`${a}–${b}%（注意）`,sp_lg_n:p=>`低于 ${p}%`,
+  sp_none:"无预警",sp_watch:"注意",sp_max:"最高",
+  sp_note:e=>`过去一年的回测（截至 ${e.test_end}，30 日元以上的时段占全部的 ${(e.rate*100).toFixed(1)}%）：AUC ${e.auc.toFixed(2)}。以概率 50% 以上发出预警时，命中率 ${Math.round(e.precision*100)}%，高价时段的捕捉率 ${Math.round(e.recall*100)}%。它表示"变高的可能性"，不表示价格水平。`,download:"下载预测值：",avg:"日均",
+  track_intro:"已公开的预测（在出清之前发布）与随后公布的实际价格的对比。预测公开后不做任何修改。",
+  tr_days:"已检验天数",tr_mae:"Transformer 的 MAE（日元/kWh）",tr_rmae:"相对 Naive（rMAE）",tr_nmae:"误差率（MAE ÷ 平均价格）",tr_mae_lear:"参考：LEAR 的 MAE",tr_mae_naive:"参考：Naive 的 MAE",tr_daily_title:"每日 MAE（9 个区域平均，日元/kWh）。区域列为 Transformer 的误差",
+  date:"日期",naive:"Naive",
+  bt_intro:(a,b)=>`基于历史数据的检验（${a} 至 ${b}，365 天）。各模型只使用相同的信息（截至前一天的价格和成交量、日历、交割日前一天发布的天气预报），测试期间不重新训练。`,
+  bt_table_title:"各区域 MAE（日元/kWh，越低越好）",bt_table_note:"粗体为每列误差最小的模型。rMAE 是相对 Naive（上周或前一天同一时段的价格）的比值。nMAE 是 MAE 除以测试期平均实际价格（%），用来代替在 0.01 日元时段会发散的 MAPE。",
+  bt_chart_title:"各区域 MAE 对比",
+  source:"价格数据来源：日本卸電力取引所（JEPX）",source_weather:"气象数据：",
+  wk_intro:"对已公布实际价格的最近 7 天，按每 30 分钟列出 9 个区域的实际价格和本站预测（Transformer）。",
+  wk_shade:"非事前预测的日子（回测或事后计算）",wk_note:"\"事前预测\"是在投标截止（前一天 10:00）之前公开的，公开后不做修改。刚开始运行、事前预测不满 7 天时，其余日子用回测（历史数据检验）或出清后的事后计算补齐，以灰色背景区分。",
+  hi_intro:"公开迄今全部期间的实际价格、本站预测（Transformer）、对照模型（LEAR、Naive）及其误差。选择月份可以查看和下载每 30 分钟的数值。",
+  hi_daily_title:"每日 MAE（9 个区域平均，日元/kWh）",hi_month_title:"每月 MAE（日元/kWh）",hi_month_note:"点击某一行，下方显示该月详情。粗体为当月误差最小的模型。",
+  hi_detail_title:"月度详情（30 分钟值）",hi_err_title:"预测误差（预测 − 实际，日元/kWh）：正值为预测偏高，负值为预测偏低",
+  hi_dl:"本月全部区域的数据（实际、预测、误差）：",hi_note:"实际价格来源：日本卸電力取引所（JEPX）。2025-12-06 至 2026-12-05 为回测（历史数据检验，事后），此后为事前预测（部分为事后计算）。",
+  hi_period:"期间",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer 误差率（MAE ÷ 平均价格）",hi_days:"天数",hi_month:"月份",hi_mean:"平均价格",hi_src:"来源",hi_all:"全部区域",hi_bias:"平均误差（偏差）",
+  wk_mae:"7 天 MAE（全部区域，日元/kWh）",wk_mae_area:"周 MAE",wk_period:"期间",
+  src:{live:"事前预测",expost:"事后计算",backtest:"回测",none:"无预测"},wd:["日","一","二","三","四","五","六"],
+  no_track:"还没有预测检验结果。正式运行后每天自动添加。",no_fc:"无法读取预测数据。",expost:"该预测是出清后为检验而做的（事后），不计入预测实绩。"}
 };
-let lang=localStorage.getItem("lang")||(navigator.language.startsWith("ja")?"ja":"en");
+let lang=localStorage.getItem("lang")||(navigator.language.startsWith("ja")?"ja":navigator.language.startsWith("zh")?"zh":"en");
+if(!T[lang])lang="en";
 const DATA={};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const slots=[...Array(48)].map((_,i)=>`${String(Math.floor(i/2)).padStart(2,"0")}:${i%2?"30":"00"}`);
@@ -304,7 +333,7 @@ Chart.defaults.plugins.tooltip.backgroundColor="rgba(255,255,255,.97)";Chart.def
 function baseOpts(yTitle){
   return {responsive:true,maintainAspectRatio:false,animation:false,
     interaction:{mode:"index",intersect:false},
-    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)} ${lang==="ja"?"円/kWh":"JPY/kWh"}`}}},
+    plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.parsed.y)} ${UNIT[lang]}`}}},
     scales:{x:{grid:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:7,maxRotation:0}},
             y:{beginAtZero:true,grid:{color:css("--grid")},border:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:5},
                title:{display:!!yTitle,text:yTitle,color:css("--text-2")}}}};
@@ -336,7 +365,7 @@ function renderForecast(){
     const fc=f.forecast[a], ref=f.reference[a]||[];
     const avg=fc.reduce((s,x)=>s+x,0)/fc.length;
     const card=document.createElement("div");card.className="card";
-    card.innerHTML=`<h3 data-code="${AREA_CODE[i]}"><span class="nm" style="font:inherit;color:var(--text)">${AREA_NAME[lang][i]}</span><span>${T[lang].avg} ${fmt(avg)} ${lang==="ja"?"円/kWh":"JPY/kWh"}</span></h3><div class="chart"><canvas></canvas></div>`;
+    card.innerHTML=`<h3 data-code="${AREA_CODE[i]}"><span class="nm" style="font:inherit;color:var(--text)">${AREA_NAME[lang][i]}</span><span>${T[lang].avg} ${fmt(avg)} ${UNIT[lang]}</span></h3><div class="chart"><canvas></canvas></div>`;
     g.appendChild(card);
     charts.push(new Chart(card.querySelector("canvas"),{type:"line",data:{labels:slots,datasets:[
       line(T[lang].lg_forecast,fc,css("--fc")),
@@ -352,9 +381,9 @@ function renderSpike(f){
   const hi=sp.levels.high, wa=sp.levels.watch, L=T[lang], pc=x=>Math.round(x*100);
   document.getElementById("sp-title").textContent=L.sp_title(sp.threshold);
   const BINS=[.05,.1,.2,.35,.5,.7,.85], RAMP=["#fde4e1","#fbc4bd","#f69a8f","#ee6b5f","#dc3c3d","#b3262a","#7e1619"], lv=x=>{let k=0;while(k<BINS.length&&x>=BINS[k])k++;return k;};
-  document.getElementById("sp-lg").innerHTML=`<span class="t">${lang==="ja"?"確率":"Probability"}　&lt;5%</span><i style="background:var(--surface-2)"></i>`+
+  document.getElementById("sp-lg").innerHTML=`<span class="t">${{ja:"確率",en:"Probability",zh:"概率"}[lang]}　&lt;5%</span><i style="background:var(--surface-2)"></i>`+
     RAMP.map((c,k)=>`<i style="background:${c};color:${k>3?"#fff":"#5a6676"}" title="${pc(BINS[k])}%${k<6?"–"+pc(BINS[k+1])+"%":"+"}">${pc(BINS[k])}</i>`).join("")+
-    `<span class="t">%</span><span class="t" style="margin-left:14px">${lang==="ja"?`右欄：太字＝${pc(hi)}%以上の時間帯`:`Right: bold = slots ≥ ${pc(hi)}%`}</span>`;
+    `<span class="t">%</span><span class="t" style="margin-left:14px">${{ja:`右欄：太字＝${pc(hi)}%以上の時間帯`,en:`Right: bold = slots ≥ ${pc(hi)}%`,zh:`右栏：粗体＝概率 ${pc(hi)}% 以上的时段`}[lang]}</span>`;
   let h="";
   AREAS.forEach((a,i)=>{const p=sp.prob[a];
     h+=`<div class="lb">${AREA_NAME[lang][i]}</div>`;
@@ -386,7 +415,7 @@ function renderTrack(){
   recent.forEach(d=>d.actual[trArea].forEach((v,k)=>{labels.push(`${d.date.slice(5)} ${slots[k]}`);act.push(v);fc.push(d.forecast[trArea][k]);}));
   charts.push(new Chart(document.getElementById("tr-chart"),{type:"line",data:{labels,datasets:[
     line(T[lang].lg_actual,act,css("--act"),{borderWidth:1.5}),line(T[lang].lg_forecast,fc,css("--fc"),{borderWidth:1.5})]},
-    options:{...baseOpts(lang==="ja"?"円/kWh":"JPY/kWh"),scales:{...baseOpts().scales,x:{grid:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:10,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,5);}}}}}}));
+    options:{...baseOpts(UNIT[lang]),scales:{...baseOpts().scales,x:{grid:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:10,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,5);}}}}}}));
   tb.innerHTML=`<thead><tr><th>${T[lang].date}</th><th>Transformer</th><th>LEAR</th><th>${T[lang].naive}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}</tr></thead><tbody>`+
     t.days.slice().reverse().map(d=>`<tr><td>${d.date}</td><td><b>${fmt(d.mae)}</b></td><td>${fmt(d.mae_lear)}</td><td>${fmt(d.mae_naive)}</td>${AREAS.map(a=>`<td>${fmt(d.mae_area[a])}</td>`).join("")}</tr>`).join("")+"</tbody>";
 }
@@ -402,7 +431,7 @@ function renderWeek(){
   const w=DATA.week, g=document.getElementById("wk-grid"), st=document.getElementById("wk-stats"), dy=document.getElementById("wk-days");
   g.innerHTML=""; st.innerHTML=""; dy.innerHTML="";
   if(!w){g.innerHTML=`<div class="empty">${T[lang].no_fc}</div>`;return;}
-  const U=lang==="ja"?"円/kWh":"JPY/kWh", wd=d=>T[lang].wd[new Date(d+"T00:00:00").getDay()];
+  const U=UNIT[lang], wd=d=>T[lang].wd[new Date(d+"T00:00:00").getDay()];
   const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`;
   st.innerHTML=`<div class="stat"><div class="k">${T[lang].wk_period}</div><div class="v" style="font-size:16px">${w.dates[0]} – ${w.dates[w.dates.length-1]}</div></div>
     <div class="stat"><div class="k">${T[lang].wk_mae}</div><div class="v">${fmt(w.mae_all)}</div></div>`;
@@ -428,7 +457,7 @@ let hiMonth=null, hiArea="Tokyo";
 async function loadMonth(m){DATA.hm=DATA.hm||{}; if(!DATA.hm[m])DATA.hm[m]=await load(`history/${m}.json`); return DATA.hm[m];}
 function srcLabel(src){const c={};src.forEach(x=>c[x]=(c[x]||0)+1);return Object.keys(c).map(k=>T[lang].src[k]).join(" / ");}
 async function renderHistory(){
-  const h=DATA.hist, U=lang==="ja"?"円/kWh":"JPY/kWh"; if(!h)return;
+  const h=DATA.hist, U=UNIT[lang]; if(!h)return;
   document.getElementById("hi-stats").innerHTML=`<div class="stat"><div class="k">${T[lang].hi_period}</div><div class="v" style="font-size:15px">${h.first} – ${h.last}</div></div>
     <div class="stat"><div class="k">${T[lang].hi_days}</div><div class="v">${h.days}</div></div>
     <div class="stat"><div class="k">${T[lang].hi_mae_tf}</div><div class="v">${fmt(h.total.mae_tf)}</div></div>
@@ -471,7 +500,7 @@ async function renderHistory(){
     line(T[lang].lg_actual,A.actual,css("--act"),{borderWidth:1.2,tension:0}),line(T[lang].lg_forecast,A.tf,css("--fc"),{borderWidth:1.2,tension:0})]},options:o1}));
   const o2=baseOpts(U); o2.scales.y.beginAtZero=false; o2.scales.x={grid,ticks:tick}; o2.plugins.shade={days:M.source,n,color:css("--shade")};
   o2.plugins.tooltip.callbacks.title=o1.plugins.tooltip.callbacks.title;
-  charts.push(new Chart(document.getElementById("hi-err"),{type:"bar",plugins:[shadePlugin],data:{labels,datasets:[{label:lang==="ja"?"誤差":"Error",data:err,
+  charts.push(new Chart(document.getElementById("hi-err"),{type:"bar",plugins:[shadePlugin],data:{labels,datasets:[{label:{ja:"誤差",en:"Error",zh:"误差"}[lang],data:err,
     backgroundColor:err.map(v=>v>=0?css("--lear"):css("--xgb")),borderWidth:0,barPercentage:1,categoryPercentage:1}]},options:o2}));
   // ダウンロード
   document.getElementById("hi-json").href=`data/history/${hiMonth}.json`;
@@ -490,19 +519,19 @@ function renderBacktest(){
   const cols=[...AREAS,"MAE","RMSE","rMAE",...(b.rows[0].nMAE!=null?["nMAE"]:[])], best={};
   cols.forEach(c=>best[c]=Math.min(...b.rows.map(r=>r[c])));
   tb.innerHTML=`<thead><tr><th>${T[lang].model}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th>MAE</th><th>RMSE</th><th>rMAE</th>${cols.includes("nMAE")?"<th>nMAE%</th>":""}</tr></thead><tbody>`+
-    b.rows.map(r=>`<tr><td>${r.label[lang]}</td>${cols.map(c=>`<td class="${r[c]===best[c]?"best":""}">${fmt(r[c],c==="rMAE"?3:c==="nMAE"?1:2)}</td>`).join("")}</tr>`).join("")+"</tbody>";
+    b.rows.map(r=>`<tr><td>${r.label[lang]||r.label.en}</td>${cols.map(c=>`<td class="${r[c]===best[c]?"best":""}">${fmt(r[c],c==="rMAE"?3:c==="nMAE"?1:2)}</td>`).join("")}</tr>`).join("")+"</tbody>";
   const show=b.rows.filter(r=>r.chart);
-  document.getElementById("bt-legend").innerHTML=show.map(r=>`<span><i class="box" style="background:${css(r.color)}"></i>${r.label[lang]}</span>`).join("");
+  document.getElementById("bt-legend").innerHTML=show.map(r=>`<span><i class="box" style="background:${css(r.color)}"></i>${r.label[lang]||r.label.en}</span>`).join("");
   charts.push(new Chart(document.getElementById("bt-chart"),{type:"bar",data:{labels:AREA_NAME[lang],
-    datasets:show.map(r=>({label:r.label[lang],data:AREAS.map(a=>r[a]),backgroundColor:css(r.color),borderColor:css("--surface"),borderWidth:2,borderRadius:4,borderSkipped:"bottom"}))},
-    options:(()=>{const o=baseOpts(lang==="ja"?"MAE（円/kWh）":"MAE (JPY/kWh)");o.scales.x.ticks={color:css("--text-2"),autoSkip:false,maxRotation:0};return o;})()}));
+    datasets:show.map(r=>({label:r.label[lang]||r.label.en,data:AREAS.map(a=>r[a]),backgroundColor:css(r.color),borderColor:css("--surface"),borderWidth:2,borderRadius:4,borderSkipped:"bottom"}))},
+    options:(()=>{const o=baseOpts(`MAE（${UNIT[lang]}）`);o.scales.x.ticks={color:css("--text-2"),autoSkip:false,maxRotation:0};return o;})()}));
 }
 
-function renderMethod(){document.getElementById("method-body").innerHTML=(DATA.method&&DATA.method[lang])||"";}
+function renderMethod(){document.getElementById("method-body").innerHTML=(DATA.method&&(DATA.method[lang]||DATA.method.en))||"";}
 
 function renderStatus(){
   const f=DATA.forecast, t=DATA.track, el=document.getElementById("status"); if(!f){el.innerHTML="";return;}
-  const L=lang==="ja"?{live:"LIVE",tg:"TARGET",is:"ISSUED",md:"MODEL",sc:"SCORED",nx:"NEXT RUN",d:"日"}:{live:"LIVE",tg:"TARGET",is:"ISSUED",md:"MODEL",sc:"SCORED",nx:"NEXT RUN",d:"d"};
+  const L=lang!=="en"?{live:"LIVE",tg:"TARGET",is:"ISSUED",md:"MODEL",sc:"SCORED",nx:"NEXT RUN",d:lang==="zh"?"天":"日"}:{live:"LIVE",tg:"TARGET",is:"ISSUED",md:"MODEL",sc:"SCORED",nx:"NEXT RUN",d:"d"};
   el.innerHTML=(f.ex_ante===false?`<span class="live" style="color:var(--warn);text-shadow:none">EX-POST</span>`:`<span class="live">${L.live}</span>`)+`<span>${L.tg} <b>${f.target_date}</b></span><span>${L.is} <b>${f.issued_at.replace("T"," ").slice(0,16)} JST</b></span>`+
     `<span>${L.md} <b>${f.model_label}</b></span><span>${L.sc} <b>${t&&t.days?t.days.length:0}${L.d}</b></span><span>${L.nx} <b>08:30 JST</b></span>`;
 }

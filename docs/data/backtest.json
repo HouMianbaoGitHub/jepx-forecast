@@ -20,7 +20,8 @@
    "key": "Naive",
    "label": {
     "ja": "Naive（前週/前日の同時刻）",
-    "en": "Naive (same slot, previous week/day)"
+    "en": "Naive (same slot, previous week/day)",
+    "zh": "Naive（上周/前一天同一时段）"
    },
    "chart": true,
    "color": "--naive"
@@ -42,7 +43,8 @@
    "key": "LEAR_price",
    "label": {
     "ja": "LEAR（価格のみ）",
-    "en": "LEAR (prices only)"
+    "en": "LEAR (prices only)",
+    "zh": "LEAR（仅价格）"
    },
    "chart": false,
    "color": "--ref"
@@ -64,7 +66,8 @@
    "key": "XGBoost_price",
    "label": {
     "ja": "XGBoost（価格のみ）",
-    "en": "XGBoost (prices only)"
+    "en": "XGBoost (prices only)",
+    "zh": "XGBoost（仅价格）"
    },
    "chart": false,
    "color": "--ref"
@@ -86,7 +89,8 @@
    "key": "Transformer_price",
    "label": {
     "ja": "Transformer（価格のみ）",
-    "en": "Transformer (prices only)"
+    "en": "Transformer (prices only)",
+    "zh": "Transformer（仅价格）"
    },
    "chart": false,
    "color": "--ref"
@@ -108,7 +112,8 @@
    "key": "LEAR_weather_fc",
    "label": {
     "ja": "LEAR＋気象予報",
-    "en": "LEAR + weather forecast"
+    "en": "LEAR + weather forecast",
+    "zh": "LEAR＋天气预报"
    },
    "chart": true,
    "color": "--lear"
@@ -130,7 +135,8 @@
    "key": "XGBoost_weather_fc",
    "label": {
     "ja": "XGBoost＋気象予報",
-    "en": "XGBoost + weather forecast"
+    "en": "XGBoost + weather forecast",
+    "zh": "XGBoost＋天气预报"
    },
    "chart": true,
    "color": "--xgb"
@@ -152,7 +158,8 @@
    "key": "Transformer_weather_fc",
    "label": {
     "ja": "Transformer＋気象予報（本サイトの予測）",
-    "en": "Transformer + weather forecast (this site)"
+    "en": "Transformer + weather forecast (this site)",
+    "zh": "Transformer＋天气预报（本站预测）"
    },
    "chart": true,
    "color": "--tf"
