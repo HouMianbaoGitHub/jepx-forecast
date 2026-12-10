@@ -1,11 +1,20 @@
 {
- "trained_at": "2026-12-06 16:43:30",
+ "trained_at": "2026-12-10 18:07:47",
  "train_start": "2016-04-29",
- "train_end": "2026-08-07",
- "val_start": "2026-08-08",
- "val_end": "2026-12-05",
- "lear_train_end": "2026-12-05",
+ "train_end": "2026-08-11",
+ "val_start": "2026-08-12",
+ "val_end": "2026-12-09",
+ "lear_train_end": "2026-12-09",
  "tf_s1_val_mae": 3.6318,
  "tf_s2_val_mae": 3.7095,
- "tf_s0_val_mae": 3.698
+ "tf_s0_val_mae": 3.698,
+ "p3_train_end": "2026-08-11",
+ "p3_val_end": "2026-12-09",
+ "p3_base_val_mae": 3.5253,
+ "p3_h1_val_mae": 3.6069,
+ "p3_h2_val_mae": 3.5524,
+ "p3_h3_val_mae": 3.5333,
+ "p3_nb_val_mae": 3.5287,
+ "p3_skip_val_mae": 3.6543,
+ "p3_trained_at": "2026-12-10 09:48"
 }
