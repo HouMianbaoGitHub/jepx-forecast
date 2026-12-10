@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use these forecasts or this code, please cite them as below."
+title: "JEPX area price forecast (research)"
+type: software
+authors:
+  - name: "HouMianbaoGitHub"
+url: "https://houmianbaogithub.github.io/jepx-forecast/"
+repository-code: "https://github.com/HouMianbaoGitHub/jepx-forecast"
+license: MIT
+keywords:
+  - electricity price forecasting
+  - JEPX
+  - day-ahead market
+  - Japan

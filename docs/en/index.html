@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23257de0%27/%3E%3Cpath d=%27M5 22 L11 15 L16 19 L22 9 L27 13%27 stroke=%27%23fff%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <title>JEPX Day-ahead Electricity Price Forecast for Japan | 9 areas, half-hourly</title>
 <meta name="description" content="Daily forecasts of Japan&#x27;s JEPX day-ahead (spot) electricity prices for all 9 areas and 48 half-hour slots, published before gate closure and scored against the cleared prices every day. Transformer ensemble, high-price alerts, backtests and downloadable data (research).">
 <link rel="canonical" href="https://houmianbaogithub.github.io/jepx-forecast/en/">
@@ -322,7 +323,23 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 <h2>Disclaimer</h2>
 <p>Forecasts are published for research purposes only and are not investment or trading advice. No warranty is given and no liability is accepted for any loss arising from their use.</p>
 <h2>Data sources</h2>
-<p>Prices: Japan Electric Power Exchange (JEPX) <a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>. Weather: Open-Meteo (CC BY 4.0). Holidays: Cabinet Office of Japan. Code is open on GitHub.</p>
+<p>Prices: Japan Electric Power Exchange (JEPX) <a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>. Weather: Open-Meteo (CC BY 4.0). Holidays: Cabinet Office of Japan.</p>
+<h2>Licence</h2>
+<ul><li>Forecast data on this site (forecasts, errors, probabilities): <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. You may use, adapt and redistribute them for any purpose, including commercial use, provided you credit this site (name and URL).</li>
+<li>Code (<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>): <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>.</li>
+<li>Actual prices are © JEPX and weather data come from Open-Meteo; neither is covered by these licences. If you use the actual prices, state JEPX as the source as JEPX requires.</li></ul>
+<h2>Using the data</h2>
+<p>Everything shown here is available as static files, with no registration.</p>
+<ul><li><code>data/forecast_latest.json</code>: the latest forecast (issue time, all areas × 48 slots, high-price probabilities)</li>
+<li><code>data/forecasts/YYYY-MM-DD.csv</code> (and <code>.json</code>): the forecast for each delivery day. Columns: date, slot (1–48), time (slot start, JST), area, transformer, lear, naive (JPY/kWh)</li>
+<li><code>data/history/YYYY-MM.json</code>: actual prices, forecasts and errors by month (also via the CSV / JSON buttons on the History tab)</li></ul>
+<p>Published forecasts are never revised. File formats may change without notice.</p>
+<h2>How to cite</h2>
+<p>Please cite as:<br><code>JEPX area price forecast (research), https://houmianbaogithub.github.io/jepx-forecast/ (accessed YYYY-MM-DD)</code><br>The repository includes citation metadata (<code>CITATION.cff</code>).</p>
+<h2>Privacy</h2>
+<p>This site sets no cookies, runs no analytics and collects no personal data. It loads fonts from Google Fonts and the charting library from jsDelivr, and is hosted on GitHub Pages; as with any web request, these providers receive your IP address and similar connection data.</p>
+<h2>Contact</h2>
+<p>Please report problems or ask questions via <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>
 </div></section>
 </main>
 

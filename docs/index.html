@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23257de0%27/%3E%3Cpath d=%27M5 22 L11 15 L16 19 L22 9 L27 13%27 stroke=%27%23fff%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <title>JEPX スポット価格予測｜翌日・9 エリア・30 分値を毎朝公開</title>
 <meta name="description" content="日本卸電力取引所（JEPX）スポット市場（一日前市場）の翌日エリアプライスを、9 エリア × 48 コマで毎朝の入札締切前に予測・公開し、約定結果で毎日検証しています。Transformer による予測、高価格アラート、バックテスト、予測データのダウンロード（研究目的）。">
 <link rel="canonical" href="https://houmianbaogithub.github.io/jepx-forecast/">
@@ -324,7 +325,23 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 <h2>免責事項</h2>
 <p>本サイトの予測は研究目的で公開しているものであり、投資・取引その他の判断の助言ではありません。正確性・完全性は保証せず、本サイトの情報に基づく一切の損害について責任を負いません。</p>
 <h2>データ出典</h2>
-<p>価格：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。気象：Open-Meteo（CC BY 4.0）。祝日：内閣府。コードは GitHub で公開しています。</p>
+<p>価格：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。気象：Open-Meteo（CC BY 4.0）。祝日：内閣府。</p>
+<h2>ライセンス</h2>
+<ul><li>本サイトの予測データ（予測値・誤差・確率）：<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>。出典（本サイト名と URL）を明示すれば、商用を含め自由に利用・改変・再配布できます。</li>
+<li>プログラム（<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>）：<a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>。</li>
+<li>実績価格の著作権は JEPX に、気象データは Open-Meteo に帰属し、上記ライセンスの対象外です。実績価格を利用する場合は、JEPX の定めに従い出所を明示してください。</li></ul>
+<h2>データの利用</h2>
+<p>画面のデータはすべて静的ファイルとして取得できます（登録不要）。</p>
+<ul><li><code>data/forecast_latest.json</code>：最新の予測（発行時刻、全エリア × 48 コマ、高価格確率）</li>
+<li><code>data/forecasts/YYYY-MM-DD.csv</code>（および <code>.json</code>）：各受渡日の予測。列：date, slot（1〜48）, time（コマ開始時刻 JST）, area, transformer, lear, naive（円/kWh）</li>
+<li><code>data/history/YYYY-MM.json</code>：月ごとの実績・予測・誤差（「履歴」タブの CSV / JSON ボタンからも取得できます）</li></ul>
+<p>公開済みの予測は後から修正しません。ファイル形式は予告なく変わることがあります。</p>
+<h2>引用</h2>
+<p>研究等で利用する場合は、次のように記載してください：<br><code>JEPX エリアプライス予測（研究用）, https://houmianbaogithub.github.io/jepx-forecast/（閲覧日 YYYY-MM-DD）</code><br>リポジトリには引用情報（<code>CITATION.cff</code>）があります。</p>
+<h2>プライバシー</h2>
+<p>本サイトは Cookie を使わず、アクセス解析も行わず、個人情報を収集しません。ただし、表示のために Google Fonts（フォント）と jsDelivr（グラフ描画ライブラリ）から読み込んでおり、ホスティングは GitHub Pages です。これらの事業者には、通常の通信として IP アドレス等が送信されます。</p>
+<h2>お問い合わせ</h2>
+<p>不具合の報告や質問は <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a> にお寄せください。</p>
 </div></section>
 </main>
 

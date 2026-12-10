@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23257de0%27/%3E%3Cpath d=%27M5 22 L11 15 L16 19 L22 9 L27 13%27 stroke=%27%23fff%27 stroke-width=%273%27 fill=%27none%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E">
 <title>日本电力现货价格预测｜JEPX 日前市场 9 个供电区、30 分钟电价每日发布</title>
 <meta name="description" content="每天在申报截止前预测并公开日本卸电力交易所（JEPX）日前现货市场 9 个供电区、48 个时段的电价，并用出清结果逐日评分。包括 Transformer 集成模型、高价预警、回测结果和预测数据下载（研究用途）。">
 <link rel="canonical" href="https://houmianbaogithub.github.io/jepx-forecast/zh/">
@@ -324,7 +325,23 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 <h2>免责声明</h2>
 <p>本站预测仅为研究目的而公开，不构成投资、交易或其他决策的建议。本站不保证预测的准确性和完整性，对因使用本站信息而造成的任何损失概不负责。</p>
 <h2>数据来源</h2>
-<p>电价：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。气象：Open-Meteo（CC BY 4.0）。节假日：日本内阁府。代码在 GitHub 上公开。</p>
+<p>电价：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。气象：Open-Meteo（CC BY 4.0）。节假日：日本内阁府。</p>
+<h2>许可协议</h2>
+<ul><li>本站预测数据（预测值、误差、概率）：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>。只要注明出处（本站名称和网址），即可自由使用、修改和再发布，包括商业用途。</li>
+<li>程序代码（<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>）：<a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>。</li>
+<li>实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。使用实际电价时，请按 JEPX 的要求注明出处。</li></ul>
+<h2>数据获取</h2>
+<p>页面上的数据都以静态文件公开，无需注册即可下载。</p>
+<ul><li><code>data/forecast_latest.json</code>：最新预测（发布时间、全部供电区 × 48 时段、高价概率）</li>
+<li><code>data/forecasts/YYYY-MM-DD.csv</code>（以及 <code>.json</code>）：各运行日的预测。列：date、slot（1–48）、time（时段开始时间，日本时间）、area、transformer、lear、naive（日元/kWh）</li>
+<li><code>data/history/YYYY-MM.json</code>：按月汇总的实际电价、预测和误差（也可在“历史”页用 CSV / JSON 按钮下载）</li></ul>
+<p>已发布的预测不会事后修改。文件格式可能不经通知而变更。</p>
+<h2>引用方式</h2>
+<p>在研究等场合使用时，请按如下方式引用：<br><code>JEPX area price forecast (research), https://houmianbaogithub.github.io/jepx-forecast/（访问日期 YYYY-MM-DD）</code><br>仓库中附有引用信息文件（<code>CITATION.cff</code>）。</p>
+<h2>隐私</h2>
+<p>本站不使用 Cookie，不做访问统计，也不收集个人信息。但页面会从 Google Fonts 加载字体、从 jsDelivr 加载图表库，并托管在 GitHub Pages 上；与任何网页访问一样，这些服务商会收到您的 IP 地址等连接信息。</p>
+<h2>联系方式</h2>
+<p>问题反馈或咨询请通过 <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a> 提交。</p>
 </div></section>
 </main>
 
