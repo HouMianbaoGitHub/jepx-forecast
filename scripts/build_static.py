@@ -65,7 +65,7 @@ METHOD = {
 <h2>プライバシー</h2>
 <p>本サイトは Cookie を使わず、個人情報を収集しません。累計アクセス数の集計には <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>（Cookie を使わず、IP アドレスなど個人を識別できる情報を保存しないアクセス解析）を使い、ページ下部に表示しています。また、表示のために Google Fonts（フォント）と jsDelivr（グラフ描画ライブラリ）から読み込んでおり、ホスティングは GitHub Pages です。これらの事業者には、通常の通信として IP アドレス等が送信されます。</p>
 <h2>お問い合わせ</h2>
-<p>不具合の報告や質問は <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a> にお寄せください。</p>
+<p>不具合の報告や質問は <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a>、またはメール（<a href="mailto:zhangtuo217@gmail.com">zhangtuo217@gmail.com</a>）にお寄せください。</p>
 """,
 "en": """
 <h2>What is forecast</h2>
@@ -103,7 +103,7 @@ METHOD = {
 <h2>Privacy</h2>
 <p>This site sets no cookies and collects no personal data. Visits are counted with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, which uses no cookies and stores no IP addresses or other identifying data; the total is shown at the bottom of each page. The site also loads fonts from Google Fonts and the charting library from jsDelivr, and is hosted on GitHub Pages; as with any web request, these providers receive your IP address and similar connection data.</p>
 <h2>Contact</h2>
-<p>Please report problems or ask questions via <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>
+<p>Please report problems or ask questions via <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a> or by e-mail (<a href="mailto:zhangtuo217@gmail.com">zhangtuo217@gmail.com</a>).</p>
 """,
 "zh": """
 <h2>预测对象</h2>
@@ -143,7 +143,7 @@ METHOD = {
 <h2>隐私</h2>
 <p>本站不使用 Cookie，也不收集个人信息。累计访问量用 <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> 统计（不使用 Cookie，不保存 IP 地址等可识别个人的信息），显示在页面底部。此外，页面会从 Google Fonts 加载字体、从 jsDelivr 加载图表库，并托管在 GitHub Pages 上；与任何网页访问一样，这些服务商会收到您的 IP 地址等连接信息。</p>
 <h2>联系方式</h2>
-<p>问题反馈或咨询请通过 <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a> 提交。</p>
+<p>问题反馈或咨询请通过 <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a> 提交，或发送邮件至 <a href="mailto:zhangtuo217@gmail.com">zhangtuo217@gmail.com</a>。</p>
 """}
 json.dump(METHOD, open(os.path.join(DOCS, "method.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("backtest.json / method.json を出力しました")
