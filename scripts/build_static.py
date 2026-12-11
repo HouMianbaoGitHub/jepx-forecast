@@ -63,7 +63,7 @@ METHOD = {
 <h2>引用</h2>
 <p>研究等で利用する場合は、次のように記載してください：<br><code>JEPX エリアプライス予測（研究用）, https://houmianbaogithub.github.io/jepx-forecast/（閲覧日 YYYY-MM-DD）</code><br>リポジトリには引用情報（<code>CITATION.cff</code>）があります。</p>
 <h2>プライバシー</h2>
-<p>本サイトは Cookie を使わず、アクセス解析も行わず、個人情報を収集しません。ただし、表示のために Google Fonts（フォント）と jsDelivr（グラフ描画ライブラリ）から読み込んでおり、ホスティングは GitHub Pages です。これらの事業者には、通常の通信として IP アドレス等が送信されます。</p>
+<p>本サイトは Cookie を使わず、個人情報を収集しません。累計アクセス数の集計には <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>（Cookie を使わず、IP アドレスなど個人を識別できる情報を保存しないアクセス解析）を使い、ページ下部に表示しています。また、表示のために Google Fonts（フォント）と jsDelivr（グラフ描画ライブラリ）から読み込んでおり、ホスティングは GitHub Pages です。これらの事業者には、通常の通信として IP アドレス等が送信されます。</p>
 <h2>お問い合わせ</h2>
 <p>不具合の報告や質問は <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a> にお寄せください。</p>
 """,
@@ -101,7 +101,7 @@ METHOD = {
 <h2>How to cite</h2>
 <p>Please cite as:<br><code>JEPX area price forecast (research), https://houmianbaogithub.github.io/jepx-forecast/ (accessed YYYY-MM-DD)</code><br>The repository includes citation metadata (<code>CITATION.cff</code>).</p>
 <h2>Privacy</h2>
-<p>This site sets no cookies, runs no analytics and collects no personal data. It loads fonts from Google Fonts and the charting library from jsDelivr, and is hosted on GitHub Pages; as with any web request, these providers receive your IP address and similar connection data.</p>
+<p>This site sets no cookies and collects no personal data. Visits are counted with <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a>, which uses no cookies and stores no IP addresses or other identifying data; the total is shown at the bottom of each page. The site also loads fonts from Google Fonts and the charting library from jsDelivr, and is hosted on GitHub Pages; as with any web request, these providers receive your IP address and similar connection data.</p>
 <h2>Contact</h2>
 <p>Please report problems or ask questions via <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a>.</p>
 """,
@@ -141,7 +141,7 @@ METHOD = {
 <h2>引用方式</h2>
 <p>在研究等场合使用时，请按如下方式引用：<br><code>JEPX area price forecast (research), https://houmianbaogithub.github.io/jepx-forecast/（访问日期 YYYY-MM-DD）</code><br>仓库中附有引用信息文件（<code>CITATION.cff</code>）。</p>
 <h2>隐私</h2>
-<p>本站不使用 Cookie，不做访问统计，也不收集个人信息。但页面会从 Google Fonts 加载字体、从 jsDelivr 加载图表库，并托管在 GitHub Pages 上；与任何网页访问一样，这些服务商会收到您的 IP 地址等连接信息。</p>
+<p>本站不使用 Cookie，也不收集个人信息。累计访问量用 <a href="https://www.goatcounter.com/" target="_blank" rel="noopener">GoatCounter</a> 统计（不使用 Cookie，不保存 IP 地址等可识别个人的信息），显示在页面底部。此外，页面会从 Google Fonts 加载字体、从 jsDelivr 加载图表库，并托管在 GitHub Pages 上；与任何网页访问一样，这些服务商会收到您的 IP 地址等连接信息。</p>
 <h2>联系方式</h2>
 <p>问题反馈或咨询请通过 <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/issues" target="_blank" rel="noopener">GitHub Issues</a> 提交。</p>
 """}
