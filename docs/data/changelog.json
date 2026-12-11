@@ -2,9 +2,27 @@
  "repo": "https://github.com/HouMianbaoGitHub/jepx-forecast",
  "versions": [
   {
-   "v": "v2.2",
+   "v": "v2.3",
    "date": "2026-12-11",
    "current": true,
+   "items": {
+    "ja": [
+     "「翌日の予測」の対象日を選べるように変更。過去の対象日を選ぶと、公開時の予測と JEPX 実績を重ねて表示し、エリア別と 9 エリア平均の MAE を示す",
+     "累計アクセス数が 0 のままになる不具合を修正（GoatCounter の全体集計が遅れるため、3 言語のトップページのカウント合計との大きい方を表示）"
+    ],
+    "en": [
+     "Delivery date in the “Tomorrow” tab is now selectable. A past date shows the forecast as published against the JEPX actual price, with per-area and 9-area MAE",
+     "Fixed the visit counter staying at 0 (GoatCounter's site total lags, so the larger of it and the summed ja/en/zh top-page counts is shown)"
+    ],
+    "zh": [
+     "“明日预测”的运行日改为可选。选择过去的运行日时，叠加显示当时公开的预测与 JEPX 实际电价，并给出各供电区和 9 个供电区平均的 MAE",
+     "修复累计访问量一直显示 0 的问题（GoatCounter 全站合计更新滞后，改为显示它与三种语言首页计数之和中的较大值）"
+    ]
+   }
+  },
+  {
+   "v": "v2.2",
+   "date": "2026-12-11",
    "items": {
     "ja": [
      "高価格アラートを、XGBoost の確率モデルから「予測値が 30 円/kWh 以上で警告、27.5 円以上で注意」に変更（同一サンプルの比較で的中率が高く、45 円以上の高騰の識別でも優れていたため）。ヒートマップは予測価格で色分け",
