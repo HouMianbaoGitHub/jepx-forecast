@@ -511,11 +511,13 @@ if(GC&&!/^(localhost|127\.|\[::1\])/.test(location.hostname)){
   const s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.dataset.goatcounter=`https://${GC}.goatcounter.com/count`;document.head.appendChild(s);
   // 表示：まず自サイトの visits.json（毎日更新），取れれば GoatCounter の最新値で上書き（遮断されていても表示は残る）
   const ODO=["#257de0","#f47230","#00b894","#6a4ce2","#c2255c","#8d6e00"];
-  const showVisits=n=>{n=parseInt(String(n).replace(/\D/g,""),10); if(isNaN(n))return; const d=String(n).padStart(6,"0"), el=document.getElementById("visits-n");
+  let shown=-1; const showVisits=n=>{n=parseInt(String(n).replace(/\D/g,""),10); if(isNaN(n)||n<shown)return; shown=n; const d=String(n).padStart(6,"0"), el=document.getElementById("visits-n");
     el.innerHTML=[...d].map((c,k)=>`<b style="background:${ODO[k%6]}">${c}</b>`).join(""); el.setAttribute("aria-label",String(n)); document.getElementById("visits").hidden=false;};
-  let live=false;
-  load("visits.json").then(j=>{if(j&&!live)showVisits(j.count);});
-  fetch(`https://${GC}.goatcounter.com/counter/TOTAL.json`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count!=null){live=true;showVisits(j.count);}}).catch(()=>{});
+    load("visits.json").then(j=>{if(j)showVisits(j.count);});
+  // TOTAL の集計は遅れることがあるので、3 言語のトップページのカウント合計との大きい方を表示
+  const gcGet=p=>fetch(`https://${GC}.goatcounter.com/counter/${encodeURIComponent(p)}.json`).then(r=>r.ok?r.json():null).then(j=>j&&j.count!=null?parseInt(String(j.count).replace(/\D/g,""),10):NaN).catch(()=>NaN);
+  const base=new URL(ROOT||"./",location.href).pathname;
+  Promise.all(["TOTAL",base,base+"en/",base+"zh/"].map(gcGet)).then(([t,...p])=>{p=p.filter(x=>!isNaN(x));const sum=p.length?p.reduce((a,b)=>a+b,0):NaN;const v=[t,sum].filter(x=>!isNaN(x));if(v.length)showVisits(Math.max(...v));});
 }
 function clearCharts(){while(charts.length)charts.pop().destroy();}
 
