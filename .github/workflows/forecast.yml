@@ -10,7 +10,7 @@ on:
       target: { description: "検証用：対象日 YYYY-MM-DD（空欄 = 明日）", required: false, default: "" }
       force: { description: "検証用：締切後でも発行（ex_ante=false）", type: boolean, default: false }
 concurrency: { group: pipeline, cancel-in-progress: false }
-permissions: { contents: write }
+permissions: { contents: write, issues: write }
 jobs:
   forecast:
     runs-on: ubuntu-latest
@@ -24,3 +24,6 @@ jobs:
       - run: python scripts/build_history.py
       - uses: ./.github/actions/commit
         with: { message: "forecast: issue next-day forecast" }
+      - if: failure()
+        uses: ./.github/actions/notify
+        with: { title: "daily-forecast が失敗" }

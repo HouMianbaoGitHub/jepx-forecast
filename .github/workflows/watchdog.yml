@@ -1,0 +1,22 @@
+name: watchdog
+# 入札締切直前（JST 09:50）に、翌日の事前予測が発行済みかを確認。未発行なら Issue で通知（GitHub からメールが届く）。
+on:
+  schedule:
+    - cron: "50 0 * * *"   # 09:50 JST
+  workflow_dispatch:
+permissions: { contents: read, issues: write }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - id: chk
+        run: |
+          t=$(TZ=Asia/Tokyo date -d tomorrow +%F); f=docs/data/forecasts/$t.json
+          if [ -f "$f" ] && python3 -c "import json,sys; sys.exit(0 if json.load(open('$f'))['ex_ante'] else 1)"; then echo "OK: $t"; else echo "missing=$t" >> "$GITHUB_OUTPUT"; echo "未発行: $t"; fi
+      - if: steps.chk.outputs.missing != ''
+        uses: ./.github/actions/notify
+        with:
+          title: "翌日予測が未発行：${{ steps.chk.outputs.missing }}"
+          body: "JST 09:50 の時点で ${{ steps.chk.outputs.missing }} の事前予測（ex_ante=true）が docs/data/forecasts にありません。daily-forecast の実行履歴を確認してください。"

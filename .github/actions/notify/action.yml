@@ -1,0 +1,21 @@
+name: notify
+description: 失敗時に GitHub Issue を作成（同じ日・同じ件名の未解決 Issue があれば何もしない＝1 日 1 通）。リポジトリ所有者にメール通知が届く。
+inputs:
+  title: { required: true }
+  body: { default: "" }
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TITLE: ${{ inputs.title }}
+        BODY: ${{ inputs.body }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        d=$(TZ=Asia/Tokyo date +%F)
+        t="$TITLE（$d JST）"
+        msg="$BODY"$'\n\n'"実行ログ：$RUN_URL"
+        gh label create ci-failure --color B60205 --description "自動処理の失敗" --force >/dev/null 2>&1 || true
+        n=$(gh issue list --state open --label ci-failure --search "\"$t\" in:title" --json number,title --jq ".[] | select(.title == \"$t\") | .number" | head -1)
+        if [ -n "$n" ]; then echo "既存の Issue #$n（本日分）があるため通知しない"; else gh issue create --title "$t" --label ci-failure --body "$msg"; fi

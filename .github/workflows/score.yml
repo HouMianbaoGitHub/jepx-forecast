@@ -5,7 +5,7 @@ on:
     - cron: "17,47 1-8 * * *"   # 10:17〜17:47 JST
   workflow_dispatch:
 concurrency: { group: pipeline, cancel-in-progress: false }
-permissions: { contents: write }
+permissions: { contents: write, issues: write }
 jobs:
   score:
     runs-on: ubuntu-latest
@@ -20,3 +20,6 @@ jobs:
       - run: python scripts/build_history.py
       - uses: ./.github/actions/commit
         with: { message: "score: add cleared prices to track record" }
+      - if: failure()
+        uses: ./.github/actions/notify
+        with: { title: "daily-score が失敗" }
