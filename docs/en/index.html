@@ -178,6 +178,19 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 .hm .sm b{color:var(--text);font-weight:500}
 .hm .ax{color:var(--dim);font-size:10px;grid-column:span 6}
 @media (max-width:760px){.hm{grid-template-columns:44px repeat(48,minmax(0,1fr))}.hm .sm,.hm .axr{display:none}}
+.nnfig{background:linear-gradient(180deg,#fbfcfe,var(--surface-2));border:1px solid var(--border);border-radius:10px;padding:8px;margin:10px 0 6px;overflow-x:auto}
+.nnfig svg{width:100%;min-width:760px;height:auto;display:block}
+.nnfig text{font-family:var(--mono);font-size:12px;fill:var(--text)}
+.nnfig text.sm{font-size:10.5px;fill:var(--text-2)}
+.nnfig text.hd{font-size:12.5px;font-weight:700}
+.nn-e{stroke-width:.55;opacity:.22;fill:none}
+.nn-f{fill:none;stroke-dasharray:3 9;animation:nnflow 1.1s linear infinite}
+@keyframes nnflow{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.nn-f{animation:none}}
+.nnl{cursor:pointer;transition:opacity .2s}.nnl rect.hit{fill:transparent;stroke:none}
+.nnwrap.hov .nnl:not(.on){opacity:.28}
+.nnl:focus{outline:none}.nnl:focus-visible rect.hit{stroke:var(--accent);stroke-width:2;stroke-dasharray:4 3}
+.nncap{min-height:3.4em;border-left:3px solid var(--accent);padding:7px 12px;font-size:13px;line-height:1.6;background:var(--surface);border-radius:0 6px 6px 0;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -920,12 +933,108 @@ en:{
  xN:"XGBoost (absolute-error objective) learns \"cleared price − Transformer forecast\", refitted every 30 days on all earlier out-of-sample data. Every feature is available by 08:30 on the day before.",
  spN:"A threshold on the P3 forecast itself. Until 2026-12-11 an XGBoost probability model was used; on the same out-of-sample data the forecast threshold was more precise and clearly better for spikes ≥ 45 JPY, so it was replaced."
 }};
+// 模型結構の図解（層ごとに使う要因）：nnSVG＝全体、encSVG＝エンコーダの 1 層（Pre-LayerNorm）
+const NN={
+ ja:{t:"図解：データが層ごとに予測になるまで",hint:"層にマウスを乗せる（または Tab キーで選ぶ）と、その層で使う要因が表示されます。",
+  L:["① 入力","② 射影","③ エンコーダ ×2","④ 出力","⑤ 6 モデル平均","⑥ XGBoost 補正","最終予測"],
+  G:["エリア価格","システム価格","約定量","気象","日射量","対象日フラグ","カレンダー"],
+  X:["入札曲線","広域予備率","停止情報","前日・前週価格","気象予報","カレンダー"],
+  cap:[["① 入力層","エリアごとに 1 本の系列：過去 28 日＋対象日＝29 トークン。各トークンは 253 特徴：エリア価格 48、システム価格 48、約定量 48（対象日は 0）、エリア内気象 3 項目×24 時間 72（気温・日射・100 m 風速、対象日は前日発表の予報）、全国平均日射 24、対象日フラグ 1、カレンダー 12（曜日・祝日・お盆・年末年始・季節）。"],
+   ["② 射影層","線形射影 253 → 64 次元。エリア埋め込み（9 エリアそれぞれのベクトル）と位置埋め込み（何日目か）を加える。"],
+   ["③ エンコーダ ×2 層","Pre-LayerNorm。4 ヘッドの自己注意で、各日がほかの 28 日を参照できる（前日、前週同曜日など）。前向きネットワーク 64→128→64、残差接続、dropout 0.1。"],
+   ["④ 出力層","対象日トークンの出力だけを使い、LayerNorm → 線形 64 → 48 で 48 コマの価格を出す（標準化を戻して円/kWh）。"],
+   ["⑤ 6 モデル平均（P3）","構造の異なる 6 本（base・nb・skip・h1・h2・h3）を別々に学習し、等重みで平均。nb は隣接エリアの価格と気象を追加、skip は前日同時刻価格＋補正量を出力。"],
+   ["⑥ XGBoost 補正層","「約定価格 − Transformer 予測」を学習して補正。追加の要因：入札曲線（2 日前公表）、OCCTO 広域予備率、HJKS 停止情報、前日・前週同時刻の価格、対象日の気象予報、カレンダー。30 日ごとに再学習。すべて前日 8:30 までに入手可能。"],
+   ["最終予測","9 エリア × 48 コマの価格（円/kWh）。"]],
+  et:"拡大：エンコーダの 1 層（Pre-LayerNorm、計 2 層）",attn:"自己注意（4 ヘッド）",ffn:"前向きネットワーク 64→128→64",one:"1 層（これを 2 回重ねる）",res:"残差接続",
+  eN:"1 層は 2 つのサブ層からなる：LayerNorm → 自己注意 → 幹に足し戻す（残差接続）、LayerNorm → 前向きネットワーク → 足し戻す。対象日トークンは注意機構で過去 28 日を参照する。太い弧は前日と前週同曜日の例（説明用）。",
+  aria:"モデルの層構造の図。入力 29 トークン×253 特徴、射影 64、エンコーダ 2 層、出力 48 コマ、6 モデル平均、XGBoost 補正、最終予測。"},
+ en:{t:"Illustrated: how the data become a forecast, layer by layer",hint:"Hover over a layer (or select it with Tab) to see which factors it uses.",
+  L:["① Input","② Projection","③ Encoder ×2","④ Output","⑤ Mean of 6","⑥ Correction","Final"],
+  G:["Area price","System price","Volume","Weather","Irradiance","Target flag","Calendar"],
+  X:["Bid curves","Reserves","Outages","Lag prices","Weather","Calendar"],
+  cap:[["① Input layer","One sequence per area: the past 28 days plus the target day = 29 tokens. Each token has 253 features: area price 48, system price 48, cleared volume 48 (zero on the target day), area weather 3 variables × 24 h = 72 (temperature, irradiance, 100 m wind; the target day uses the forecast issued the day before), national mean irradiance 24, target-day flag 1, calendar 12 (weekday, holidays, Obon, New Year, season)."],
+   ["② Projection layer","Linear projection 253 → 64, plus an area embedding (one vector per area) and a position embedding (which day)."],
+   ["③ Encoder ×2","Pre-LayerNorm. Four-head self-attention lets every day look at the other 28 (e.g. the day before, the same weekday last week). Feed-forward 64→128→64, residual connections, dropout 0.1."],
+   ["④ Output layer","Only the target-day token is used: LayerNorm → linear 64 → 48 gives the 48 half-hour prices (de-standardised to JPY/kWh)."],
+   ["⑤ Mean of 6 models (P3)","Six structurally different Transformers (base, nb, skip, h1, h2, h3) are trained separately and averaged with equal weights. nb adds neighbouring areas' prices and weather; skip outputs the previous day's price plus a correction."],
+   ["⑥ XGBoost correction layer","Learns “cleared price − Transformer forecast” and corrects it, using extra factors: bid curves (published two days earlier), OCCTO reserve margin, HJKS outage notices, prices of the same slot one day and one week earlier, target-day weather forecast, calendar. Refitted every 30 days; every input is available by 08:30 the day before."],
+   ["Final forecast","Prices for 9 areas × 48 half-hour slots (JPY/kWh)."]],
+  et:"Zoom: one encoder layer (Pre-LayerNorm, 2 layers in total)",attn:"Self-attention (4 heads)",ffn:"Feed-forward 64→128→64",one:"One layer (stacked twice)",res:"Residual",
+  eN:"Each layer has two sub-layers: LayerNorm → self-attention → added back to the trunk (residual connection), then LayerNorm → feed-forward → added back. Through attention the target-day token looks back over the past 28 days; the bold arcs (the day before, the same weekday last week) are illustrative.",
+  aria:"Diagram of the model layers: input 29 tokens × 253 features, projection 64, two encoder layers, 48-slot output, mean of six models, XGBoost correction, final forecast."},
+ zh:{t:"图解：数据如何一层层变成预测",hint:"把鼠标移到某一层上（或用 Tab 键选中），查看这一层用到的因素。",
+  L:["① 输入","② 投影","③ 编码器 ×2","④ 输出","⑤ 6 模型平均","⑥ XGBoost 修正","最终预测"],
+  G:["分区电价","系统电价","出清电量","天气","辐照度","目标日标记","日历"],
+  X:["申报曲线","广域备用率","停机信息","前日/上周电价","天气预报","日历"],
+  cap:[["① 输入层","每个供电区一条序列：过去 28 天 + 目标日 = 29 个 token。每个 token 有 253 个特征：分区电价 48、系统电价 48、出清电量 48（目标日置零）、区内天气 3 项 × 24 小时 = 72（气温、太阳辐照度、100 m 风速；目标日用前一天发布的预报）、全国平均辐照度 24、目标日标记 1、日历 12（星期、节假日、盂兰盆节、年末年初、季节）。"],
+   ["② 投影层","线性投影 253 → 64 维，再加上供电区嵌入（9 个区各一个向量）和位置嵌入（第几天）。"],
+   ["③ 编码器 ×2 层","Pre-LayerNorm。4 头自注意力让每一天都能“看”到其余 28 天（例如前一天、上周同一天）。前馈网络 64→128→64，残差连接，dropout 0.1。"],
+   ["④ 输出层","只取目标日 token 的输出：LayerNorm → 线性层 64 → 48，得到 48 个时段的电价（还原为日元/kWh）。"],
+   ["⑤ 6 模型平均（P3）","6 个结构不同的 Transformer（base、nb、skip、h1、h2、h3）各自训练，取等权平均。nb 加入相邻供电区的电价和天气；skip 输出前一天同一时段电价 + 修正量。"],
+   ["⑥ XGBoost 修正层","学习“成交价 − Transformer 预测”并加以修正，另外加入这些因素：申报曲线（前两天公布）、OCCTO 广域备用率、HJKS 停机信息、前一天和上周同一时段的电价、目标日天气预报、日历。每 30 天重新训练；所有输入都在前一天 8:30 之前可得。"],
+   ["最终预测","9 个供电区 × 48 个时段的电价（日元/kWh）。"]],
+  et:"放大看：编码器的一层（Pre-LayerNorm，共 2 层）",attn:"自注意力（4 头）",ffn:"前馈网络 64→128→64",one:"一层（共叠 2 层）",res:"残差连接",
+  eN:"每一层有两个子层：先 LayerNorm，再自注意力，结果加回主干（残差连接）；再 LayerNorm 和前馈网络，再加回主干。目标日 token 通过注意力“回看”过去 28 天；图中加粗的弧线（前一天、上周同一天）只是示意。",
+  aria:"模型各层的示意图：输入 29 个 token × 253 个特征，投影到 64 维，2 层编码器，输出 48 个时段，6 个模型平均，XGBoost 修正，最终预测。"}};
+function nnCol(x,n,y0,y1){const o=[];for(let i=0;i<n;i++)o.push({x,y:n===1?(y0+y1)/2:y0+(y1-y0)*i/(n-1)});return o;}
+function nnEdges(A,B,col,every){let h="";A.forEach((a,i)=>B.forEach((b,j)=>{const c=typeof col==="function"?col(a):col, f=every&&((i*7+j*3)%every===0);
+  h+=`<path class="nn-e${f?" nn-f":""}" d="M${a.x},${a.y}C${(a.x+b.x)/2},${a.y} ${(a.x+b.x)/2},${b.y} ${b.x},${b.y}" style="stroke:var(${c})${f?";opacity:.55;stroke-width:.9":""}"/>`;}));return h;}
+const nnDots=(P,c,r)=>P.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="${r||4.2}" style="fill:var(${p.c||c})" filter="url(#nnglow)"/>`).join("");
+function nnSVG(N){
+  const GR=[[48,"--c1"],[48,"--c6"],[48,"--c4"],[72,"--c3"],[24,"--c5"],[1,"--c2"],[12,"--dim"]];
+  const IN=[]; let y=58; GR.forEach(([n,c],g)=>{const k=Math.max(1,Math.round(n/12));const y0=y;for(let j=0;j<k;j++){IN.push({x:150,y,c,g});y+=11;} GR[g].push((y0+y-11)/2); y+=9;});
+  const PJ=nnCol(290,12,80,330), E1=nnCol(420,12,80,330), E2=nnCol(530,12,80,330), OU=nnCol(660,16,62,348), FI=nnCol(1050,9,110,300);
+  const EB={x:770,y:170,w:70,h:80}, XB={x:870,y:160,w:96,h:100};
+  let h=`<svg viewBox="0 0 1100 450" role="img" aria-label="${N.aria}"><defs><filter id="nnglow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  h+=nnEdges(IN,PJ,p=>p.c,9)+nnEdges(PJ,E1,"--c1",11)+nnEdges(E1,E2,"--c6",11)+nnEdges(E2,OU,"--c6",13);
+  h+=OU.map((p,i)=>`<path class="nn-e${i%4===0?" nn-f":""}" d="M${p.x},${p.y}C730,${p.y} 730,${EB.y+EB.h/2} ${EB.x},${EB.y+EB.h/2}" style="stroke:var(--c2);opacity:.35"/>`).join("");
+  h+=`<path class="nn-f" d="M${EB.x+EB.w},${EB.y+EB.h/2}L${XB.x},${XB.y+XB.h/2}" style="stroke:var(--c1);stroke-width:2"/>`;
+  h+=FI.map((p,i)=>`<path class="nn-e${i%3===0?" nn-f":""}" d="M${XB.x+XB.w},${XB.y+XB.h/2}C1010,${XB.y+XB.h/2} 1010,${p.y} ${p.x},${p.y}" style="stroke:var(--c6);opacity:.45"/>`).join("");
+  const XC=N.X.map((t,i)=>({x:560+i*88,y:418,t}));
+  h+=XC.map(c=>`<path class="nn-f" d="M${c.x+40},${c.y-12}C${c.x+40},350 ${XB.x+XB.w/2},330 ${XB.x+XB.w/2},${XB.y+XB.h}" style="stroke:var(--c6);opacity:.6"/>`).join("");
+  const grp=(k,x0,x1,inner)=>`<g class="nnl" data-k="${k}" tabindex="0" role="button" aria-label="${N.cap[k][0]}"><rect class="hit" x="${x0}" y="10" width="${x1-x0}" height="372" rx="10"/>${k===5?`<rect class="hit" x="550" y="384" width="450" height="58" rx="10"/>`:""}${inner}</g>`;
+  const lab=(x,t,y)=>`<text class="hd" x="${x}" y="${y||30}" text-anchor="middle">${t}</text>`;
+  h+=grp(0,20,190,lab(110,N.L[0])+nnDots(IN)+GR.map((g,i)=>`<text class="sm" x="138" y="${g[2]+4}" text-anchor="end">${N.G[i]} ${g[0]}</text>`).join(""));
+  h+=grp(1,255,325,lab(290,N.L[1])+nnDots(PJ,"--c1")+`<text class="sm" x="290" y="352" text-anchor="middle">253→64</text>`);
+  h+=grp(2,370,580,`<rect x="385" y="56" width="180" height="300" rx="14" style="fill:none;stroke:var(--c6);stroke-dasharray:5 4;opacity:.7"/>`+lab(475,N.L[2])+nnDots(E1,"--c6")+nnDots(E2,"--c6")
+     +`<path d="M420,80C470,50 480,50 530,80" style="fill:none;stroke:var(--c3);stroke-width:1.6;opacity:.8"/><text class="sm" x="475" y="372" text-anchor="middle">${N.attn}</text>`);
+  h+=grp(3,620,700,lab(660,N.L[3])+nnDots(OU,"--c2",3.6)+`<text class="sm" x="660" y="372" text-anchor="middle">48</text>`);
+  h+=grp(4,750,860,lab(805,N.L[4],EB.y-12)+`<rect x="${EB.x}" y="${EB.y}" width="${EB.w}" height="${EB.h}" rx="10" style="fill:var(--surface);stroke:var(--c1);stroke-width:1.5"/><text class="hd" x="805" y="${EB.y+36}" text-anchor="middle">×6</text><text class="sm" x="805" y="${EB.y+56}" text-anchor="middle">P3</text>`);
+  h+=grp(5,862,1000,lab(918,N.L[5],XB.y-12)+`<rect x="${XB.x}" y="${XB.y}" width="${XB.w}" height="${XB.h}" rx="10" style="fill:var(--surface);stroke:var(--c6);stroke-width:1.5"/><text class="hd" x="918" y="${XB.y+46}" text-anchor="middle">XGBoost</text><text class="sm" x="918" y="${XB.y+66}" text-anchor="middle">+ Δ</text>`
+     +XC.map(c=>`<rect x="${c.x}" y="${c.y-12}" width="82" height="22" rx="11" style="fill:var(--surface);stroke:var(--c6);opacity:.9"/><text class="sm" x="${c.x+41}" y="${c.y+3}" text-anchor="middle">${c.t}</text>`).join(""));
+  h+=grp(6,1015,1090,lab(1050,N.L[6])+nnDots(FI,"--c1",4.6)+`<text class="sm" x="1050" y="330" text-anchor="middle">9×48</text>`);
+  return h+"</svg>";
+}
+function encSVG(N){
+  const Y=232, TK=["D−28","…","D−7","…","D−2","D−1","D"], tx=i=>168+i*46, ty=96;
+  let h=`<svg viewBox="0 0 1000 300" role="img" aria-label="${N.et}">`;
+  h+=`<path class="nn-f" d="M10,${Y}L990,${Y}" style="stroke:var(--c1);stroke-width:2"/><text class="sm" x="14" y="${Y-8}">${N.res}</text>`;
+  const ln=x=>`<rect x="${x-22}" y="${Y-80}" width="44" height="40" rx="8" style="fill:#f1ecfb;stroke:#9b87d6"/><text class="sm" x="${x}" y="${Y-55}" text-anchor="middle">LN</text>`;
+  h+=`<path d="M70,${Y}V${Y-40}M70,${Y-80}V${ty}H${tx(0)-24}M${tx(6)+22},${ty}H470V${Y-9}" style="fill:none;stroke:var(--c1);stroke-width:1.6"/>`+ln(70);
+  h+=TK.map((t,i)=>i===6?"":`<path d="M${tx(6)},${ty-13}Q${(tx(6)+tx(i))/2},${ty-13-(6-i)*13} ${tx(i)},${ty-13}" style="fill:none;stroke:${i===5||i===2?"var(--c3)":"#b9c3cf"};stroke-width:${i===5||i===2?3:1.1};opacity:${i===5||i===2?.9:.7}"/>`).join("");
+  h+=TK.map((t,i)=>`<rect x="${tx(i)-21}" y="${ty-12}" width="42" height="24" rx="5" style="fill:var(--surface);stroke:${i===6?"var(--c2)":"#c9d2dd"};stroke-width:${i===6?2:1}"/><text class="sm" x="${tx(i)}" y="${ty+4}" text-anchor="middle" style="${i===6?"fill:var(--c2);font-weight:700":""}">${t}</text>`).join("");
+  h+=`<text class="hd" x="${tx(3)}" y="${ty+52}" text-anchor="middle" style="fill:#a06b00">${N.attn}</text>`;
+  h+=`<circle cx="470" cy="${Y}" r="9" style="fill:var(--surface);stroke:var(--c1);stroke-width:1.6"/><text x="470" y="${Y+4}" text-anchor="middle">+</text>`;
+  h+=`<path d="M530,${Y}V${Y-40}M530,${Y-80}V60H590M890,110H930V${Y-9}" style="fill:none;stroke:var(--c1);stroke-width:1.6"/>`+ln(530);
+  const F1=nnCol(615,8,40,180), F2=nnCol(740,12,25,195), F3=nnCol(865,8,40,180);
+  h+=nnEdges(F1,F2,"--c1")+nnEdges(F2,F3,"--c3")+nnDots(F1,"--c1",3.4)+nnDots(F2,"--c6",3.4)+nnDots(F3,"--c3",3.4);
+  h+=`<text class="hd" x="740" y="216" text-anchor="middle" style="fill:#a06b00">${N.ffn}</text>`;
+  h+=`<circle cx="930" cy="${Y}" r="9" style="fill:var(--surface);stroke:var(--c1);stroke-width:1.6"/><text x="930" y="${Y+4}" text-anchor="middle">+</text>`;
+  h+=`<path d="M40,${Y+28}V${Y+36}H960V${Y+28}" style="fill:none;stroke:var(--text-2)"/><text class="hd" x="500" y="${Y+58}" text-anchor="middle">${N.one}</text>`;
+  return h+"</svg>";
+}
 function renderArch(){
   const A=ARCH[lang]||ARCH.en, el=document.getElementById("arch-body");
   const nd=(x,c,kind)=>`<div class="nd${kind==="res"?" res":""}" style="--nc:var(${c})"><b>${x[0]}${kind?`<span class="tagx">${A[kind]}</span>`:""}</b><small>${x[1]}</small></div>`;
   const ar=`<span class="ar">→</span>`, dn=`<div class="ar">↓</div>`;
   const TC=["--c1","--c6","--c4","--c3","--c5","--c2","--dim"], tot=A.tok.reduce((s,x)=>s+x[1],0);
+  const N=NN[lang]||NN.en;
   el.innerHTML=`<div class="arch"><p class="note">${A.intro}</p>
+  <h3 class="sec">${N.t}</h3>
+  <div class="nnwrap"><div class="nnfig">${nnSVG(N)}</div><div class="nncap" id="nn-cap" aria-live="polite">${N.hint}</div></div>
+  <h3 class="sec">${N.et}</h3>
+  <div class="nnfig">${encSVG(N)}</div><p class="note">${N.eN}</p>
   <h3 class="sec">${A.t_flow}</h3>
   <div class="flow">${nd(A.in1,"--dim")}${ar}${nd(A.tf1,"--c1","live")}${ar}${nd(A.out1,"--c1")}${ar}${nd(A.xgb1,"--c6","res")}${ar}${nd(A.fin,"--c6","res")}</div>
   <div class="flow" style="margin-left:24px"><span class="ar">↳</span>${nd(A.sp1,"--bad","live")}<span style="width:18px"></span>${nd(A.lear,"--lear")}${nd(A.naive,"--naive")}</div>
@@ -949,6 +1058,11 @@ function renderArch(){
   <h3 class="sec">${A.t_spike}</h3>
   <div class="flow">${nd(A.out1,"--c1")}${ar}${nd(A.sp1,"--bad","live")}</div>
   <p class="note">${A.spN}</p></div>`;
+  const wr=el.querySelector(".nnwrap"), cap=el.querySelector("#nn-cap");
+  wr.querySelectorAll(".nnl").forEach(g=>{const k=+g.dataset.k;
+    const on=()=>{wr.classList.add("hov");wr.querySelectorAll(".nnl").forEach(x=>x.classList.toggle("on",x===g));cap.innerHTML=`<b>${N.cap[k][0]}</b>　${N.cap[k][1]}`;};
+    const off=()=>{wr.classList.remove("hov");g.classList.remove("on");cap.textContent=N.hint;};
+    g.addEventListener("mouseenter",on);g.addEventListener("focus",on);g.addEventListener("click",on);g.addEventListener("mouseleave",off);g.addEventListener("blur",off);});
 }
 
 function renderChanges(){const c=DATA.changes, el=document.getElementById("changes-body"); if(!c){el.innerHTML="";return;}

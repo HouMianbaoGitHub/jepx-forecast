@@ -2,9 +2,24 @@
  "repo": "https://github.com/HouMianbaoGitHub/jepx-forecast",
  "versions": [
   {
+   "v": "v2.4",
+   "date": "2026-12-12",
+   "current": true,
+   "items": {
+    "ja": [
+     "「モデル構造」に図解を追加：入力（29 トークン×253 特徴）→射影→エンコーダ 2 層→48 コマ出力→6 モデル平均→XGBoost 補正を層ごとに描き、各層で使う要因を表示（マウスまたは Tab キーで説明）。エンコーダ 1 層（LayerNorm・自己注意・前向きネットワーク・残差接続）の拡大図も追加"
+    ],
+    "en": [
+     "“Model architecture” now has illustrated diagrams: input (29 tokens × 253 features) → projection → two encoder layers → 48-slot output → mean of six models → XGBoost correction, drawn layer by layer with the factors each layer uses (hover or Tab for details), plus a zoom into one encoder layer (LayerNorm, self-attention, feed-forward, residual connections)"
+    ],
+    "zh": [
+     "“模型结构”新增图解：把输入（29 个 token × 253 个特征）→ 投影 → 2 层编码器 → 48 个时段输出 → 6 模型平均 → XGBoost 修正逐层画出，并标明每一层用到的因素（鼠标悬停或 Tab 键查看说明）；另附编码器一层（LayerNorm、自注意力、前馈网络、残差连接）的放大图"
+    ]
+   }
+  },
+  {
    "v": "v2.3",
    "date": "2026-12-11",
-   "current": true,
    "items": {
     "ja": [
      "「翌日の予測」の対象日を選べるように変更。過去の対象日を選ぶと、公開時の予測と JEPX 実績を重ねて表示し、エリア別と 9 エリア平均の MAE を示す",
