@@ -1,0 +1,168 @@
+{
+ "test_start": "2025-12-06",
+ "test_end": "2026-12-05",
+ "mean_price": 15.419,
+ "rows": [
+  {
+   "Hokkaido": 4.4444,
+   "Tohoku": 4.0863,
+   "Tokyo": 3.5924,
+   "Chubu": 3.4251,
+   "Hokuriku": 3.6695,
+   "Kansai": 3.6238,
+   "Chugoku": 3.5677,
+   "Shikoku": 4.1198,
+   "Kyushu": 3.2677,
+   "MAE": 3.7552,
+   "RMSE": 6.0024,
+   "rMAE": 1.0,
+   "nMAE": 24.35,
+   "key": "Naive",
+   "label": {
+    "ja": "Naive（前週/前日の同時刻）",
+    "en": "Naive (same slot, previous week/day)",
+    "zh": "朴素预测（上周或前一天同一时段）"
+   },
+   "chart": true,
+   "color": "--naive"
+  },
+  {
+   "Hokkaido": 3.6213,
+   "Tohoku": 3.3995,
+   "Tokyo": 2.9452,
+   "Chubu": 2.9973,
+   "Hokuriku": 3.001,
+   "Kansai": 2.9333,
+   "Chugoku": 2.7737,
+   "Shikoku": 3.3726,
+   "Kyushu": 2.6637,
+   "MAE": 3.0786,
+   "RMSE": 4.6661,
+   "rMAE": 0.8198,
+   "nMAE": 19.97,
+   "key": "LEAR_price",
+   "label": {
+    "ja": "LEAR（価格のみ）",
+    "en": "LEAR (prices only)",
+    "zh": "LEAR（仅电价）"
+   },
+   "chart": false,
+   "color": "--ref"
+  },
+  {
+   "Hokkaido": 3.7471,
+   "Tohoku": 3.4813,
+   "Tokyo": 3.1266,
+   "Chubu": 3.1823,
+   "Hokuriku": 3.0277,
+   "Kansai": 2.9641,
+   "Chugoku": 2.8914,
+   "Shikoku": 3.4125,
+   "Kyushu": 2.7444,
+   "MAE": 3.1753,
+   "RMSE": 4.8415,
+   "rMAE": 0.8456,
+   "nMAE": 20.59,
+   "key": "XGBoost_price",
+   "label": {
+    "ja": "XGBoost（価格のみ）",
+    "en": "XGBoost (prices only)",
+    "zh": "XGBoost（仅电价）"
+   },
+   "chart": false,
+   "color": "--ref"
+  },
+  {
+   "Hokkaido": 3.4982,
+   "Tohoku": 3.3172,
+   "Tokyo": 2.8208,
+   "Chubu": 2.7988,
+   "Hokuriku": 2.8876,
+   "Kansai": 2.8109,
+   "Chugoku": 2.8076,
+   "Shikoku": 3.3592,
+   "Kyushu": 2.7298,
+   "MAE": 3.0033,
+   "RMSE": 4.5205,
+   "rMAE": 0.7998,
+   "nMAE": 19.48,
+   "key": "Transformer_price",
+   "label": {
+    "ja": "Transformer（価格のみ）",
+    "en": "Transformer (prices only)",
+    "zh": "Transformer（仅电价）"
+   },
+   "chart": false,
+   "color": "--ref"
+  },
+  {
+   "Hokkaido": 3.5212,
+   "Tohoku": 3.2034,
+   "Tokyo": 2.7537,
+   "Chubu": 2.7461,
+   "Hokuriku": 2.8367,
+   "Kansai": 2.7488,
+   "Chugoku": 2.5817,
+   "Shikoku": 3.2408,
+   "Kyushu": 2.4575,
+   "MAE": 2.8989,
+   "RMSE": 4.3649,
+   "rMAE": 0.772,
+   "nMAE": 18.8,
+   "key": "LEAR_weather_fc",
+   "label": {
+    "ja": "LEAR＋気象予報",
+    "en": "LEAR + weather forecast",
+    "zh": "LEAR + 天气预报"
+   },
+   "chart": true,
+   "color": "--lear"
+  },
+  {
+   "Hokkaido": 3.5889,
+   "Tohoku": 3.0385,
+   "Tokyo": 2.9234,
+   "Chubu": 2.9018,
+   "Hokuriku": 2.8243,
+   "Kansai": 2.7845,
+   "Chugoku": 2.6493,
+   "Shikoku": 3.2668,
+   "Kyushu": 2.4413,
+   "MAE": 2.9354,
+   "RMSE": 4.4413,
+   "rMAE": 0.7817,
+   "nMAE": 19.04,
+   "key": "XGBoost_weather_fc",
+   "label": {
+    "ja": "XGBoost＋気象予報",
+    "en": "XGBoost + weather forecast",
+    "zh": "XGBoost + 天气预报"
+   },
+   "chart": true,
+   "color": "--xgb"
+  },
+  {
+   "Hokkaido": 3.188,
+   "Tohoku": 2.7998,
+   "Tokyo": 2.5133,
+   "Chubu": 2.4633,
+   "Hokuriku": 2.554,
+   "Kansai": 2.5068,
+   "Chugoku": 2.5264,
+   "Shikoku": 3.2309,
+   "Kyushu": 2.5184,
+   "MAE": 2.7001,
+   "RMSE": 4.0395,
+   "rMAE": 0.719,
+   "nMAE": 17.51,
+   "key": "Transformer_weather_fc",
+   "label": {
+    "ja": "Transformer＋気象予報（旧版：2026-12-11 までのサイト予測）",
+    "en": "Transformer + weather forecast (previous site model, until 2026-12-11)",
+    "zh": "Transformer + 天气预报（旧版：2026-12-11 之前的本站预测）"
+   },
+   "chart": true,
+   "color": "--tf"
+  }
+ ]
+}
