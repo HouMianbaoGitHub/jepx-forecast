@@ -53,7 +53,7 @@ METHOD = {
 <h2>ライセンス</h2>
 <ul><li>本サイトの予測データ（予測値・誤差・確率）：<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>。出典（本サイト名と URL）を明示すれば、商用を含め自由に利用・改変・再配布できます。</li>
 <li>プログラム（<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>）：<a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>。</li>
-<li>実績価格の著作権は JEPX に、気象データは Open-Meteo に帰属し、上記ライセンスの対象外です。約定価格を利用する場合は、JEPX の定めに従い出所を明示してください。</li></ul>
+<li>約定価格の著作権は JEPX に、気象データは Open-Meteo に帰属し、上記ライセンスの対象外です。約定価格を利用する場合は、JEPX の定めに従い出所を明示してください。</li></ul>
 <h2>データの利用</h2>
 <p>画面のデータはすべて静的ファイルとして取得できます（登録不要）。</p>
 <ul><li><code>data/forecast_latest.json</code>：最新の予測（発行時刻、全エリア × 48 コマ）</li>
@@ -91,7 +91,7 @@ METHOD = {
 <h2>Licence</h2>
 <ul><li>Forecast data on this site (forecasts, errors, probabilities): <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. You may use, adapt and redistribute them for any purpose, including commercial use, provided you credit this site (name and URL).</li>
 <li>Code (<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>): <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>.</li>
-<li>Actual prices are © JEPX and weather data come from Open-Meteo; neither is covered by these licences. If you use the cleared prices, state JEPX as the source as JEPX requires.</li></ul>
+<li>Cleared prices are © JEPX and weather data come from Open-Meteo; neither is covered by these licences. If you use the cleared prices, state JEPX as the source as JEPX requires.</li></ul>
 <h2>Using the data</h2>
 <p>Everything shown here is available as static files, with no registration.</p>
 <ul><li><code>data/forecast_latest.json</code>: the latest forecast (issue time, all areas × 48 slots)</li>
@@ -131,7 +131,7 @@ METHOD = {
 <h2>许可协议</h2>
 <ul><li>本站预测数据（预测值、误差、概率）：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>。只要注明出处（本站名称和网址），即可自由使用、修改和再发布，包括商业用途。</li>
 <li>程序代码（<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>）：<a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>。</li>
-<li>实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。使用成交价时，请按 JEPX 的要求注明出处。</li></ul>
+<li>成交价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。使用成交价时，请按 JEPX 的要求注明出处。</li></ul>
 <h2>数据获取</h2>
 <p>页面上的数据都以静态文件公开，无需注册即可下载。</p>
 <ul><li><code>data/forecast_latest.json</code>：最新预测（发布时间、全部供电区 × 48 时段）</li>
