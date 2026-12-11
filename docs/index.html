@@ -477,7 +477,7 @@ function applyI18n(){
   document.querySelectorAll("[data-i18n]").forEach(el=>{const v=T[lang][el.dataset.i18n];if(typeof v==="string")el.textContent=v;});
 }
 // アクセス数：GoatCounter（Cookie なし、個人を識別できる情報を保存しない）。GC が空なら計測も表示もしない。
-const GC="";   // GoatCounter のサイトコード（https://<GC>.goatcounter.com）
+const GC="jepx-forecast";   // GoatCounter のサイトコード（https://<GC>.goatcounter.com）
 if(GC&&!/^(localhost|127\.|\[::1\])/.test(location.hostname)){
   const s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.dataset.goatcounter=`https://${GC}.goatcounter.com/count`;document.head.appendChild(s);
   fetch(`https://${GC}.goatcounter.com/counter/TOTAL.json`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count){document.getElementById("visits-n").textContent=j.count;document.getElementById("visits").hidden=false;}}).catch(()=>{});
