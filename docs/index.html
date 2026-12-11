@@ -157,6 +157,7 @@ footer{border-top:1px solid var(--border);padding:18px 0;font-size:12px;color:va
 .odo{display:inline-flex;gap:2px} .odo b{display:inline-block;width:1.25em;text-align:center;border-radius:3px;color:#fff;font:700 12px/1.6 var(--mono)}
 a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decoration:underline}
 .empty{padding:40px;text-align:center;color:var(--text-2);border:1px dashed var(--border);border-radius:6px;font-family:var(--mono)}
+.sel.big{font-size:19px;font-weight:700;color:var(--neon);padding:2px 6px;cursor:pointer}
 .sel{font-family:var(--mono);font-size:12px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:4px;padding:5px 8px}
 #hi-months tbody tr{cursor:pointer} #hi-months tr.on td{background:rgba(37,125,224,.10)}
 .stack{display:flex;flex-direction:column;gap:10px}
@@ -208,9 +209,10 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <div class="warn bad" id="fc-expost" style="display:none" data-i18n="expost">この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。</div>
     <div class="warn" id="fc-stale" style="display:none"></div>
     <div class="meta">
-      <div class="stat"><div class="k" data-i18n="target_date">対象日（受渡日）</div><div class="v" id="fc-target">–</div></div>
+      <div class="stat"><div class="k"><label for="fc-date" data-i18n="target_date">対象日（受渡日）</label></div><div class="v"><select id="fc-date" class="sel big"></select></div></div>
       <div class="stat"><div class="k" data-i18n="issued_at">予測発行時刻（JST）</div><div class="v" id="fc-issued" style="font-size:16px">–</div></div>
       <div class="stat"><div class="k" data-i18n="model">モデル</div><div class="v" id="fc-model" style="font-size:16px">–</div></div>
+      <div class="stat" id="fc-mae-st" hidden><div class="k" data-i18n="fc_mae">実績との MAE（9 エリア平均）</div><div class="v" id="fc-mae">–</div></div>
     </div>
     <div id="fc-spike" style="display:none;margin:0 0 20px">
       <h3 class="sec" id="sp-title"></h3>
@@ -219,7 +221,9 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
       <p class="note" id="sp-note" style="margin-top:8px"></p>
     </div>
     <div class="legend"><span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">予測</span></span>
-      <span><i class="dash" style="border-color:var(--ref)"></i><span id="lg-ref"></span></span></div>
+      <span id="lg-act" hidden><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">実績（JEPX）</span></span>
+      <span id="lg-refw"><i class="dash" style="border-color:var(--ref)"></i><span id="lg-ref"></span></span></div>
+    <p class="note" id="fc-pastnote" hidden data-i18n="fc_past">過去の対象日を表示中：公開時の予測と JEPX 実績の比較です（予測は発行後に変更していません）。</p>
     <div class="grid3" id="fc-grid"></div>
     <p class="note" style="margin-top:14px"><span data-i18n="download">予測値のダウンロード：</span>
       <a id="dl-csv" href="#">CSV</a> · <a id="dl-json" href="#">JSON</a></p>
@@ -382,7 +386,7 @@ const T={
 bt3_intro:(a,b)=>`${a} 〜 ${b} の 365 日。本番と同じく、Transformer 系と補正層は 30 日ごと、LEAR は毎日、その時点までのデータだけで再学習した予測（アウトオブサンプル）です。対象日の気象は前日発表の予報を使っています。`,
 bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予備率・停止情報などを加えて XGBoost の分位点回帰で補正し、中央値と 5〜95% の区間を出します（90% 区間の実際の的中率 ${c}%，平均幅 ${w} 円/kWh，pinball 損失×2 = ${pb}）。Diebold–Mariano 検定の t 値：P3 対 LEAR ${t1}，補正層 対 P3 ${t2}（負なら前者が良い，いずれも p<0.001）。補正層と DNN は研究用で、サイトの予測にはまだ使っていません。`,cp_intro:"同じ期間について、実績価格と各モデルの予測を重ねて表示します。凡例をクリックするとモデルの表示・非表示を切り替えられます。「全国」は 9 エリアの単純平均です。",cp_all:"全国（9 エリア平均）",cp_day_title:"1 日分の 9 エリア比較",cp_area_title:"エリア別・期間別の比較",cp_week_title:"7 日間の 30 分値",cp_daily_title:"日平均価格の推移（全期間）",cp_hour_title:"時刻別の MAE（円/kWh）：どの時間帯で差が出るか",cp_note:"いずれも前日までの情報だけで作った予測です。2026-12-05 まではバックテスト（Transformer は構造の異なる 6 本の平均 P3、30 日ごとに再学習）、それ以降はサイトが締切前に発行した予測です（P3 への切り替えは 2026-12-12 受渡分から、それまでは旧 Transformer）。補正層（P3 の予測を XGBoost の分位点回帰で補正、帯は 5〜95% の区間）と DNN（Lago ほか 2021 の多層パーセプトロン、毎日再学習）は研究用モデルで、バックテスト期間だけ表示します。Naive は前週または前日の同時刻の実績をそのまま使います。",cp_naive:"Naive",
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
-  target_date:"対象日（受渡日）",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
+  target_date:"対象日（受渡日）",fc_latest:"（最新）",fc_mae:"実績との MAE（9 エリア平均）",fc_past:"過去の対象日を表示中：公開時の予測と JEPX 実績の比較です（予測は発行後に変更していません）。",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
   lg_ref:d=>`参考：${d} の実績`,
   sp_title:t=>`高価格アラート：予測が ${t} 円/kWh 以上のコマ`,sp_scale:"予測価格",sp_unit:"円/kWh",sp_right:(h,w)=>`右欄：太字＝${h} 円以上（警告）、注意＝${w} 円以上`,sp_note2:"判定は予測値そのもの：30 円以上で「警告」、27.5 円以上で「注意」。過去 1 年（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）のアウトオブサンプル予測では、警告の的中率 86%・高価格コマの捕捉率 57%（注意まで含めると 73%・73%）。以前の XGBoost 確率モデル（同じ条件で 82%・59%、45 円以上の高騰では明らかに劣る）より良かったため、2026-12-11 に切り替えました。価格水準の見込みではなく「高くなる可能性」の参考情報です。",sp_lg_h:p=>`${p}% 以上（高い）`,sp_lg_w:(a,b)=>`${a}〜${b}%（注意）`,sp_lg_n:p=>`${p}% 未満`,
   sp_none:"アラートなし",sp_watch:"注意",sp_max:"最大",
@@ -409,7 +413,7 @@ bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予�
 bt3_intro:(a,b)=>`365 days, ${a} – ${b}. As in production, the Transformer models and the correction layer are refit every 30 days and LEAR every day, each using only data available at that time (out of sample). Delivery-day weather is the forecast issued the day before.`,
 bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid-curve, reserve-margin and outage information in an XGBoost quantile regression and outputs a median and a 5–95% interval (observed coverage of the 90% interval ${c}%, mean width ${w} JPY/kWh, pinball loss ×2 = ${pb}). Diebold–Mariano t statistics: P3 vs LEAR ${t1}, correction layer vs P3 ${t2} (negative = first is better; both p<0.001). The correction layer and the DNN are research models and are not yet used for the site's forecasts.`,cp_intro:"Actual prices and each model's forecast over the same period, overlaid. Click a legend item to show or hide a model. \"Japan\" is the simple mean of the 9 areas.",cp_all:"Japan (mean of 9 areas)",cp_day_title:"One day, all 9 areas",cp_area_title:"One area (or Japan) over time",cp_week_title:"Half-hourly values over 7 days",cp_daily_title:"Daily average price over the whole period",cp_hour_title:"MAE by time of day (JPY/kWh): where the models differ",cp_note:"All forecasts use only information available the day before. Up to 2026-12-05 they are backtests (the Transformer is P3, the mean of 6 different structures, refit every 30 days); after that they are the forecasts the site issued before gate closure (P3 from delivery day 2026-12-12, the previous Transformer before that). The correction layer (P3 corrected by XGBoost quantile regression; the band is the 5–95% interval) and the DNN (the multilayer perceptron of Lago et al. 2021, recalibrated daily) are research models and are shown for the backtest period only. Naive repeats the actual price of the same slot one week or one day earlier.",cp_naive:"Naive",
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
-  target_date:"Delivery date",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
+  target_date:"Delivery date",fc_latest:"(latest)",fc_mae:"MAE vs actual (9-area mean)",fc_past:"Showing a past delivery date: the forecast as published, compared with the JEPX actual price (forecasts are never revised after issue).",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
   lg_ref:d=>`Reference: actual on ${d}`,
   sp_title:t=>`High-price alert: slots forecast at ≥ ${t} JPY/kWh`,sp_scale:"Forecast price",sp_unit:"JPY/kWh",sp_right:(h,w)=>`Right: bold = ≥ ${h} (alert); watch = ≥ ${w}`,sp_note2:"The alert uses the forecast itself: ≥ 30 JPY/kWh is an alert, ≥ 27.5 a watch. In one year of out-of-sample forecasts (2025-12-06 to 2026-12-05; 8.2% of slots were ≥ 30 JPY), 86% of alerts were correct and 57% of high-price slots were caught (73% and 73% including watches). This beat the previous XGBoost probability model (82% and 59% on the same sample, and clearly worse for spikes ≥ 45 JPY), so the alert was switched on 2026-12-11. It indicates the chance of high prices, not a price level to rely on.",sp_lg_h:p=>`≥ ${p}% (high)`,sp_lg_w:(a,b)=>`${a}–${b}% (watch)`,sp_lg_n:p=>`< ${p}%`,
   sp_none:"No alert",sp_watch:"watch",sp_max:"max",
@@ -436,7 +440,7 @@ bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid
 bt3_intro:(a,b)=>`${a} 至 ${b}，共 365 天。与线上运行一致：Transformer 系列和修正层每 30 天重训一次，LEAR 每天重训，每次都只用当时已有的数据（样本外预测）。运行日的天气使用前一天发布的预报。`,
 bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线、广域备用率和停机信息等，用 XGBoost 分位数回归加以修正，输出中位数和 5–95% 区间（90% 区间的实际覆盖率 ${c}%，平均宽度 ${w} 日元/kWh，pinball 损失 ×2 = ${pb}）。Diebold–Mariano 检验的 t 值：P3 对 LEAR 为 ${t1}，修正层对 P3 为 ${t2}（负值表示前者更好，p 均 < 0.001）。修正层和 DNN 是研究模型，目前还没有用于本站的预测。`,cp_intro:"把同一期间的实际电价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。\"全国\"为 9 个供电区的简单平均。",cp_all:"全国（9 区平均）",cp_day_title:"单日 9 个供电区对比",cp_area_title:"按供电区和期间对比",cp_week_title:"7 天的 30 分钟电价",cp_daily_title:"日均电价走势（全部期间）",cp_hour_title:"各时刻的 MAE（日元/kWh）：差异出现在哪些时段",cp_note:"所有预测都只使用前一天能获得的信息。2026-12-05 之前为回测（Transformer 为 P3，即 6 种不同结构的平均，每 30 天重训）；之后是本站在申报截止前发布的预测（从 2026-12-12 运行日起改用 P3，此前为旧版 Transformer）。修正层（用 XGBoost 分位数回归修正 P3 的预测，阴影带为 5–95% 区间）和 DNN（Lago 等 2021 的多层感知机，每天重训）是研究模型，只在回测期间显示。朴素预测直接沿用上周或前一天同一时段的实际电价。",cp_naive:"朴素预测",
   disclaimer_short:"本站预测仅用于研究，不构成投资或交易建议。因使用本预测而产生的任何决策或损失，本站概不负责。",
-  target_date:"运行日",issued_at:"发布时间（日本时间）",model:"模型",lg_forecast:"预测",lg_actual:"实际电价（JEPX）",
+  target_date:"运行日",fc_latest:"（最新）",fc_mae:"与实际电价的 MAE（9 个供电区平均）",fc_past:"正在显示过去的运行日：比较当时公开的预测与 JEPX 实际电价（预测发布后不再修改）。",issued_at:"发布时间（日本时间）",model:"模型",lg_forecast:"预测",lg_actual:"实际电价（JEPX）",
   lg_ref:d=>`参考：${d} 的实际电价`,
   sp_title:t=>`高价预警：预测达到 ${t} 日元/kWh 以上的时段`,sp_scale:"预测电价",sp_unit:"日元/kWh",sp_right:(h,w)=>`右栏：粗体为 ≥ ${h}（预警），关注为 ≥ ${w}`,sp_note2:"直接用预测值判断：≥ 30 日元/kWh 为「预警」，≥ 27.5 为「关注」。在过去一年（2025-12-06 至 2026-12-05；≥ 30 日元的时段占 8.2%）的样本外预测中，预警的精确率为 86%，高价时段召回率为 57%（含「关注」时为 73% 和 73%）。此前的 XGBoost 概率模型在同一样本上为 82% 和 59%，对 ≥ 45 日元的尖峰明显更差，因此于 2026-12-11 改用本规则。这是“可能出现高价”的参考信息，不是价格水平的预估。",sp_lg_h:p=>`${p}% 以上（高）`,sp_lg_w:(a,b)=>`${a}–${b}%（关注）`,sp_lg_n:p=>`低于 ${p}%`,
   sp_none:"无预警",sp_watch:"关注",sp_max:"最高",
@@ -523,30 +527,47 @@ if(GC&&!/^(localhost|127\.|\[::1\])/.test(location.hostname)){
 }
 function clearCharts(){while(charts.length)charts.pop().destroy();}
 
-function renderForecast(){
-  const f=DATA.forecast, g=document.getElementById("fc-grid"); g.innerHTML="";
-  if(!f){g.innerHTML=`<div class="empty">${T[lang].no_fc}</div>`;return;}
-  document.getElementById("fc-target").textContent=f.target_date;
+// 対象日の選択：null＝最新。過去日は data/forecasts/<日>.json（公開時の予測）と history の実績を重ねる
+let fcDate=null;
+function fcDates(){const L=DATA.forecast, s=new Set((DATA.hist?DATA.hist.daily:[]).filter(d=>d.source!=="backtest").map(d=>d.date)); if(L)s.add(L.target_date); return [...s].sort().reverse();}
+async function fcActual(d){const h=DATA.hist; if(!h||!h.months.some(m=>m.month===d.slice(0,7)))return null;
+  const M=await loadMonth(d.slice(0,7)), i=M?M.dates.indexOf(d):-1; if(i<0)return null; const o={};
+  AREAS.forEach(a=>{const x=M.areas[a].actual.slice(i*48,i*48+48); o[a]=x.every(v=>v!=null)?x:null;}); return AREAS.every(a=>o[a])?o:null;}
+async function renderForecast(){
+  const L=DATA.forecast, g=document.getElementById("fc-grid"); g.innerHTML="";
+  if(!L){g.innerHTML=`<div class="empty">${T[lang].no_fc}</div>`;return;}
+  const day=fcDate||L.target_date, latest=day===L.target_date, sel=document.getElementById("fc-date");
+  sel.innerHTML=fcDates().map(x=>`<option value="${x}" ${x===day?"selected":""}>${x}${x===L.target_date?" "+T[lang].fc_latest:""}</option>`).join("");
+  sel.onchange=()=>{fcDate=sel.value===L.target_date?null:sel.value;clearCharts();renderAll();};
+  let f=L;
+  if(!latest){const z=await load(`forecasts/${day}.json`); if(!z){g.innerHTML=`<div class="empty">${T[lang].no_fc}</div>`;return;}
+    f={...z,forecast:z.forecast||z.models[z.main_model||"transformer"],reference:z.reference||null};}
+  const act=await fcActual(day); if((fcDate||L.target_date)!==day)return;  // 読み込み中に別の日が選ばれた
+  document.getElementById("fc-pastnote").hidden=latest; document.getElementById("lg-act").hidden=!act;
+  document.getElementById("lg-refw").style.display=f.reference?"":"none";
+  const maeA=a=>f.forecast[a].reduce((s,v,k)=>s+Math.abs(v-act[a][k]),0)/48;
+  document.getElementById("fc-mae-st").hidden=!act; if(act)document.getElementById("fc-mae").textContent=fmt(AREAS.reduce((s,a)=>s+maeA(a),0)/AREAS.length);
   document.getElementById("fc-issued").textContent=f.issued_at.replace("T"," ").slice(0,16);
   document.getElementById("fc-model").textContent=f.model_label;
   document.getElementById("fc-expost").style.display=f.ex_ante===false?"":"none";
   {const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
    const today=`${p.year}-${p.month}-${p.day}`, tm=new Date(Date.parse(today+"T00:00:00Z")+864e5).toISOString().slice(0,10);
    const stale=f.target_date<today||(+p.hour>=10&&f.target_date<tm), el=document.getElementById("fc-stale");
-   el.style.display=stale?"":"none"; if(stale)el.textContent=T[lang].stale(f.target_date);}
-  document.getElementById("lg-ref").textContent=T[lang].lg_ref(f.reference_date);
+   el.style.display=stale&&latest?"":"none"; if(stale)el.textContent=T[lang].stale(f.target_date);}
+  if(f.reference)document.getElementById("lg-ref").textContent=T[lang].lg_ref(f.reference_date);
   document.getElementById("dl-csv").href=`${ROOT}data/forecasts/${f.target_date}.csv`;
   document.getElementById("dl-json").href=`${ROOT}data/forecasts/${f.target_date}.json`;
   renderSpike(f);
   AREAS.forEach((a,i)=>{
-    const fc=f.forecast[a], ref=f.reference[a]||[];
+    const fc=f.forecast[a], ref=f.reference?f.reference[a]||[]:null;
     const avg=fc.reduce((s,x)=>s+x,0)/fc.length;
     const card=document.createElement("div");card.className="card";
-    card.innerHTML=`<h3 data-code="${AREA_CODE[i]}"><span class="nm" style="font:inherit;color:var(--text)">${AREA_NAME[lang][i]}</span><span>${T[lang].avg} ${fmt(avg)} ${UNIT[lang]}</span></h3><div class="chart"><canvas></canvas></div>`;
+    card.innerHTML=`<h3 data-code="${AREA_CODE[i]}"><span class="nm" style="font:inherit;color:var(--text)">${AREA_NAME[lang][i]}</span><span>${T[lang].avg} ${fmt(avg)} ${UNIT[lang]}${act?` · MAE ${fmt(maeA(a))}`:""}</span></h3><div class="chart"><canvas></canvas></div>`;
     g.appendChild(card);
     charts.push(new Chart(card.querySelector("canvas"),{type:"line",data:{labels:slots,datasets:[
+      ...(act?[line(T[lang].lg_actual,act[a],css("--act"),{borderWidth:1.6})]:[]),
       line(T[lang].lg_forecast,fc,css("--fc")),
-      line(T[lang].lg_ref(f.reference_date),ref,css("--ref"),{borderDash:[4,3],borderWidth:1.5})]},options:baseOpts()}));
+      ...(ref?[line(T[lang].lg_ref(f.reference_date),ref,css("--ref"),{borderDash:[4,3],borderWidth:1.5})]:[])]},options:baseOpts()}));
   });
 }
 
