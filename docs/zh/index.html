@@ -195,6 +195,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
   <section id="forecast">
     <div class="warn" data-i18n="disclaimer_short">本站预测仅用于研究，不构成投资或交易建议。因使用本预测而产生的任何决策或损失，本站概不负责。</div>
     <div class="warn bad" id="fc-expost" style="display:none" data-i18n="expost">该预测在出清之后才做出，仅供检验（事后预测），不计入预测成绩。</div>
+    <div class="warn" id="fc-stale" style="display:none"></div>
     <div class="meta">
       <div class="stat"><div class="k" data-i18n="target_date">运行日</div><div class="v" id="fc-target">–</div></div>
       <div class="stat"><div class="k" data-i18n="issued_at">发布时间（日本时间）</div><div class="v" id="fc-issued" style="font-size:16px">–</div></div>
@@ -217,6 +218,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
   <section id="week">
     <p class="note" data-i18n="wk_intro">列出已公布出清结果的最近 7 天里，9 个供电区每 30 分钟的实际电价与本站预测（Transformer）。</p>
     <div class="meta" id="wk-stats"></div>
+    <div class="tablewrap"><table id="wk-table"></table></div><p class="note" id="wk-note"></p>
     <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">实际电价（JEPX）</span></span>
       <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">预测</span></span>
       <span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade">非事前预测（回测或事后预测）</span></span></div>
@@ -387,9 +389,9 @@ bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予�
   hi_detail_title:"月の詳細（30 分値）",hi_err_title:"予測誤差（予測 − 実績, 円/kWh）：プラスは高く予測、マイナスは低く予測",
   hi_dl:"この月の全エリアのデータ（実績・予測・誤差）：",hi_note:"実績価格の出典：日本卸電力取引所（JEPX）。2025-12-06〜2026-12-05 はバックテスト（過去データでの検証・事後）、それ以降は事前予測（一部は事後計算）です。",
   hi_period:"期間",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer 誤差率（MAE ÷ 平均価格）",hi_days:"日数",hi_month:"月",hi_mean:"平均価格",hi_src:"出所",hi_all:"全エリア",hi_bias:"平均誤差（バイアス）",
-  wk_mae:"7 日間の MAE（全エリア, 円/kWh）",wk_mae_area:"週 MAE",wk_period:"期間",
+  wk_mae:"7 日間の MAE（全エリア, 円/kWh）",wk_mae_area:"週 MAE",wk_rmae:"7 日間の rMAE（全エリア, ナイーブ比）",wk_area_mae:"MAE（円/kWh）",wk_area_rmae:"rMAE",wk_area_note:"rMAE = 予測の MAE ÷ ナイーブ予測の MAE（月・土・日は 7 日前、火〜金は前日の同時刻の価格）。1 未満ならナイーブより良い。",wk_period:"期間",
   src:{live:"事前予測",expost:"事後計算",backtest:"バックテスト",none:"予測なし"},wd:["日","月","火","水","木","金","土"],
-  no_track:"予測の検証結果はまだありません。運用開始後、毎日自動で追加されます。",no_fc:"予測データを読み込めませんでした。",expost:"この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。"},
+  no_track:"予測の検証結果はまだありません。運用開始後、毎日自動で追加されます。",no_fc:"予測データを読み込めませんでした。",stale:d=>`本日発行予定の予測はまだ公開されていません（通常は朝 6〜7 時頃に更新）。表示中は ${d} 受渡の予測です。`,expost:"この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。"},
  en:{title:"JEPX Day-ahead Price Forecast",subtitle:"Every morning, before the 10:00 JST gate closure, we publish forecasts of all 9 JEPX area prices and score them against the cleared prices.",
   tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",tab_arch:"Model architecture",tab_compare:"Model comparison",bty_title:"MAE by test year (JPY/kWh)",bty_period:"Test period",bty_mean:"Mean price",bty_note:"Out-of-sample forecasts with the same protocol every year (refit every 30 days, LEAR daily). Bold: lowest error in each year. The correction layer starts in 2023 because the first year is used to train it. * The DNN hyperparameters were tuned on this period, so its value for that year is optimistic. 2022 had very high and volatile prices after the fuel price surge, so every model’s error is large.",cp_stk:"Correction layer (median)",cp_band:"Correction layer 90% interval",bt3_title:"Backtest of the current models (refit every 30 days)",bt_old_title:"Initial comparison (fixed models, no refit during the test period)",cp_hour_days:(a,b,n)=>`Days used: the ${n} days between ${a} and ${b} on which every model shown has a forecast.`,
 bt3_intro:(a,b)=>`365 days, ${a} – ${b}. As in production, the Transformer models and the correction layer are refit every 30 days and LEAR every day, each using only data available at that time (out of sample). Delivery-day weather is the forecast issued the day before.`,
@@ -414,9 +416,9 @@ bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid
   hi_detail_title:"Month detail (half-hourly)",hi_err_title:"Forecast error (forecast − actual, JPY/kWh): positive = over-forecast, negative = under-forecast",
   hi_dl:"All areas for this month (actual, forecasts, errors): ",hi_note:"Actual prices: Japan Electric Power Exchange (JEPX). 2025-12-06 to 2026-12-05 is the out-of-sample backtest (ex post); later days are ex-ante forecasts (a few ex-post test runs are marked).",
   hi_period:"Period",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer error rate (MAE / mean price)",hi_days:"Days",hi_month:"Month",hi_mean:"Mean price",hi_src:"Source",hi_all:"All areas",hi_bias:"Mean error (bias)",
-  wk_mae:"7-day MAE (all areas, JPY/kWh)",wk_mae_area:"weekly MAE",wk_period:"Period",
+  wk_mae:"7-day MAE (all areas, JPY/kWh)",wk_mae_area:"weekly MAE",wk_rmae:"7-day rMAE (all areas, vs naive)",wk_area_mae:"MAE (JPY/kWh)",wk_area_rmae:"rMAE",wk_area_note:"rMAE = forecast MAE ÷ MAE of the naive forecast (same slot 7 days earlier on Mon/Sat/Sun, previous day on Tue–Fri). Below 1 means better than naive.",wk_period:"Period",
   src:{live:"Ex ante",expost:"Ex post",backtest:"Backtest",none:"No forecast"},wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
-  no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."},
+  no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",stale:d=>`Today's forecast has not been published yet (usually updated around 06:00–07:00 JST). Showing the forecast for delivery on ${d}.`,expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."},
  zh:{title:"JEPX 日前现货电价预测",subtitle:"每天在申报截止（前一天 10:00）之前，预测并公开日本 9 个供电区的分区电价；出清后用实际电价评分。",
   tab_forecast:"明日预测",tab_week:"最近 7 天",tab_history:"历史数据",tab_track:"预测成绩",tab_backtest:"回测",tab_method:"方法与免责声明",tab_arch:"模型结构",tab_compare:"模型对比",bty_title:"各测试年的 MAE（日元/kWh）",bty_period:"测试期间",bty_mean:"平均电价",bty_note:"每一年都用同样的方法（每 30 天重训，LEAR 每天重训）做样本外预测。粗体为当年误差最小的模型。修正层要用第一年的数据来训练，因此从 2023 年开始。* DNN 的超参数是在这一期间调的，所以这一年的 DNN 结果偏乐观。2022 年燃料价格高涨，电价水平高、波动大，所有模型的误差都较大。",cp_stk:"修正层（中位数）",cp_band:"修正层 90% 区间",bt3_title:"现行模型的回测（每 30 天重训）",bt_old_title:"初期对比（测试期间不重训的固定模型）",cp_hour_days:(a,b,n)=>`统计范围：${a} 至 ${b} 之间，当前显示的所有模型都有预测的 ${n} 天。`,
 bt3_intro:(a,b)=>`${a} 至 ${b}，共 365 天。与线上运行一致：Transformer 系列和修正层每 30 天重训一次，LEAR 每天重训，每次都只用当时已有的数据（样本外预测）。运行日的天气使用前一天发布的预报。`,
@@ -441,9 +443,9 @@ bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线�
   hi_detail_title:"月度详情（每 30 分钟）",hi_err_title:"预测误差（预测 − 实际，日元/kWh）：正值表示预测偏高，负值表示预测偏低",
   hi_dl:"本月全部供电区的数据（实际电价、预测、误差）：",hi_note:"实际电价来源：日本卸電力取引所（JEPX）。2025-12-06 至 2026-12-05 为回测（事后）；此后为事前预测，少数检验用的事后预测已另行标注。",
   hi_period:"期间",hi_mae_tf:"Transformer 的 MAE",hi_mae_lear:"LEAR 的 MAE",hi_mae_naive:"朴素预测的 MAE",hi_nmae:"Transformer 的归一化 MAE（MAE ÷ 平均电价）",hi_days:"天数",hi_month:"月份",hi_mean:"平均电价",hi_src:"预测来源",hi_all:"全部供电区",hi_bias:"平均误差（偏差）",
-  wk_mae:"7 天 MAE（全部供电区，日元/kWh）",wk_mae_area:"7 天 MAE",wk_period:"期间",
+  wk_mae:"7 天 MAE（全部供电区，日元/kWh）",wk_mae_area:"7 天 MAE",wk_rmae:"7 天 rMAE（全部供电区，相对朴素预测）",wk_area_mae:"MAE（日元/kWh）",wk_area_rmae:"rMAE",wk_area_note:"rMAE = 预测的 MAE ÷ 朴素预测的 MAE（周一、周六、周日取 7 天前，周二至周五取前一天同一时段的价格）。小于 1 表示优于朴素预测。",wk_period:"期间",
   src:{live:"事前预测",expost:"事后预测",backtest:"回测",none:"无预测"},wd:["日","一","二","三","四","五","六"],
-  no_track:"暂无评分结果。正式运行后，每天自动追加。",no_fc:"无法读取预测数据。",expost:"该预测在出清之后才做出，仅供检验（事后预测），不计入预测成绩。"}
+  no_track:"暂无评分结果。正式运行后，每天自动追加。",no_fc:"无法读取预测数据。",stale:d=>`今天的预测尚未发布（通常在日本时间早上 6～7 点左右更新）。当前显示的是 ${d} 交割日的预测。`,expost:"该预测在出清之后才做出，仅供检验（事后预测），不计入预测成绩。"}
 };
 // 言語は URL で決まる（/ = 日本語，/en/，/zh/）。検索エンジンが言語ごとに別ページとして索引できるようにするため。
 let lang=window.PAGE_LANG||"ja"; const ROOT=window.ROOT||"";
@@ -491,6 +493,10 @@ function renderForecast(){
   document.getElementById("fc-issued").textContent=f.issued_at.replace("T"," ").slice(0,16);
   document.getElementById("fc-model").textContent=f.model_label;
   document.getElementById("fc-expost").style.display=f.ex_ante===false?"":"none";
+  {const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+   const today=`${p.year}-${p.month}-${p.day}`, tm=new Date(Date.parse(today+"T00:00:00Z")+864e5).toISOString().slice(0,10);
+   const stale=f.target_date<today||(+p.hour>=10&&f.target_date<tm), el=document.getElementById("fc-stale");
+   el.style.display=stale?"":"none"; if(stale)el.textContent=T[lang].stale(f.target_date);}
   document.getElementById("lg-ref").textContent=T[lang].lg_ref(f.reference_date);
   document.getElementById("dl-csv").href=`${ROOT}data/forecasts/${f.target_date}.csv`;
   document.getElementById("dl-json").href=`${ROOT}data/forecasts/${f.target_date}.json`;
@@ -568,7 +574,13 @@ function renderWeek(){
   const U=UNIT[lang], wd=d=>T[lang].wd[new Date(d+"T00:00:00").getDay()];
   const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`;
   st.innerHTML=`<div class="stat"><div class="k">${T[lang].wk_period}</div><div class="v" style="font-size:16px">${w.dates[0]} – ${w.dates[w.dates.length-1]}</div></div>
-    <div class="stat"><div class="k">${T[lang].wk_mae}</div><div class="v">${fmt(w.mae_all)}</div></div>`;
+    <div class="stat"><div class="k">${T[lang].wk_mae}</div><div class="v">${fmt(w.mae_all)}</div></div>
+    ${w.rmae_all!=null?`<div class="stat"><div class="k">${T[lang].wk_rmae}</div><div class="v">${fmt(w.rmae_all,2)}</div></div>`:""}`;
+  const tb=document.getElementById("wk-table"), nt=document.getElementById("wk-note");
+  if(w.rmae){tb.innerHTML=`<thead><tr><th></th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}</tr></thead><tbody>
+    <tr><td>${T[lang].wk_area_mae}</td>${AREAS.map(a=>`<td>${fmt(w.mae[a])}</td>`).join("")}</tr>
+    <tr><td>${T[lang].wk_area_rmae}</td>${AREAS.map(a=>`<td>${fmt(w.rmae[a],2)}</td>`).join("")}</tr></tbody>`; nt.textContent=T[lang].wk_area_note;}
+  else{tb.innerHTML="";nt.textContent="";}
   dy.innerHTML=w.dates.map((d,k)=>`<div class="${w.source[k]==="live"?"live":"shade"}"><b>${md(d)} (${wd(d)})</b><span>${T[lang].src[w.source[k]]}</span></div>`).join("");
   const n=w.dates.length*48, labels=[];
   w.dates.forEach((d,k)=>slots.forEach(s=>labels.push(`${md(d)} (${wd(d)}) ${s}`)));

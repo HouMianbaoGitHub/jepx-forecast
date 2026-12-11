@@ -29,6 +29,7 @@ def forecast_for(day):
 win = dates[-args.days:]
 out = {"dates": [], "source": [], "unit": "JPY/kWh", "areas": {a: {"actual": [], "forecast": []} for a in dt.AREAS}}
 err = {a: [] for a in dt.AREAS}
+nerr = {a: [] for a in dt.AREAS}  # ナイーブ（Lago 他：月・土・日は 7 日前、他は前日）
 for k, d in enumerate(win):
     day = str(d.date()); i = len(dates) - args.days + k
     fc, src = forecast_for(day)
@@ -41,10 +42,16 @@ for k, d in enumerate(win):
         else:
             out["areas"][a]["forecast"] += fc[a]
             err[a] += list(np.abs(np.array(act) - np.array(fc[a])))
+            lag = 7 if d.dayofweek in (0, 5, 6) else 1
+            nerr[a] += list(np.abs(np.array(act) - AP[i - lag, j]))
 out["mae"] = {a: (round(float(np.mean(e)), 3) if e else None) for a, e in err.items()}
 allerr = sum(err.values(), [])
 out["mae_all"] = round(float(np.mean(allerr)), 3) if allerr else None
+out["naive_mae"] = {a: (round(float(np.mean(e)), 3) if e else None) for a, e in nerr.items()}
+out["rmae"] = {a: (round(float(np.mean(err[a]) / np.mean(e)), 3) if e and np.mean(e) > 0 else None) for a, e in nerr.items()}
+alln = sum(nerr.values(), [])
+out["rmae_all"] = round(float(np.mean(allerr) / np.mean(alln)), 3) if alln and np.mean(alln) > 0 else None
 out["generated_at"] = str(dt.now_jst())[:19]
 out["source_note"] = "JEPX（日本卸電力取引所）スポット市場エリアプライス"
 json.dump(out, open(os.path.join(DOCS, "recent_week.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-print("recent_week:", out["dates"][0], "~", out["dates"][-1], dict(zip(out["dates"], out["source"])), "MAE", out["mae_all"])
+print("recent_week:", out["dates"][0], "~", out["dates"][-1], dict(zip(out["dates"], out["source"])), "MAE", out["mae_all"], "rMAE", out["rmae_all"])
