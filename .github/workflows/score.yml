@@ -18,6 +18,7 @@ jobs:
       - run: python scripts/score.py
       - run: python scripts/build_week.py
       - run: python scripts/build_history.py
+      - run: python scripts/fetch_visits.py
       - uses: ./.github/actions/commit
         with: { message: "score: add cleared prices to track record" }
       - if: failure()

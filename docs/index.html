@@ -484,7 +484,11 @@ function applyI18n(){
 const GC="jepx-forecast";   // GoatCounter のサイトコード（https://<GC>.goatcounter.com）
 if(GC&&!/^(localhost|127\.|\[::1\])/.test(location.hostname)){
   const s=document.createElement("script");s.async=true;s.src="https://gc.zgo.at/count.js";s.dataset.goatcounter=`https://${GC}.goatcounter.com/count`;document.head.appendChild(s);
-  fetch(`https://${GC}.goatcounter.com/counter/TOTAL.json`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count){document.getElementById("visits-n").textContent=j.count;document.getElementById("visits").hidden=false;}}).catch(()=>{});
+  // 表示：まず自サイトの visits.json（毎日更新），取れれば GoatCounter の最新値で上書き（遮断されていても表示は残る）
+  const showVisits=n=>{if(n==null||n==="")return;document.getElementById("visits-n").textContent=n;document.getElementById("visits").hidden=false;};
+  let live=false;
+  load("visits.json").then(j=>{if(j&&!live)showVisits(Number(j.count).toLocaleString());});
+  fetch(`https://${GC}.goatcounter.com/counter/TOTAL.json`).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.count!=null){live=true;showVisits(j.count);}}).catch(()=>{});
 }
 function clearCharts(){while(charts.length)charts.pop().destroy();}
 
