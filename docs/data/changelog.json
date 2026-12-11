@@ -1,21 +1,123 @@
 {
  "repo": "https://github.com/HouMianbaoGitHub/jepx-forecast",
  "versions": [
-  {"v": "v2.1", "date": "2026-12-11", "current": true, "items": {
-   "ja": ["ライセンスを明記（予測データ CC BY 4.0、コード MIT）。「手法・免責事項」にデータの利用・引用・プライバシー・お問い合わせを追加", "累計アクセス数を表示（GoatCounter、Cookie 不使用）", "自動更新が失敗したら GitHub Issue で通知。09:50 に当日の事前予測があるかを確認", "気象データ取得の不具合を修正（過去気象 API の終了日を UTC の当日までに制限し、失敗時は予報 API の解析値で代替）", "「直近 1 週間」にエリア別の MAE と rMAE（ナイーブ比）を追加", "当日の予測が未公開のとき、表示中の予測が古いことを知らせる表示を追加", "この「更新記録」ページと旧版のアーカイブを追加"],
-   "en": ["Licences stated (forecast data CC BY 4.0, code MIT). Data use, citation, privacy and contact sections added to Method & disclaimer", "Total visit counter (GoatCounter, no cookies)", "Failed automatic updates now open a GitHub Issue; a 09:50 JST check confirms the day's ex-ante forecast exists", "Fixed weather download (historical-weather API end date capped at the current UTC date; falls back to forecast-API analysis on failure)", "Past week: per-area MAE and rMAE (relative to naive)", "Notice when today's forecast has not been published and the one shown is older", "This changelog and archived copies of earlier versions"],
-   "zh": ["写明许可协议（预测数据 CC BY 4.0，代码 MIT）；「方法与免责声明」增加数据使用、引用、隐私和联系方式", "显示累计访问量（GoatCounter，不使用 Cookie）", "自动更新失败时通过 GitHub Issue 通知；日本时间 09:50 检查当天的事前预测是否已发布", "修复气象数据下载（历史气象 API 的结束日期限制在 UTC 当天以内，失败时改用预报 API 的分析值）", "「最近 7 天」增加各供电区的 MAE 和 rMAE（相对朴素预测）", "当天预测尚未发布时，提示当前显示的是较早的预测", "新增本「更新记录」页面和旧版存档"]}},
-  {"v": "v2.0", "date": "2026-12-10", "items": {
-   "ja": ["メイン予測を P3（6 種類の構造の Transformer アンサンブル、需要地で重み付けした気象）に切り替え", "明るい配色のデザインに変更", "簡体字中国語を追加。言語別ページ（/、/en/、/zh/）と日英中の用語集", "「モデル比較」「モデル構造」タブを追加", "バックテストに DNN とテスト年別の MAE（2022〜2026 年）を追加", "高価格アラートの確率を 8 段階で表示", "事前予測がない日は、より新しい事後予測をトップに表示"],
-   "en": ["Main forecast switched to P3 (ensemble of 6 Transformer structures with demand-weighted weather)", "Light, colourful design", "Simplified Chinese added; per-language pages (/, /en/, /zh/) and a JA/EN/ZH glossary", "Model comparison and Model architecture tabs", "Backtest adds DNN and MAE by test year (2022–2026)", "High-price alert shown on an 8-step probability scale", "When no ex-ante forecast exists, a newer ex-post forecast is shown on the front page"],
-   "zh": ["主预测改为 P3（6 种结构的 Transformer 集成，气象按需求地加权）", "改为明亮配色", "新增简体中文；分语言页面（/、/en/、/zh/）和日英中术语表", "新增「模型对比」「模型结构」页", "回测增加 DNN 和按测试年份（2022–2026 年）的 MAE", "高价预警的概率改为 8 档显示", "没有事前预测时，首页显示更新的事后预测"]}},
-  {"v": "v1.1", "date": "2026-12-07", "items": {
-   "ja": ["高価格アラートを追加（エリア・コマごとに 30 円/kWh 以上となる確率）", "自動予測を JST 06:07〜09:37 の間 15 分ごとに再試行、採点は 30 分ごと（GitHub の定時実行の遅れ対策）", "約定価格を予測実績に自動で追加"],
-   "en": ["High-price alert (probability of ≥ 30 JPY/kWh per area and slot)", "Automatic forecast retried every 15 min between 06:07 and 09:37 JST, scoring every 30 min (GitHub cron runs can be hours late)", "Cleared prices added to the track record automatically"],
-   "zh": ["新增高价预警（各供电区、各时段电价 ≥ 30 日元/kWh 的概率）", "自动预测在日本时间 06:07–09:37 每 15 分钟重试，评分每 30 分钟一次（应对 GitHub 定时任务的延迟）", "出清价格自动加入预测成绩"]}},
-  {"v": "v1.0", "date": "2026-12-06", "items": {
-   "ja": ["初版公開：Transformer による 9 エリア × 48 コマの翌日価格予測と、LEAR・ナイーブ予測との比較", "「予測実績」「直近 1 週間」「履歴」（CSV ダウンロード）「バックテスト」「手法」タブ", "毎朝の自動予測・約定後の自動採点・週 1 回の再学習", "誤差率 nMAE（MAE ÷ 平均価格）"],
-   "en": ["First release: next-day forecasts of 9 areas × 48 slots by a Transformer, compared with LEAR and naive forecasts", "Track record, Past week, History (CSV download), Backtest and Method tabs", "Automatic daily forecast, scoring after clearing, and weekly retraining", "Error rate nMAE (MAE ÷ mean price)"],
-   "zh": ["首次发布：用 Transformer 预测次日 9 个供电区 × 48 个时段的电价，并与 LEAR 和朴素预测比较", "「预测成绩」「最近 7 天」「历史数据」（可下载 CSV）「回测」「方法」页", "每天自动预测、出清后自动评分、每周重新训练", "误差率 nMAE（MAE ÷ 平均电价）"]}}
+  {
+   "v": "v2.1",
+   "date": "2026-12-11",
+   "current": true,
+   "items": {
+    "ja": [
+     "ライセンスを明記（予測データ CC BY 4.0、コード MIT）。「手法・免責事項」にデータの利用・引用・プライバシー・お問い合わせを追加",
+     "累計アクセス数を表示（GoatCounter、Cookie 不使用）",
+     "自動更新が失敗したら GitHub Issue で通知。09:50 に当日の事前予測があるかを確認",
+     "気象データ取得の不具合を修正（過去気象 API の終了日を UTC の当日までに制限し、失敗時は予報 API の解析値で代替）",
+     "「直近 1 週間」にエリア別の MAE と rMAE（ナイーブ比）を追加",
+     "当日の予測が未公開のとき、表示中の予測が古いことを知らせる表示を追加",
+     "この「更新記録」ページと旧版のアーカイブを追加",
+     "スマートフォン表示を改善（表の先頭列を固定・横スクロールの目印、狭い画面での軸ラベル）",
+     "グラフのアクセシビリティ：各グラフに読み上げ用の要約、「数値を表で見る」、タブのキーボード操作、動きを減らす設定への対応"
+    ],
+    "en": [
+     "Licences stated (forecast data CC BY 4.0, code MIT). Data use, citation, privacy and contact sections added to Method & disclaimer",
+     "Total visit counter (GoatCounter, no cookies)",
+     "Failed automatic updates now open a GitHub Issue; a 09:50 JST check confirms the day's ex-ante forecast exists",
+     "Fixed weather download (historical-weather API end date capped at the current UTC date; falls back to forecast-API analysis on failure)",
+     "Past week: per-area MAE and rMAE (relative to naive)",
+     "Notice when today's forecast has not been published and the one shown is older",
+     "This changelog and archived copies of earlier versions",
+     "Better phone layout (sticky first column and scroll hint on tables, fewer axis labels on narrow screens)",
+     "Chart accessibility: a screen-reader summary for every chart, \"Show values as a table\", keyboard navigation of tabs, and reduced-motion support"
+    ],
+    "zh": [
+     "写明许可协议（预测数据 CC BY 4.0，代码 MIT）；「方法与免责声明」增加数据使用、引用、隐私和联系方式",
+     "显示累计访问量（GoatCounter，不使用 Cookie）",
+     "自动更新失败时通过 GitHub Issue 通知；日本时间 09:50 检查当天的事前预测是否已发布",
+     "修复气象数据下载（历史气象 API 的结束日期限制在 UTC 当天以内，失败时改用预报 API 的分析值）",
+     "「最近 7 天」增加各供电区的 MAE 和 rMAE（相对朴素预测）",
+     "当天预测尚未发布时，提示当前显示的是较早的预测",
+     "新增本「更新记录」页面和旧版存档",
+     "改进手机显示（表格首列固定、横向滚动提示，窄屏下减少坐标轴标签）",
+     "图表无障碍：每张图附读屏摘要和「以表格查看数值」，标签页支持键盘操作，并遵循“减少动态效果”设置"
+    ]
+   }
+  },
+  {
+   "v": "v2.0",
+   "date": "2026-12-10",
+   "items": {
+    "ja": [
+     "メイン予測を P3（6 種類の構造の Transformer アンサンブル、需要地で重み付けした気象）に切り替え",
+     "明るい配色のデザインに変更",
+     "簡体字中国語を追加。言語別ページ（/、/en/、/zh/）と日英中の用語集",
+     "「モデル比較」「モデル構造」タブを追加",
+     "バックテストに DNN とテスト年別の MAE（2022〜2026 年）を追加",
+     "高価格アラートの確率を 8 段階で表示",
+     "事前予測がない日は、より新しい事後予測をトップに表示"
+    ],
+    "en": [
+     "Main forecast switched to P3 (ensemble of 6 Transformer structures with demand-weighted weather)",
+     "Light, colourful design",
+     "Simplified Chinese added; per-language pages (/, /en/, /zh/) and a JA/EN/ZH glossary",
+     "Model comparison and Model architecture tabs",
+     "Backtest adds DNN and MAE by test year (2022–2026)",
+     "High-price alert shown on an 8-step probability scale",
+     "When no ex-ante forecast exists, a newer ex-post forecast is shown on the front page"
+    ],
+    "zh": [
+     "主预测改为 P3（6 种结构的 Transformer 集成，气象按需求地加权）",
+     "改为明亮配色",
+     "新增简体中文；分语言页面（/、/en/、/zh/）和日英中术语表",
+     "新增「模型对比」「模型结构」页",
+     "回测增加 DNN 和按测试年份（2022–2026 年）的 MAE",
+     "高价预警的概率改为 8 档显示",
+     "没有事前预测时，首页显示更新的事后预测"
+    ]
+   }
+  },
+  {
+   "v": "v1.1",
+   "date": "2026-12-07",
+   "items": {
+    "ja": [
+     "高価格アラートを追加（エリア・コマごとに 30 円/kWh 以上となる確率）",
+     "自動予測を JST 06:07〜09:37 の間 15 分ごとに再試行、採点は 30 分ごと（GitHub の定時実行の遅れ対策）",
+     "約定価格を予測実績に自動で追加"
+    ],
+    "en": [
+     "High-price alert (probability of ≥ 30 JPY/kWh per area and slot)",
+     "Automatic forecast retried every 15 min between 06:07 and 09:37 JST, scoring every 30 min (GitHub cron runs can be hours late)",
+     "Cleared prices added to the track record automatically"
+    ],
+    "zh": [
+     "新增高价预警（各供电区、各时段电价 ≥ 30 日元/kWh 的概率）",
+     "自动预测在日本时间 06:07–09:37 每 15 分钟重试，评分每 30 分钟一次（应对 GitHub 定时任务的延迟）",
+     "出清价格自动加入预测成绩"
+    ]
+   }
+  },
+  {
+   "v": "v1.0",
+   "date": "2026-12-06",
+   "items": {
+    "ja": [
+     "初版公開：Transformer による 9 エリア × 48 コマの翌日価格予測と、LEAR・ナイーブ予測との比較",
+     "「予測実績」「直近 1 週間」「履歴」（CSV ダウンロード）「バックテスト」「手法」タブ",
+     "毎朝の自動予測・約定後の自動採点・週 1 回の再学習",
+     "誤差率 nMAE（MAE ÷ 平均価格）"
+    ],
+    "en": [
+     "First release: next-day forecasts of 9 areas × 48 slots by a Transformer, compared with LEAR and naive forecasts",
+     "Track record, Past week, History (CSV download), Backtest and Method tabs",
+     "Automatic daily forecast, scoring after clearing, and weekly retraining",
+     "Error rate nMAE (MAE ÷ mean price)"
+    ],
+    "zh": [
+     "首次发布：用 Transformer 预测次日 9 个供电区 × 48 个时段的电价，并与 LEAR 和朴素预测比较",
+     "「预测成绩」「最近 7 天」「历史数据」（可下载 CSV）「回测」「方法」页",
+     "每天自动预测、出清后自动评分、每周重新训练",
+     "误差率 nMAE（MAE ÷ 平均电价）"
+    ]
+   }
+  }
  ]
 }

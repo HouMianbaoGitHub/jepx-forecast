@@ -117,6 +117,10 @@ td.best{font-weight:700;color:var(--neon)}
 .tablewrap table{background:transparent} .tablewrap tr>:first-child{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left}
 body{overflow-x:clip} .prose code,.prose a{overflow-wrap:anywhere}
 .card h3 .nm{white-space:nowrap} .card h3{flex-wrap:wrap;column-gap:8px}
+:focus-visible{outline:2px solid var(--fc);outline-offset:2px;border-radius:3px}
+.dt{margin:6px 0 0;font-size:11px;color:var(--text-2)} .dt summary{cursor:pointer;font-family:var(--mono);width:max-content}
+.dt .tablewrap{max-height:320px;overflow:auto;margin-top:6px} .dt thead th{position:sticky;top:0;background:var(--surface);z-index:2}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wk-narrow{display:none} @media (max-width:640px){.wk-wide{display:none} .wk-narrow{display:table-row-group}}
 .note{font-size:13px;color:var(--text-2)}
 h3.sec{font-family:var(--mono);font-size:13px;font-weight:500;margin:24px 0 10px;color:var(--text)}
@@ -163,16 +167,16 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <div class="lang">{{LANGLINKS}}</div>
   </div>
   <div class="status" id="status"></div>
-  <nav class="tabs">
-    <button data-tab="forecast" data-n="01" data-i18n="tab_forecast"></button>
-    <button data-tab="week" data-n="02" data-i18n="tab_week"></button>
-    <button data-tab="track" data-n="03" data-i18n="tab_track"></button>
-    <button data-tab="history" data-n="04" data-i18n="tab_history"></button>
-    <button data-tab="compare" data-n="05" data-i18n="tab_compare"></button>
-    <button data-tab="backtest" data-n="06" data-i18n="tab_backtest"></button>
-    <button data-tab="arch" data-n="07" data-i18n="tab_arch"></button>
-    <button data-tab="method" data-n="08" data-i18n="tab_method"></button>
-    <button data-tab="changes" data-n="09" data-i18n="tab_changes"></button>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="forecast" data-n="01" data-i18n="tab_forecast"></button>
+    <button role="tab" data-tab="week" data-n="02" data-i18n="tab_week"></button>
+    <button role="tab" data-tab="track" data-n="03" data-i18n="tab_track"></button>
+    <button role="tab" data-tab="history" data-n="04" data-i18n="tab_history"></button>
+    <button role="tab" data-tab="compare" data-n="05" data-i18n="tab_compare"></button>
+    <button role="tab" data-tab="backtest" data-n="06" data-i18n="tab_backtest"></button>
+    <button role="tab" data-tab="arch" data-n="07" data-i18n="tab_arch"></button>
+    <button role="tab" data-tab="method" data-n="08" data-i18n="tab_method"></button>
+    <button role="tab" data-tab="changes" data-n="09" data-i18n="tab_changes"></button>
   </nav>
 </div></header>
 
@@ -314,7 +318,7 @@ const AREA_NAME={ja:["北海道","東北","東京","中部","北陸","関西","�
 const UNIT={ja:"円/kWh",en:"JPY/kWh",zh:"日元/kWh"};
 const T={
  ja:{title:"JEPX スポット価格 翌日予測",subtitle:"9 エリアのエリアプライスを毎朝、市場の入札締切（10:00）前に予測・公開し、約定後に実績で検証します。",
-  tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",tab_changes:"更新記録",ch_intro:"サイトとモデルの主な変更点です。旧版はアーカイブ（当時のデータのまま保存）で見られます。",ch_current:"現在の版",ch_archive:"アーカイブを見る",ch_release:"GitHub のリリース",tab_arch:"モデル構造",tab_compare:"モデル比較",bty_title:"テスト年ごとの MAE（円/kWh）",bty_period:"テスト期間",bty_mean:"平均価格",bty_note:"各年とも同じ方法（30 日ごとに再学習、LEAR は毎日）によるアウトオブサンプル予測。太字は各年で最も誤差が小さいモデル。補正層は学習用に最初の 1 年を使うため 2023 年から。* DNN のハイパーパラメータはこの期間で調整したため、この年の DNN は楽観的な値です。2022 年は燃料価格の高騰で価格水準・変動とも大きく、全モデルの誤差が大きくなっています。",cp_stk:"補正層（中央値）",cp_band:"補正層の 90% 区間",bt3_title:"現行モデルのバックテスト（30 日ごとに再学習）",bt_old_title:"初期の比較（テスト期間中は再学習しない固定モデル）",cp_hour_days:(a,b,n)=>`対象：${a} 〜 ${b} のうち、表示中の全モデルの予測がそろう ${n} 日。`,
+  tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",tab_changes:"更新記録",a11y_chart:"グラフ",a11y_pts:"点",a11y_avg:"平均",a11y_min:"最小",a11y_max:"最大",a11y_table:"数値を表で見る",ch_intro:"サイトとモデルの主な変更点です。旧版はアーカイブ（当時のデータのまま保存）で見られます。",ch_current:"現在の版",ch_archive:"アーカイブを見る",ch_release:"GitHub のリリース",tab_arch:"モデル構造",tab_compare:"モデル比較",bty_title:"テスト年ごとの MAE（円/kWh）",bty_period:"テスト期間",bty_mean:"平均価格",bty_note:"各年とも同じ方法（30 日ごとに再学習、LEAR は毎日）によるアウトオブサンプル予測。太字は各年で最も誤差が小さいモデル。補正層は学習用に最初の 1 年を使うため 2023 年から。* DNN のハイパーパラメータはこの期間で調整したため、この年の DNN は楽観的な値です。2022 年は燃料価格の高騰で価格水準・変動とも大きく、全モデルの誤差が大きくなっています。",cp_stk:"補正層（中央値）",cp_band:"補正層の 90% 区間",bt3_title:"現行モデルのバックテスト（30 日ごとに再学習）",bt_old_title:"初期の比較（テスト期間中は再学習しない固定モデル）",cp_hour_days:(a,b,n)=>`対象：${a} 〜 ${b} のうち、表示中の全モデルの予測がそろう ${n} 日。`,
 bt3_intro:(a,b)=>`${a} 〜 ${b} の 365 日。本番と同じく、Transformer 系と補正層は 30 日ごと、LEAR は毎日、その時点までのデータだけで再学習した予測（アウトオブサンプル）です。対象日の気象は前日発表の予報を使っています。`,
 bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予備率・停止情報などを加えて XGBoost の分位点回帰で補正し、中央値と 5〜95% の区間を出します（90% 区間の実際の的中率 ${c}%，平均幅 ${w} 円/kWh，pinball 損失×2 = ${pb}）。Diebold–Mariano 検定の t 値：P3 対 LEAR ${t1}，補正層 対 P3 ${t2}（負なら前者が良い，いずれも p<0.001）。補正層と DNN は研究用で、サイトの予測にはまだ使っていません。`,cp_intro:"同じ期間について、実績価格と各モデルの予測を重ねて表示します。凡例をクリックするとモデルの表示・非表示を切り替えられます。「全国」は 9 エリアの単純平均です。",cp_all:"全国（9 エリア平均）",cp_day_title:"1 日分の 9 エリア比較",cp_area_title:"エリア別・期間別の比較",cp_week_title:"7 日間の 30 分値",cp_daily_title:"日平均価格の推移（全期間）",cp_hour_title:"時刻別の MAE（円/kWh）：どの時間帯で差が出るか",cp_note:"いずれも前日までの情報だけで作った予測です。2026-12-05 まではバックテスト（Transformer は構造の異なる 6 本の平均 P3、30 日ごとに再学習）、それ以降はサイトが締切前に発行した予測です（P3 への切り替えは 2026-12-12 受渡分から、それまでは旧 Transformer）。補正層（P3 の予測を XGBoost の分位点回帰で補正、帯は 5〜95% の区間）と DNN（Lago ほか 2021 の多層パーセプトロン、毎日再学習）は研究用モデルで、バックテスト期間だけ表示します。Naive は前週または前日の同時刻の実績をそのまま使います。",cp_naive:"Naive",
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
@@ -337,11 +341,11 @@ bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予�
   hi_detail_title:"月の詳細（30 分値）",hi_err_title:"予測誤差（予測 − 実績, 円/kWh）：プラスは高く予測、マイナスは低く予測",
   hi_dl:"この月の全エリアのデータ（実績・予測・誤差）：",hi_note:"実績価格の出典：日本卸電力取引所（JEPX）。2025-12-06〜2026-12-05 はバックテスト（過去データでの検証・事後）、それ以降は事前予測（一部は事後計算）です。",
   hi_period:"期間",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer 誤差率（MAE ÷ 平均価格）",hi_days:"日数",hi_month:"月",hi_mean:"平均価格",hi_src:"出所",hi_all:"全エリア",hi_bias:"平均誤差（バイアス）",
-  wk_mae:"7 日間の MAE（全エリア, 円/kWh）",wk_mae_area:"週 MAE",wk_rmae:"7 日間の rMAE（全エリア, ナイーブ比）",wk_area_mae:"MAE（円/kWh）",wk_area_rmae:"rMAE",wk_area_note:"rMAE = 予測の MAE ÷ ナイーブ予測の MAE（月・土・日は 7 日前、火〜金は前日の同時刻の価格）。1 未満ならナイーブより良い。",wk_period:"期間",
+  wk_mae:"7 日間の MAE（全エリア, 円/kWh）",wk_mae_area:"週 MAE",wk_rmae:"7 日間の rMAE（全エリア, ナイーブ比）",wk_area_mae:"MAE（円/kWh）",wk_area_rmae:"rMAE",wk_area_note:"MAE（平均絶対誤差）＝ 予測値と実績価格の差の絶対値の平均（円/kWh、小さいほど良い）。rMAE ＝ 予測の MAE ÷ ナイーブ予測の MAE。ナイーブ予測は、月・土・日は 7 日前、火〜金は前日の同時刻の価格をそのまま予測値とするもの。rMAE が 1 未満ならナイーブより良い。定義は <a href='https://doi.org/10.1016/j.apenergy.2021.116983' target='_blank' rel='noopener'>Lago et al. (2021), Applied Energy 293, 116983</a> による。",wk_period:"期間",
   src:{live:"事前予測",expost:"事後計算",backtest:"バックテスト",none:"予測なし"},wd:["日","月","火","水","木","金","土"],
   no_track:"予測の検証結果はまだありません。運用開始後、毎日自動で追加されます。",no_fc:"予測データを読み込めませんでした。",stale:d=>`本日発行予定の予測はまだ公開されていません（通常は朝 6〜7 時頃に更新）。表示中は ${d} 受渡の予測です。`,expost:"この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。"},
  en:{title:"JEPX Day-ahead Price Forecast",subtitle:"Every morning, before the 10:00 JST gate closure, we publish forecasts of all 9 JEPX area prices and score them against the cleared prices.",
-  tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",tab_changes:"Changelog",ch_intro:"Main changes to the site and models. Earlier versions can be viewed as archives (frozen with the data of the time).",ch_current:"current version",ch_archive:"View archive",ch_release:"GitHub release",tab_arch:"Model architecture",tab_compare:"Model comparison",bty_title:"MAE by test year (JPY/kWh)",bty_period:"Test period",bty_mean:"Mean price",bty_note:"Out-of-sample forecasts with the same protocol every year (refit every 30 days, LEAR daily). Bold: lowest error in each year. The correction layer starts in 2023 because the first year is used to train it. * The DNN hyperparameters were tuned on this period, so its value for that year is optimistic. 2022 had very high and volatile prices after the fuel price surge, so every model’s error is large.",cp_stk:"Correction layer (median)",cp_band:"Correction layer 90% interval",bt3_title:"Backtest of the current models (refit every 30 days)",bt_old_title:"Initial comparison (fixed models, no refit during the test period)",cp_hour_days:(a,b,n)=>`Days used: the ${n} days between ${a} and ${b} on which every model shown has a forecast.`,
+  tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",tab_changes:"Changelog",a11y_chart:"Chart",a11y_pts:"points",a11y_avg:"mean",a11y_min:"min",a11y_max:"max",a11y_table:"Show values as a table",ch_intro:"Main changes to the site and models. Earlier versions can be viewed as archives (frozen with the data of the time).",ch_current:"current version",ch_archive:"View archive",ch_release:"GitHub release",tab_arch:"Model architecture",tab_compare:"Model comparison",bty_title:"MAE by test year (JPY/kWh)",bty_period:"Test period",bty_mean:"Mean price",bty_note:"Out-of-sample forecasts with the same protocol every year (refit every 30 days, LEAR daily). Bold: lowest error in each year. The correction layer starts in 2023 because the first year is used to train it. * The DNN hyperparameters were tuned on this period, so its value for that year is optimistic. 2022 had very high and volatile prices after the fuel price surge, so every model’s error is large.",cp_stk:"Correction layer (median)",cp_band:"Correction layer 90% interval",bt3_title:"Backtest of the current models (refit every 30 days)",bt_old_title:"Initial comparison (fixed models, no refit during the test period)",cp_hour_days:(a,b,n)=>`Days used: the ${n} days between ${a} and ${b} on which every model shown has a forecast.`,
 bt3_intro:(a,b)=>`365 days, ${a} – ${b}. As in production, the Transformer models and the correction layer are refit every 30 days and LEAR every day, each using only data available at that time (out of sample). Delivery-day weather is the forecast issued the day before.`,
 bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid-curve, reserve-margin and outage information in an XGBoost quantile regression and outputs a median and a 5–95% interval (observed coverage of the 90% interval ${c}%, mean width ${w} JPY/kWh, pinball loss ×2 = ${pb}). Diebold–Mariano t statistics: P3 vs LEAR ${t1}, correction layer vs P3 ${t2} (negative = first is better; both p<0.001). The correction layer and the DNN are research models and are not yet used for the site's forecasts.`,cp_intro:"Actual prices and each model's forecast over the same period, overlaid. Click a legend item to show or hide a model. \"Japan\" is the simple mean of the 9 areas.",cp_all:"Japan (mean of 9 areas)",cp_day_title:"One day, all 9 areas",cp_area_title:"One area (or Japan) over time",cp_week_title:"Half-hourly values over 7 days",cp_daily_title:"Daily average price over the whole period",cp_hour_title:"MAE by time of day (JPY/kWh): where the models differ",cp_note:"All forecasts use only information available the day before. Up to 2026-12-05 they are backtests (the Transformer is P3, the mean of 6 different structures, refit every 30 days); after that they are the forecasts the site issued before gate closure (P3 from delivery day 2026-12-12, the previous Transformer before that). The correction layer (P3 corrected by XGBoost quantile regression; the band is the 5–95% interval) and the DNN (the multilayer perceptron of Lago et al. 2021, recalibrated daily) are research models and are shown for the backtest period only. Naive repeats the actual price of the same slot one week or one day earlier.",cp_naive:"Naive",
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
@@ -364,11 +368,11 @@ bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid
   hi_detail_title:"Month detail (half-hourly)",hi_err_title:"Forecast error (forecast − actual, JPY/kWh): positive = over-forecast, negative = under-forecast",
   hi_dl:"All areas for this month (actual, forecasts, errors): ",hi_note:"Actual prices: Japan Electric Power Exchange (JEPX). 2025-12-06 to 2026-12-05 is the out-of-sample backtest (ex post); later days are ex-ante forecasts (a few ex-post test runs are marked).",
   hi_period:"Period",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer error rate (MAE / mean price)",hi_days:"Days",hi_month:"Month",hi_mean:"Mean price",hi_src:"Source",hi_all:"All areas",hi_bias:"Mean error (bias)",
-  wk_mae:"7-day MAE (all areas, JPY/kWh)",wk_mae_area:"weekly MAE",wk_rmae:"7-day rMAE (all areas, vs naive)",wk_area_mae:"MAE (JPY/kWh)",wk_area_rmae:"rMAE",wk_area_note:"rMAE = forecast MAE ÷ MAE of the naive forecast (same slot 7 days earlier on Mon/Sat/Sun, previous day on Tue–Fri). Below 1 means better than naive.",wk_period:"Period",
+  wk_mae:"7-day MAE (all areas, JPY/kWh)",wk_mae_area:"weekly MAE",wk_rmae:"7-day rMAE (all areas, vs naive)",wk_area_mae:"MAE (JPY/kWh)",wk_area_rmae:"rMAE",wk_area_note:"MAE (mean absolute error) = the average absolute difference between forecast and actual price (JPY/kWh; lower is better). rMAE = forecast MAE ÷ MAE of the naive forecast, which uses the price of the same slot 7 days earlier on Mon/Sat/Sun and the previous day on Tue–Fri. rMAE below 1 means better than naive. Definitions follow <a href='https://doi.org/10.1016/j.apenergy.2021.116983' target='_blank' rel='noopener'>Lago et al. (2021), Applied Energy 293, 116983</a>.",wk_period:"Period",
   src:{live:"Ex ante",expost:"Ex post",backtest:"Backtest",none:"No forecast"},wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
   no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",stale:d=>`Today's forecast has not been published yet (usually updated around 06:00–07:00 JST). Showing the forecast for delivery on ${d}.`,expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."},
  zh:{title:"JEPX 日前现货电价预测",subtitle:"每天在申报截止（前一天 10:00）之前，预测并公开日本 9 个供电区的分区电价；出清后用实际电价评分。",
-  tab_forecast:"明日预测",tab_week:"最近 7 天",tab_history:"历史数据",tab_track:"预测成绩",tab_backtest:"回测",tab_method:"方法与免责声明",tab_changes:"更新记录",ch_intro:"网站和模型的主要变更。旧版可以在存档中查看（保留当时的数据）。",ch_current:"当前版本",ch_archive:"查看存档",ch_release:"GitHub 发布页",tab_arch:"模型结构",tab_compare:"模型对比",bty_title:"各测试年的 MAE（日元/kWh）",bty_period:"测试期间",bty_mean:"平均电价",bty_note:"每一年都用同样的方法（每 30 天重训，LEAR 每天重训）做样本外预测。粗体为当年误差最小的模型。修正层要用第一年的数据来训练，因此从 2023 年开始。* DNN 的超参数是在这一期间调的，所以这一年的 DNN 结果偏乐观。2022 年燃料价格高涨，电价水平高、波动大，所有模型的误差都较大。",cp_stk:"修正层（中位数）",cp_band:"修正层 90% 区间",bt3_title:"现行模型的回测（每 30 天重训）",bt_old_title:"初期对比（测试期间不重训的固定模型）",cp_hour_days:(a,b,n)=>`统计范围：${a} 至 ${b} 之间，当前显示的所有模型都有预测的 ${n} 天。`,
+  tab_forecast:"明日预测",tab_week:"最近 7 天",tab_history:"历史数据",tab_track:"预测成绩",tab_backtest:"回测",tab_method:"方法与免责声明",tab_changes:"更新记录",a11y_chart:"图表",a11y_pts:"个点",a11y_avg:"平均",a11y_min:"最小",a11y_max:"最大",a11y_table:"以表格查看数值",ch_intro:"网站和模型的主要变更。旧版可以在存档中查看（保留当时的数据）。",ch_current:"当前版本",ch_archive:"查看存档",ch_release:"GitHub 发布页",tab_arch:"模型结构",tab_compare:"模型对比",bty_title:"各测试年的 MAE（日元/kWh）",bty_period:"测试期间",bty_mean:"平均电价",bty_note:"每一年都用同样的方法（每 30 天重训，LEAR 每天重训）做样本外预测。粗体为当年误差最小的模型。修正层要用第一年的数据来训练，因此从 2023 年开始。* DNN 的超参数是在这一期间调的，所以这一年的 DNN 结果偏乐观。2022 年燃料价格高涨，电价水平高、波动大，所有模型的误差都较大。",cp_stk:"修正层（中位数）",cp_band:"修正层 90% 区间",bt3_title:"现行模型的回测（每 30 天重训）",bt_old_title:"初期对比（测试期间不重训的固定模型）",cp_hour_days:(a,b,n)=>`统计范围：${a} 至 ${b} 之间，当前显示的所有模型都有预测的 ${n} 天。`,
 bt3_intro:(a,b)=>`${a} 至 ${b}，共 365 天。与线上运行一致：Transformer 系列和修正层每 30 天重训一次，LEAR 每天重训，每次都只用当时已有的数据（样本外预测）。运行日的天气使用前一天发布的预报。`,
 bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线、广域备用率和停机信息等，用 XGBoost 分位数回归加以修正，输出中位数和 5–95% 区间（90% 区间的实际覆盖率 ${c}%，平均宽度 ${w} 日元/kWh，pinball 损失 ×2 = ${pb}）。Diebold–Mariano 检验的 t 值：P3 对 LEAR 为 ${t1}，修正层对 P3 为 ${t2}（负值表示前者更好，p 均 < 0.001）。修正层和 DNN 是研究模型，目前还没有用于本站的预测。`,cp_intro:"把同一期间的实际电价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。\"全国\"为 9 个供电区的简单平均。",cp_all:"全国（9 区平均）",cp_day_title:"单日 9 个供电区对比",cp_area_title:"按供电区和期间对比",cp_week_title:"7 天的 30 分钟电价",cp_daily_title:"日均电价走势（全部期间）",cp_hour_title:"各时刻的 MAE（日元/kWh）：差异出现在哪些时段",cp_note:"所有预测都只使用前一天能获得的信息。2026-12-05 之前为回测（Transformer 为 P3，即 6 种不同结构的平均，每 30 天重训）；之后是本站在申报截止前发布的预测（从 2026-12-12 运行日起改用 P3，此前为旧版 Transformer）。修正层（用 XGBoost 分位数回归修正 P3 的预测，阴影带为 5–95% 区间）和 DNN（Lago 等 2021 的多层感知机，每天重训）是研究模型，只在回测期间显示。朴素预测直接沿用上周或前一天同一时段的实际电价。",cp_naive:"朴素预测",
   disclaimer_short:"本站预测仅用于研究，不构成投资或交易建议。因使用本预测而产生的任何决策或损失，本站概不负责。",
@@ -391,7 +395,7 @@ bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线�
   hi_detail_title:"月度详情（每 30 分钟）",hi_err_title:"预测误差（预测 − 实际，日元/kWh）：正值表示预测偏高，负值表示预测偏低",
   hi_dl:"本月全部供电区的数据（实际电价、预测、误差）：",hi_note:"实际电价来源：日本卸電力取引所（JEPX）。2025-12-06 至 2026-12-05 为回测（事后）；此后为事前预测，少数检验用的事后预测已另行标注。",
   hi_period:"期间",hi_mae_tf:"Transformer 的 MAE",hi_mae_lear:"LEAR 的 MAE",hi_mae_naive:"朴素预测的 MAE",hi_nmae:"Transformer 的归一化 MAE（MAE ÷ 平均电价）",hi_days:"天数",hi_month:"月份",hi_mean:"平均电价",hi_src:"预测来源",hi_all:"全部供电区",hi_bias:"平均误差（偏差）",
-  wk_mae:"7 天 MAE（全部供电区，日元/kWh）",wk_mae_area:"7 天 MAE",wk_rmae:"7 天 rMAE（全部供电区，相对朴素预测）",wk_area_mae:"MAE（日元/kWh）",wk_area_rmae:"rMAE",wk_area_note:"rMAE = 预测的 MAE ÷ 朴素预测的 MAE（周一、周六、周日取 7 天前，周二至周五取前一天同一时段的价格）。小于 1 表示优于朴素预测。",wk_period:"期间",
+  wk_mae:"7 天 MAE（全部供电区，日元/kWh）",wk_mae_area:"7 天 MAE",wk_rmae:"7 天 rMAE（全部供电区，相对朴素预测）",wk_area_mae:"MAE（日元/kWh）",wk_area_rmae:"rMAE",wk_area_note:"MAE（平均绝对误差）＝ 预测值与实际电价之差的绝对值的平均（日元/kWh，越小越好）。rMAE ＝ 预测的 MAE ÷ 朴素预测的 MAE。朴素预测在周一、周六、周日取 7 天前、周二至周五取前一天同一时段的价格作为预测值。rMAE 小于 1 表示优于朴素预测。定义依据 <a href='https://doi.org/10.1016/j.apenergy.2021.116983' target='_blank' rel='noopener'>Lago et al. (2021), Applied Energy 293, 116983</a>。",wk_period:"期间",
   src:{live:"事前预测",expost:"事后预测",backtest:"回测",none:"无预测"},wd:["日","一","二","三","四","五","六"],
   no_track:"暂无评分结果。正式运行后，每天自动追加。",no_fc:"无法读取预测数据。",stale:d=>`今天的预测尚未发布（通常在日本时间早上 6～7 点左右更新）。当前显示的是 ${d} 交割日的预测。`,expost:"该预测在出清之后才做出，仅供检验（事后预测），不计入预测成绩。"}
 };
@@ -404,6 +408,23 @@ const slots=[...Array(48)].map((_,i)=>`${String(Math.floor(i/2)).padStart(2,"0")
 const charts=[];
 const fmt=(x,d=2)=>x==null||isNaN(x)?"–":Number(x).toFixed(d);
 
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)Chart.defaults.animation=false;
+// 図のアクセシビリティ：各 canvas に role=img と要約（系列ごとの平均・最小・最大）を付け、直後に「数値を表で見る」を置く
+function chartTitle(cv){const card=cv.closest(".card"), h=card&&card.querySelector("h3"); if(h)return [...h.childNodes].map(n=>n.textContent.replace(/\s+/g," ").trim()).filter(Boolean).join(" · ");
+  let e=card||cv.parentElement; for(let k=0;k<5&&e;k++){e=e.previousElementSibling; if(e&&/^H[23]$/.test(e.tagName))return e.textContent.trim();} return "";}
+const nums=a=>a.filter(v=>typeof v==="number"&&isFinite(v));
+Chart.register({id:"a11y",afterUpdate(c){
+  const cv=c.canvas, L=T[lang], lb=c.data.labels||[], ds=c.data.datasets.filter(d=>d.label&&!d._noLegend);
+  const sum=ds.map(d=>{const v=nums(d.data); return v.length?`${d.label}: ${L.a11y_avg} ${fmt(v.reduce((a,b)=>a+b,0)/v.length)}, ${L.a11y_min} ${fmt(Math.min(...v))}, ${L.a11y_max} ${fmt(Math.max(...v))}`:"";}).filter(Boolean).join("; ");
+  cv.setAttribute("role","img"); cv.setAttribute("aria-label",`${L.a11y_chart}: ${chartTitle(cv)}. ${lb.length} ${L.a11y_pts}${lb.length?` (${lb[0]} – ${lb[lb.length-1]})`:""}. ${sum}`);
+  const box=cv.parentElement; let d=box.nextElementSibling;
+  if(!d||!d.classList.contains("dt")){d=document.createElement("details");d.className="dt";box.after(d);}
+  if(d._chart===c&&d._lang===lang)return; d._chart=c; d._lang=lang; d.open=false;
+  d.innerHTML=`<summary>${L.a11y_table}</summary>`;
+  d.ontoggle=()=>{if(!d.open||d.querySelector("table"))return; const D=d._chart.data.datasets.filter(x=>x.label&&!x._noLegend);
+    d.insertAdjacentHTML("beforeend",`<div class="tablewrap"><table><thead><tr><th></th>${D.map(x=>`<th>${x.label}</th>`).join("")}</tr></thead><tbody>${
+      (d._chart.data.labels||[]).map((l,i)=>`<tr><td>${l}</td>${D.map(x=>`<td>${fmt(x.data[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);};
+}});
 Chart.defaults.font.family='"JetBrains Mono",ui-monospace,monospace';Chart.defaults.font.size=10;
 Chart.defaults.plugins.tooltip.backgroundColor="rgba(255,255,255,.97)";Chart.defaults.plugins.tooltip.borderColor="#257de0";Chart.defaults.plugins.tooltip.borderWidth=1;Chart.defaults.plugins.tooltip.titleColor="#1b64be";Chart.defaults.plugins.tooltip.bodyColor="#1f2a37";Chart.defaults.plugins.tooltip.cornerRadius=3;
 // 图内图例：折线 = 线段（虚线保持虚线），柱状 = 方块；空标签不显示
@@ -481,7 +502,7 @@ function renderSpike(f){
   let h="";
   AREAS.forEach((a,i)=>{const p=sp.prob[a];
     h+=`<div class="lb">${AREA_NAME[lang][i]}</div>`;
-    p.forEach((x,k)=>{const v=lv(x);h+=`<div class="c ${v?"l"+v:""}" title="${AREA_NAME[lang][i]} ${slots[k]}  ${pc(x)}%"></div>`;});
+    p.forEach((x,k)=>{const v=lv(x);h+=`<div class="c ${v?"l"+v:""}" aria-hidden="true" title="${AREA_NAME[lang][i]} ${slots[k]}  ${pc(x)}%"></div>`;});
     const H=p.map((x,k)=>x>=hi?k:-1).filter(k=>k>=0), W=p.map((x,k)=>x>=wa?k:-1).filter(k=>k>=0), mx=Math.max(...p);
     const txt=H.length?`<b>${spans(H).join(", ")}</b>`:W.length?`${L.sp_watch} ${spans(W).join(", ")}`:L.sp_none;
     h+=`<div class="sm" title="${spans(W).join(", ")}">${txt} · ${L.sp_max} ${pc(mx)}%</div>`;});
@@ -535,7 +556,7 @@ function renderWeek(){
     <tr><td>${T[lang].wk_area_mae}</td>${AREAS.map(a=>`<td>${fmt(w.mae[a])}</td>`).join("")}</tr>
     <tr><td>${T[lang].wk_area_rmae}</td>${AREAS.map(a=>`<td>${fmt(w.rmae[a],2)}</td>`).join("")}</tr></tbody>
     <tbody class="wk-narrow"><tr><th></th><th>${T[lang].wk_area_mae}</th><th>${T[lang].wk_area_rmae}</th></tr>
-    ${AREAS.map((a,i)=>`<tr><td>${AREA_NAME[lang][i]}</td><td>${fmt(w.mae[a])}</td><td>${fmt(w.rmae[a],2)}</td></tr>`).join("")}</tbody>`; nt.textContent=T[lang].wk_area_note;}
+    ${AREAS.map((a,i)=>`<tr><td>${AREA_NAME[lang][i]}</td><td>${fmt(w.mae[a])}</td><td>${fmt(w.rmae[a],2)}</td></tr>`).join("")}</tbody>`; nt.innerHTML=T[lang].wk_area_note;}
   else{tb.innerHTML="";nt.textContent="";}
   dy.innerHTML=w.dates.map((d,k)=>`<div class="${w.source[k]==="live"?"live":"shade"}"><b>${md(d)} (${wd(d)})</b><span>${T[lang].src[w.source[k]]}</span></div>`).join("");
   const n=w.dates.length*48, labels=[];
@@ -861,10 +882,15 @@ function renderStatus(){
 }
 function renderAll(){applyI18n();renderStatus();clearCharts();renderForecast();renderWeek();renderTrack();renderHistory();renderCompare();renderBacktest();renderArch();renderMethod();renderChanges();}
 
-function showTab(id){document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===id));
-  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===id));
+function showTab(id){if(!document.getElementById(id))id="forecast";
+  document.querySelectorAll("main > section").forEach(s=>{s.classList.toggle("on",s.id===id);s.setAttribute("role","tabpanel");s.setAttribute("aria-labelledby","tab-"+s.id);});
+  document.querySelectorAll(".tabs button").forEach(b=>{const on=b.dataset.tab===id;b.classList.toggle("on",on);b.id="tab-"+b.dataset.tab;b.setAttribute("aria-controls",b.dataset.tab);b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
   history.replaceState(null,"",`#${id}`);}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);renderAll();});
+document.querySelector(".tabs").addEventListener("keydown",e=>{  // 矢印キーでタブ移動（WAI-ARIA tabs）
+  const bs=[...document.querySelectorAll(".tabs button")], i=bs.indexOf(document.activeElement); if(i<0)return;
+  const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:bs.length-1}[e.key]; if(j==null)return; e.preventDefault();
+  const b=bs[(j+bs.length)%bs.length]; b.focus(); b.click();});
 document.querySelectorAll(".lang a").forEach(a=>a.onclick=e=>{e.preventDefault();location.href=a.getAttribute("href")+location.hash;});  // 開いているタブを保つ
 
 (async()=>{
