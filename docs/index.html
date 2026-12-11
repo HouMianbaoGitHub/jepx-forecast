@@ -134,7 +134,11 @@ th:first-child,td:first-child{text-align:left;font-family:var(--sans)}
 thead th{color:var(--text-2);font-weight:500;background:var(--surface-2);text-transform:uppercase;font-size:11px;letter-spacing:.03em}
 tbody tr:hover td{background:rgba(37,125,224,.05)}
 td.best{font-weight:700;color:var(--neon)}
-.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:6px;background:var(--surface)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:6px;background:var(--surface);background:linear-gradient(to left,rgba(0,0,0,0),var(--surface) 70%) right/24px 100% no-repeat local,radial-gradient(farthest-side at 100% 50%,rgba(20,40,70,.16),rgba(0,0,0,0)) right/10px 100% no-repeat scroll,var(--surface)}
+.tablewrap table{background:transparent} .tablewrap tr>:first-child{position:sticky;left:0;background:var(--surface);z-index:1;text-align:left}
+body{overflow-x:clip} .prose code,.prose a{overflow-wrap:anywhere}
+.card h3 .nm{white-space:nowrap} .card h3{flex-wrap:wrap;column-gap:8px}
+.wk-narrow{display:none} @media (max-width:640px){.wk-wide{display:none} .wk-narrow{display:table-row-group}}
 .note{font-size:13px;color:var(--text-2)}
 h3.sec{font-family:var(--mono);font-size:13px;font-weight:500;margin:24px 0 10px;color:var(--text)}
 h3.sec::before{content:"## ";color:var(--accent)}
@@ -565,7 +569,7 @@ function renderTrack(){
   recent.forEach(d=>d.actual[trArea].forEach((v,k)=>{labels.push(`${d.date.slice(5)} ${slots[k]}`);act.push(v);fc.push(d.forecast[trArea][k]);}));
   charts.push(new Chart(document.getElementById("tr-chart"),{type:"line",data:{labels,datasets:[
     line(T[lang].lg_actual,act,css("--act"),{borderWidth:1.5}),line(T[lang].lg_forecast,fc,css("--fc"),{borderWidth:1.5})]},
-    options:{...baseOpts(UNIT[lang]),scales:{...baseOpts().scales,x:{grid:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:10,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,5);}}}}}}));
+    options:{...baseOpts(UNIT[lang]),scales:{...baseOpts().scales,x:{grid:{display:false},ticks:{color:css("--text-2"),maxTicksLimit:innerWidth<640?5:10,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,5);}}}}}}));
   tb.innerHTML=`<thead><tr><th>${T[lang].date}</th><th>Transformer</th><th>LEAR</th><th>${T[lang].naive}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}</tr></thead><tbody>`+
     t.days.slice().reverse().map(d=>`<tr><td>${d.date}</td><td><b>${fmt(d.mae)}</b></td><td>${fmt(d.mae_lear)}</td><td>${fmt(d.mae_naive)}</td>${AREAS.map(a=>`<td>${fmt(d.mae_area[a])}</td>`).join("")}</tr>`).join("")+"</tbody>";
 }
@@ -587,9 +591,11 @@ function renderWeek(){
     <div class="stat"><div class="k">${T[lang].wk_mae}</div><div class="v">${fmt(w.mae_all)}</div></div>
     ${w.rmae_all!=null?`<div class="stat"><div class="k">${T[lang].wk_rmae}</div><div class="v">${fmt(w.rmae_all,2)}</div></div>`:""}`;
   const tb=document.getElementById("wk-table"), nt=document.getElementById("wk-note");
-  if(w.rmae){tb.innerHTML=`<thead><tr><th></th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}</tr></thead><tbody>
+  if(w.rmae){tb.innerHTML=`<tbody class="wk-wide"><tr><th></th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}</tr>
     <tr><td>${T[lang].wk_area_mae}</td>${AREAS.map(a=>`<td>${fmt(w.mae[a])}</td>`).join("")}</tr>
-    <tr><td>${T[lang].wk_area_rmae}</td>${AREAS.map(a=>`<td>${fmt(w.rmae[a],2)}</td>`).join("")}</tr></tbody>`; nt.textContent=T[lang].wk_area_note;}
+    <tr><td>${T[lang].wk_area_rmae}</td>${AREAS.map(a=>`<td>${fmt(w.rmae[a],2)}</td>`).join("")}</tr></tbody>
+    <tbody class="wk-narrow"><tr><th></th><th>${T[lang].wk_area_mae}</th><th>${T[lang].wk_area_rmae}</th></tr>
+    ${AREAS.map((a,i)=>`<tr><td>${AREA_NAME[lang][i]}</td><td>${fmt(w.mae[a])}</td><td>${fmt(w.rmae[a],2)}</td></tr>`).join("")}</tbody>`; nt.textContent=T[lang].wk_area_note;}
   else{tb.innerHTML="";nt.textContent="";}
   dy.innerHTML=w.dates.map((d,k)=>`<div class="${w.source[k]==="live"?"live":"shade"}"><b>${md(d)} (${wd(d)})</b><span>${T[lang].src[w.source[k]]}</span></div>`).join("");
   const n=w.dates.length*48, labels=[];
@@ -602,7 +608,7 @@ function renderWeek(){
     o.plugins.shade={days:w.source,n,color:css("--shade")};
     o.plugins.tooltip.callbacks.title=it=>{const k=Math.floor(it[0].dataIndex/48);return `${it[0].label} · ${T[lang].src[w.source[k]]}`;};
     o.scales.x={grid:{display:true,drawTicks:false,color:c=>c.index%48===0&&c.index>0?css("--border"):"transparent"},
-      ticks:{color:css("--text-2"),autoSkip:false,maxRotation:0,callback:(v,k)=>k%48===24?labels[k].split(" ").slice(0,2).join(" "):""}};
+      ticks:{color:css("--text-2"),autoSkip:false,maxRotation:0,callback:function(v,k){return k%48===24?labels[k].split(" ").slice(0,this.chart.width<560?1:2).join(" "):"";}}};
     charts.push(new Chart(card.querySelector("canvas"),{type:"line",plugins:[shadePlugin],data:{labels,datasets:[
       line(T[lang].lg_actual,w.areas[a].actual,css("--act"),{borderWidth:1.5,tension:0}),
       line(T[lang].lg_forecast,w.areas[a].forecast,css("--fc"),{borderWidth:1.5,tension:0})]},options:o}));
@@ -623,7 +629,7 @@ async function renderHistory(){
   // 日別
   const dl=h.daily.map(d=>d.date), src=h.daily.map(d=>d.source==="live"?"live":"x");
   const o=baseOpts(U); o.plugins.shade={days:[],n:0};
-  o.scales.x.ticks={color:css("--text-2"),maxTicksLimit:13,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,7);}};
+  o.scales.x.ticks={color:css("--text-2"),maxTicksLimit:innerWidth<640?5:13,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,7);}};
   o.plugins.tooltip.callbacks.title=it=>`${it[0].label} · ${T[lang].src[h.daily[it[0].dataIndex].source]}`;
   const dayShade={id:"dayshade",beforeDatasetsDraw(c){const {ctx,chartArea:a,scales:{x}}=c;const st=(x.getPixelForValue(1)-x.getPixelForValue(0))/2;ctx.save();ctx.fillStyle=css("--shade");
     h.daily.forEach((d,k)=>{if(d.source!=="live"){const p=x.getPixelForValue(k);ctx.fillRect(Math.max(a.left,p-st),a.top,2*st+0.5,a.bottom-a.top);}});ctx.restore();}};
@@ -648,7 +654,7 @@ async function renderHistory(){
   document.getElementById("hi-mstats").innerHTML=[["Transformer MAE",mae(A.tf),true],["LEAR MAE",mae(A.lear)],["Naive MAE",mae(A.naive)],[T[lang].hi_bias,bias]].map(([k,v,hl])=>
     `<div class="stat"><div class="k">${AREA_CODE[AREAS.indexOf(hiArea)]} · ${k}</div><div class="v" ${hl?"":'style="color:var(--text);text-shadow:none"'}>${(k===T[lang].hi_bias&&v>0?"+":"")+fmt(v)}</div></div>`).join("");
   const md=d=>`${+d.slice(5,7)}/${+d.slice(8)}`, labels=[]; M.dates.forEach(d=>slots.forEach(s=>labels.push(`${md(d)} ${s}`)));
-  const tick={color:css("--text-2"),autoSkip:false,maxRotation:0,callback:(v,k)=>(k%48===24&&(Math.floor(k/48)%Math.ceil(M.dates.length/10)===0))?labels[k].split(" ")[0]:""};
+  const tick={color:css("--text-2"),autoSkip:false,maxRotation:0,callback:(v,k)=>(k%48===24&&(Math.floor(k/48)%Math.ceil(M.dates.length/(innerWidth<640?4:10))===0))?labels[k].split(" ")[0]:""};
   const grid={display:true,drawTicks:false,color:c=>c.index%48===0&&c.index>0?css("--grid"):"transparent"};
   const o1=baseOpts(U); o1.plugins.shade={days:M.source,n,color:css("--shade")}; o1.scales.x={grid,ticks:tick};
   o1.plugins.tooltip.callbacks.title=it=>`${it[0].label} · ${T[lang].src[M.source[Math.floor(it[0].dataIndex/48)]]}`;
@@ -755,7 +761,7 @@ async function renderCompare(){
     ...(cpHas(W,"q05")?cpBand(W.q05,W.q95):[]),...WK.slice().reverse().map(k=>ds(k,W[k])),ds("actual",W.actual)]},options:o1}));
   // 日平均
   const dm=k=>dates.map((_,d)=>{let s=0,c=0;for(let t=0;t<48;t++){const v=S[k][d*48+t];if(v!=null){s+=v;c++;}}return c?+(s/c).toFixed(2):null;});
-  const o2=baseOpts(U); o2.scales.x.ticks={color:css("--text-2"),maxTicksLimit:13,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,7);}};
+  const o2=baseOpts(U); o2.scales.x.ticks={color:css("--text-2"),maxTicksLimit:innerWidth<640?5:13,maxRotation:0,callback:function(v){return this.getLabelForValue(v).slice(0,7);}};
   o2.plugins.tooltip.mode="index"; o2.plugins.legend.reverse=true; o2.plugins.tooltip.intersect=false; o2.interaction={mode:"index",intersect:false};
   charts.push(new Chart(document.getElementById("cp-daily-chart"),{type:"line",data:{labels:dates,datasets:[
     ...CP_PRED.slice().reverse().filter(k=>cpHas(S,k)).map(k=>ds(k,dm(k),{borderWidth:1.1})),ds("actual",dm("actual"),{borderWidth:1.6})]},options:o2}));
