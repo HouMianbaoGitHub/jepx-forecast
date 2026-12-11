@@ -42,7 +42,7 @@ METHOD = {
 <h2>バックテストの要点</h2>
 <p>2025-12-06〜2026-12-05 の 365 日（本番と同じく 30 日ごとに再学習、LEAR は毎日再学習）で、P3 の MAE は 2.43 円/kWh（Naive 比 0.65）、旧 Transformer は 2.54、LEAR は 2.83 円/kWh でした。P3 と LEAR、P3 と旧 Transformer の差はいずれも Diebold–Mariano 検定で有意（p&lt;0.001）です。改善は主に日中（8〜17 時）で、日射量と価格の非線形な関係を捉えているためと考えられます。Transformer は過去の複数日を参照し 9 エリアのデータを共有している点も比較モデルと異なり、改善がアーキテクチャ自体によるものかは切り分けていません。</p>
 <h2>高価格アラート</h2>
-<p>各エリア・各コマについて、スポット価格が 30 円/kWh 以上になる確率を XGBoost の分類モデルで推定し、50% 以上を「高い」、20〜50% を「注意」として表示します。入力は毎朝の予測時点で必ず得られる情報だけです：P3 の予測値（当該コマ、当日のエリア平均・最大、全国）、前日・前週同時刻の価格、直近 7 日・28 日の平均価格、直近 7 日に 30 円以上となった頻度、カレンダー。学習には 2021-12〜2026-12 の P3 のアウトオブサンプル予測（30 日ごとに再学習）を使いました。1 年間のバックテスト（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）では AUC 0.97、確率 50% 以上で警告した場合の的中率 82%、高価格コマの捕捉率 59% で、確率はおおむね実際の頻度と一致しました。高価格がまれな時期（2025 年は 0.6%）には捕捉率が下がります。価格がどこまで上がるかではなく「高くなる可能性」を示す参考情報です。</p>
+<p>各エリア・各コマについて、P3 の予測値そのものが 30 円/kWh 以上なら「警告」、27.5 円以上なら「注意」として表示します（予測の色が濃いほど予測価格が高い）。2026-12-11 までは XGBoost の分類モデルで 30 円以上になる確率を出していましたが、同じアウトオブサンプルの予測（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）で比べると、予測値の閾値の方が的中率が高く（警告の的中率 86%・捕捉率 57%；確率モデルは 50% 以上で 82%・59%）、45 円以上の高騰の識別では明らかに優れていた（PR 曲線下面積 0.45 対 0.31）ため切り替えました。「注意」まで含めると的中率 73%・捕捉率 73% です。高価格がまれな時期（2025 年は 0.6%）にはどちらの方法でも捕捉率が大きく下がります。価格がどこまで上がるかではなく「高くなる可能性」を示す参考情報です。</p>
 <h2>限界</h2>
 <ul><li>需給実績・発電計画・燃料価格・連系線の情報は使っていません。</li>
 <li>市場環境が大きく変わる時期（燃料価格の急変、需給ひっ迫）には誤差が大きくなります。</li></ul>
@@ -56,7 +56,7 @@ METHOD = {
 <li>実績価格の著作権は JEPX に、気象データは Open-Meteo に帰属し、上記ライセンスの対象外です。実績価格を利用する場合は、JEPX の定めに従い出所を明示してください。</li></ul>
 <h2>データの利用</h2>
 <p>画面のデータはすべて静的ファイルとして取得できます（登録不要）。</p>
-<ul><li><code>data/forecast_latest.json</code>：最新の予測（発行時刻、全エリア × 48 コマ、高価格確率）</li>
+<ul><li><code>data/forecast_latest.json</code>：最新の予測（発行時刻、全エリア × 48 コマ）</li>
 <li><code>data/forecasts/YYYY-MM-DD.csv</code>（および <code>.json</code>）：各受渡日の予測。列：date, slot（1〜48）, time（コマ開始時刻 JST）, area, transformer, lear, naive（円/kWh）</li>
 <li><code>data/history/YYYY-MM.json</code>：月ごとの実績・予測・誤差（「履歴」タブの CSV / JSON ボタンからも取得できます）</li></ul>
 <p>公開済みの予測は後から修正しません。ファイル形式は予告なく変わることがあります。</p>
@@ -80,7 +80,7 @@ METHOD = {
 <h2>Backtest highlights</h2>
 <p>Over 365 days (2025-12-06 to 2026-12-05; refit every 30 days as in production, LEAR recalibrated daily) P3 reached an MAE of 2.43 JPY/kWh (0.65 of naive), versus 2.54 for the previous Transformer and 2.83 for LEAR. Both differences (P3 vs LEAR, P3 vs the previous Transformer) are significant in Diebold–Mariano tests (p&lt;0.001). The gain is concentrated in daytime (08–17h), consistent with a non-linear irradiance–price relation. The Transformer also sees several past days and pools all areas, so the gain is not attributed to the architecture alone.</p>
 <h2>High-price alert</h2>
-<p>For each area and slot, an XGBoost classifier estimates the probability that the spot price reaches 30 JPY/kWh or more; ≥ 50% is shown as “high” and 20–50% as “watch”. It only uses information available every morning at forecast time: the P3 forecast (the slot, the area’s daily mean and maximum, the national level), prices for the same slot one day and one week earlier, 7- and 28-day mean prices, the share of slots at or above 30 JPY over the last 7 days, and the calendar. It was trained on out-of-sample P3 forecasts (refit every 30 days) from 2021-12 to 2026-12. In a one-year backtest (2025-12-06 to 2026-12-05; 8.2% of slots were at or above 30 JPY) the AUC was 0.97; alerting at ≥ 50% probability, 82% of alerts were correct and 59% of high-price slots were caught, and the probabilities matched observed frequencies well. When high prices are rare (0.6% of slots in 2025) fewer of them are caught. The alert indicates the chance of a high price, not how high it will go.</p>
+<p>For each area and slot, the alert is based on the P3 forecast itself: ≥ 30 JPY/kWh is shown as an alert and ≥ 27.5 as a watch (darker cells mean a higher forecast price). Until 2026-12-11 an XGBoost classifier estimated the probability of ≥ 30 JPY. On the same out-of-sample forecasts (2025-12-06 to 2026-12-05; 8.2% of slots were ≥ 30 JPY) the forecast threshold was more precise (86% of alerts correct, 57% of high-price slots caught; the probability model at ≥ 50%: 82% and 59%) and clearly better at picking out spikes ≥ 45 JPY (area under the precision–recall curve 0.45 vs 0.31), so the alert was switched. Including watches, 73% are correct and 73% are caught. When high prices are rare (0.6% of slots in 2025) both methods catch far fewer of them. The alert indicates the chance of a high price, not how high it will go.</p>
 <h2>Limitations</h2>
 <ul><li>No information on demand/supply plans, outages, fuel prices or interconnector constraints.</li>
 <li>Errors grow when market conditions shift abruptly (fuel price shocks, supply tightness).</li></ul>
@@ -94,7 +94,7 @@ METHOD = {
 <li>Actual prices are © JEPX and weather data come from Open-Meteo; neither is covered by these licences. If you use the actual prices, state JEPX as the source as JEPX requires.</li></ul>
 <h2>Using the data</h2>
 <p>Everything shown here is available as static files, with no registration.</p>
-<ul><li><code>data/forecast_latest.json</code>: the latest forecast (issue time, all areas × 48 slots, high-price probabilities)</li>
+<ul><li><code>data/forecast_latest.json</code>: the latest forecast (issue time, all areas × 48 slots)</li>
 <li><code>data/forecasts/YYYY-MM-DD.csv</code> (and <code>.json</code>): the forecast for each delivery day. Columns: date, slot (1–48), time (slot start, JST), area, transformer, lear, naive (JPY/kWh)</li>
 <li><code>data/history/YYYY-MM.json</code>: actual prices, forecasts and errors by month (also via the CSV / JSON buttons on the History tab)</li></ul>
 <p>Published forecasts are never revised. File formats may change without notice.</p>
@@ -120,7 +120,7 @@ METHOD = {
 <h2>回测结果要点</h2>
 <p>在 2025-12-06 至 2026-12-05 的 365 天中（与线上一致，每 30 天重训一次；LEAR 每天重训），P3 的 MAE 为 2.43 日元/kWh（相对朴素预测为 0.65），旧版 Transformer 为 2.54，LEAR 为 2.83 日元/kWh。P3 与 LEAR、P3 与旧版 Transformer 之差经 Diebold–Mariano 检验均显著（p&lt;0.001）。改进主要出现在白天（8–17 时），可能是因为模型捕捉到了太阳辐照度与电价之间的非线性关系。不过，Transformer 还参考了过去多天的数据，并在 9 个供电区之间共享信息，这两点也与对照模型不同；因此尚未区分改进有多少来自模型结构本身。</p>
 <h2>高价预警</h2>
-<p>对每个供电区的每个时段，用 XGBoost 分类模型估计现货电价达到 30 日元/kWh 以上的概率。颜色越深表示概率越高，右栏列出概率 ≥ 50% 的时段。输入只使用每天早上预测时一定能获得的信息：P3 的预测值（该时段，以及当天的供电区平均值、最大值和全国值）、前一天和上周同一时段的电价、最近 7 天和 28 天的平均电价、最近 7 天电价 ≥ 30 日元的频率，以及日历。训练数据为 2021-12 至 2026-12 的 P3 样本外预测（每 30 天重训）。在一年的回测中（2025-12-06 至 2026-12-05，电价 ≥ 30 日元的时段占 8.2%），AUC 为 0.97；若在概率 ≥ 50% 时发出预警，精确率为 82%，召回率为 59%，预测概率与实际发生频率大体一致。高价时段很少的时期（例如 2025 年仅 0.6%），召回率会下降。该预警表示出现高价的可能性，不代表电价会涨到多高。</p>
+<p>对每个供电区的每个时段，直接看 P3 的预测值：≥ 30 日元/kWh 显示为「预警」，≥ 27.5 显示为「关注」（颜色越深表示预测电价越高）。2026-12-11 之前用的是 XGBoost 分类模型估计电价 ≥ 30 日元的概率。在同一批样本外预测上比较（2025-12-06 至 2026-12-05，≥ 30 日元的时段占 8.2%），预测值门槛的精确率更高（预警精确率 86%、召回率 57%；概率模型在 ≥ 50% 时为 82% 和 59%），对 ≥ 45 日元尖峰的识别也明显更好（PR 曲线下面积 0.45 对 0.31），因此改用本规则。含「关注」时精确率和召回率均为 73%。高价时段很少的时期（例如 2025 年仅 0.6%），两种方法的召回率都会大幅下降。该预警表示出现高价的可能性，不代表电价会涨到多高。</p>
 <h2>局限</h2>
 <ul><li>未使用供需实绩、发电计划、燃料价格和跨区联络线的信息。</li>
 <li>市场环境剧烈变化时（如燃料价格急变、供需紧张），误差会变大。</li></ul>
@@ -134,7 +134,7 @@ METHOD = {
 <li>实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。使用实际电价时，请按 JEPX 的要求注明出处。</li></ul>
 <h2>数据获取</h2>
 <p>页面上的数据都以静态文件公开，无需注册即可下载。</p>
-<ul><li><code>data/forecast_latest.json</code>：最新预测（发布时间、全部供电区 × 48 时段、高价概率）</li>
+<ul><li><code>data/forecast_latest.json</code>：最新预测（发布时间、全部供电区 × 48 时段）</li>
 <li><code>data/forecasts/YYYY-MM-DD.csv</code>（以及 <code>.json</code>）：各运行日的预测。列：date、slot（1–48）、time（时段开始时间，日本时间）、area、transformer、lear、naive（日元/kWh）</li>
 <li><code>data/history/YYYY-MM.json</code>：按月汇总的实际电价、预测和误差（也可在“历史数据”页用 CSV / JSON 按钮下载）</li></ul>
 <p>已发布的预测不会事后修改。文件格式可能不经通知而变更。</p>

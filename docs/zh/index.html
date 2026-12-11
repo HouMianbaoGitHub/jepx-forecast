@@ -331,7 +331,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 <h2>回测结果要点</h2>
 <p>在 2025-12-06 至 2026-12-05 的 365 天中（与线上一致，每 30 天重训一次；LEAR 每天重训），P3 的 MAE 为 2.43 日元/kWh（相对朴素预测为 0.65），旧版 Transformer 为 2.54，LEAR 为 2.83 日元/kWh。P3 与 LEAR、P3 与旧版 Transformer 之差经 Diebold–Mariano 检验均显著（p&lt;0.001）。改进主要出现在白天（8–17 时），可能是因为模型捕捉到了太阳辐照度与电价之间的非线性关系。不过，Transformer 还参考了过去多天的数据，并在 9 个供电区之间共享信息，这两点也与对照模型不同；因此尚未区分改进有多少来自模型结构本身。</p>
 <h2>高价预警</h2>
-<p>对每个供电区的每个时段，用 XGBoost 分类模型估计现货电价达到 30 日元/kWh 以上的概率。颜色越深表示概率越高，右栏列出概率 ≥ 50% 的时段。输入只使用每天早上预测时一定能获得的信息：P3 的预测值（该时段，以及当天的供电区平均值、最大值和全国值）、前一天和上周同一时段的电价、最近 7 天和 28 天的平均电价、最近 7 天电价 ≥ 30 日元的频率，以及日历。训练数据为 2021-12 至 2026-12 的 P3 样本外预测（每 30 天重训）。在一年的回测中（2025-12-06 至 2026-12-05，电价 ≥ 30 日元的时段占 8.2%），AUC 为 0.97；若在概率 ≥ 50% 时发出预警，精确率为 82%，召回率为 59%，预测概率与实际发生频率大体一致。高价时段很少的时期（例如 2025 年仅 0.6%），召回率会下降。该预警表示出现高价的可能性，不代表电价会涨到多高。</p>
+<p>对每个供电区的每个时段，直接看 P3 的预测值：≥ 30 日元/kWh 显示为「预警」，≥ 27.5 显示为「关注」（颜色越深表示预测电价越高）。2026-12-11 之前用的是 XGBoost 分类模型估计电价 ≥ 30 日元的概率。在同一批样本外预测上比较（2025-12-06 至 2026-12-05，≥ 30 日元的时段占 8.2%），预测值门槛的精确率更高（预警精确率 86%、召回率 57%；概率模型在 ≥ 50% 时为 82% 和 59%），对 ≥ 45 日元尖峰的识别也明显更好（PR 曲线下面积 0.45 对 0.31），因此改用本规则。含「关注」时精确率和召回率均为 73%。高价时段很少的时期（例如 2025 年仅 0.6%），两种方法的召回率都会大幅下降。该预警表示出现高价的可能性，不代表电价会涨到多高。</p>
 <h2>局限</h2>
 <ul><li>未使用供需实绩、发电计划、燃料价格和跨区联络线的信息。</li>
 <li>市场环境剧烈变化时（如燃料价格急变、供需紧张），误差会变大。</li></ul>
@@ -345,7 +345,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 <li>实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。使用实际电价时，请按 JEPX 的要求注明出处。</li></ul>
 <h2>数据获取</h2>
 <p>页面上的数据都以静态文件公开，无需注册即可下载。</p>
-<ul><li><code>data/forecast_latest.json</code>：最新预测（发布时间、全部供电区 × 48 时段、高价概率）</li>
+<ul><li><code>data/forecast_latest.json</code>：最新预测（发布时间、全部供电区 × 48 时段）</li>
 <li><code>data/forecasts/YYYY-MM-DD.csv</code>（以及 <code>.json</code>）：各运行日的预测。列：date、slot（1–48）、time（时段开始时间，日本时间）、area、transformer、lear、naive（日元/kWh）</li>
 <li><code>data/history/YYYY-MM.json</code>：按月汇总的实际电价、预测和误差（也可在“历史数据”页用 CSV / JSON 按钮下载）</li></ul>
 <p>已发布的预测不会事后修改。文件格式可能不经通知而变更。</p>
@@ -384,7 +384,7 @@ bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予�
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
   target_date:"対象日（受渡日）",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
   lg_ref:d=>`参考：${d} の実績`,
-  sp_title:t=>`高価格アラート：${t} 円/kWh 以上になる確率`,sp_lg_h:p=>`${p}% 以上（高い）`,sp_lg_w:(a,b)=>`${a}〜${b}%（注意）`,sp_lg_n:p=>`${p}% 未満`,
+  sp_title:t=>`高価格アラート：予測が ${t} 円/kWh 以上のコマ`,sp_scale:"予測価格",sp_unit:"円/kWh",sp_right:(h,w)=>`右欄：太字＝${h} 円以上（警告）、注意＝${w} 円以上`,sp_note2:"判定は予測値そのもの：30 円以上で「警告」、27.5 円以上で「注意」。過去 1 年（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）のアウトオブサンプル予測では、警告の的中率 86%・高価格コマの捕捉率 57%（注意まで含めると 73%・73%）。以前の XGBoost 確率モデル（同じ条件で 82%・59%、45 円以上の高騰では明らかに劣る）より良かったため、2026-12-11 に切り替えました。価格水準の見込みではなく「高くなる可能性」の参考情報です。",sp_lg_h:p=>`${p}% 以上（高い）`,sp_lg_w:(a,b)=>`${a}〜${b}%（注意）`,sp_lg_n:p=>`${p}% 未満`,
   sp_none:"アラートなし",sp_watch:"注意",sp_max:"最大",
   sp_note:e=>`過去 1 年のバックテスト（〜${e.test_end}，30 円以上のコマは全体の ${(e.rate*100).toFixed(1)}%）：AUC ${e.auc.toFixed(2)}。確率 50% 以上で警告した場合、的中率 ${Math.round(e.precision*100)}%、高価格コマの捕捉率 ${Math.round(e.recall*100)}%。価格の水準ではなく「高くなる可能性」の参考情報です。`,download:"予測値のダウンロード：",avg:"日平均",
   track_intro:"公開済みの予測（約定前に発行）と、その後に公表された実績価格の比較です。予測は公開後に一切修正しません。",
@@ -411,7 +411,7 @@ bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
   target_date:"Delivery date",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
   lg_ref:d=>`Reference: actual on ${d}`,
-  sp_title:t=>`High-price alert: probability of ≥ ${t} JPY/kWh`,sp_lg_h:p=>`≥ ${p}% (high)`,sp_lg_w:(a,b)=>`${a}–${b}% (watch)`,sp_lg_n:p=>`< ${p}%`,
+  sp_title:t=>`High-price alert: slots forecast at ≥ ${t} JPY/kWh`,sp_scale:"Forecast price",sp_unit:"JPY/kWh",sp_right:(h,w)=>`Right: bold = ≥ ${h} (alert); watch = ≥ ${w}`,sp_note2:"The alert uses the forecast itself: ≥ 30 JPY/kWh is an alert, ≥ 27.5 a watch. In one year of out-of-sample forecasts (2025-12-06 to 2026-12-05; 8.2% of slots were ≥ 30 JPY), 86% of alerts were correct and 57% of high-price slots were caught (73% and 73% including watches). This beat the previous XGBoost probability model (82% and 59% on the same sample, and clearly worse for spikes ≥ 45 JPY), so the alert was switched on 2026-12-11. It indicates the chance of high prices, not a price level to rely on.",sp_lg_h:p=>`≥ ${p}% (high)`,sp_lg_w:(a,b)=>`${a}–${b}% (watch)`,sp_lg_n:p=>`< ${p}%`,
   sp_none:"No alert",sp_watch:"watch",sp_max:"max",
   sp_note:e=>`One-year backtest (to ${e.test_end}; slots ≥ 30 JPY were ${(e.rate*100).toFixed(1)}% of all): AUC ${e.auc.toFixed(2)}. Alerting at ≥ 50% probability, ${Math.round(e.precision*100)}% of alerts were correct and ${Math.round(e.recall*100)}% of high-price slots were caught. This indicates the chance of a high price, not its level.`,download:"Download forecasts: ",avg:"daily avg",
   track_intro:"Published forecasts (issued before market clearing) compared with the prices JEPX later cleared. Forecasts are never revised after publication.",
@@ -438,7 +438,7 @@ bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线�
   disclaimer_short:"本站预测仅用于研究，不构成投资或交易建议。因使用本预测而产生的任何决策或损失，本站概不负责。",
   target_date:"运行日",issued_at:"发布时间（日本时间）",model:"模型",lg_forecast:"预测",lg_actual:"实际电价（JEPX）",
   lg_ref:d=>`参考：${d} 的实际电价`,
-  sp_title:t=>`高价预警：电价达到 ${t} 日元/kWh 以上的概率`,sp_lg_h:p=>`${p}% 以上（高）`,sp_lg_w:(a,b)=>`${a}–${b}%（关注）`,sp_lg_n:p=>`低于 ${p}%`,
+  sp_title:t=>`高价预警：预测达到 ${t} 日元/kWh 以上的时段`,sp_scale:"预测电价",sp_unit:"日元/kWh",sp_right:(h,w)=>`右栏：粗体为 ≥ ${h}（预警），关注为 ≥ ${w}`,sp_note2:"直接用预测值判断：≥ 30 日元/kWh 为「预警」，≥ 27.5 为「关注」。在过去一年（2025-12-06 至 2026-12-05；≥ 30 日元的时段占 8.2%）的样本外预测中，预警的精确率为 86%，高价时段召回率为 57%（含「关注」时为 73% 和 73%）。此前的 XGBoost 概率模型在同一样本上为 82% 和 59%，对 ≥ 45 日元的尖峰明显更差，因此于 2026-12-11 改用本规则。这是“可能出现高价”的参考信息，不是价格水平的预估。",sp_lg_h:p=>`${p}% 以上（高）`,sp_lg_w:(a,b)=>`${a}–${b}%（关注）`,sp_lg_n:p=>`低于 ${p}%`,
   sp_none:"无预警",sp_watch:"关注",sp_max:"最高",
   sp_note:e=>`过去一年的回测（截至 ${e.test_end}；电价 ≥ 30 日元的时段占全部时段的 ${(e.rate*100).toFixed(1)}%）：AUC 为 ${e.auc.toFixed(2)}。若在概率 ≥ 50% 时发出预警，精确率为 ${Math.round(e.precision*100)}%，召回率（高价时段被预警到的比例）为 ${Math.round(e.recall*100)}%。该指标表示出现高价的可能性，不代表电价会涨到多高。`,download:"下载预测数据：",avg:"日均",
   track_intro:"把申报截止前公开的预测，与之后 JEPX 公布的出清电价逐日对比。预测一经公开，不再修改。",
@@ -551,24 +551,26 @@ function renderForecast(){
 function spans(idx){const out=[];idx.forEach(k=>{const l=out[out.length-1];if(l&&l[1]===k-1)l[1]=k;else out.push([k,k]);});
   return out.map(([a,b])=>`${slots[a]}–${b===47?"24:00":slots[b+1]}`);}
 function renderSpike(f){
-  const box=document.getElementById("fc-spike"), sp=f.spike;
-  if(!sp){box.style.display="none";return;} box.style.display="";
-  const hi=sp.levels.high, wa=sp.levels.watch, L=T[lang], pc=x=>Math.round(x*100);
-  document.getElementById("sp-title").textContent=L.sp_title(sp.threshold);
-  const BINS=[.05,.1,.2,.35,.5,.7,.85], RAMP=["#fde4e1","#fbc4bd","#f69a8f","#ee6b5f","#dc3c3d","#b3262a","#7e1619"], lv=x=>{let k=0;while(k<BINS.length&&x>=BINS[k])k++;return k;};
-  document.getElementById("sp-lg").innerHTML=`<span class="t">${{ja:"確率",en:"Probability",zh:"概率"}[lang]}　&lt;5%</span><i style="background:var(--surface-2)"></i>`+
-    RAMP.map((c,k)=>`<i style="background:${c};color:${k>3?"#fff":"#5a6676"}" title="${pc(BINS[k])}%${k<6?"–"+pc(BINS[k+1])+"%":"+"}">${pc(BINS[k])}</i>`).join("")+
-    `<span class="t">%</span><span class="t" style="margin-left:14px">${{ja:`右欄：太字＝${pc(hi)}%以上の時間帯`,en:`Right: bold = slots ≥ ${pc(hi)}%`,zh:`右栏：粗体为概率 ≥ ${pc(hi)}% 的时段`}[lang]}</span>`;
+  // 高価格アラート：予測値そのもので判定（30 円以上＝警告、27.5 円以上＝注意）。2026-12-11 に XGBoost 確率から切替（同一サンプル比較 E89）
+  const box=document.getElementById("fc-spike"), fc=f.forecast;
+  if(!fc){box.style.display="none";return;} box.style.display="";
+  const sp=f.spike&&f.spike.method==="forecast_threshold"?f.spike:{threshold:30,levels:{high:30,watch:27.5}};
+  const hi=sp.levels.high, wa=sp.levels.watch, L=T[lang];
+  document.getElementById("sp-title").textContent=L.sp_title(hi);
+  const BINS=[20,25,wa,hi,35,40,45], RAMP=["#fde4e1","#fbc4bd","#f69a8f","#ee6b5f","#dc3c3d","#b3262a","#7e1619"], lv=x=>{let k=0;while(k<BINS.length&&x>=BINS[k])k++;return k;};
+  document.getElementById("sp-lg").innerHTML=`<span class="t">${L.sp_scale}　&lt;${BINS[0]}</span><i style="background:var(--surface-2)"></i>`+
+    RAMP.map((c,k)=>`<i style="background:${c};color:${k>3?"#fff":"#5a6676"}" title="${BINS[k]}${k<6?"–"+BINS[k+1]:"+"}">${BINS[k]}</i>`).join("")+
+    `<span class="t">${L.sp_unit}</span><span class="t" style="margin-left:14px">${L.sp_right(hi,wa)}</span>`;
   let h="";
-  AREAS.forEach((a,i)=>{const p=sp.prob[a];
+  AREAS.forEach((a,i)=>{const p=fc[a];
     h+=`<div class="lb">${AREA_NAME[lang][i]}</div>`;
-    p.forEach((x,k)=>{const v=lv(x);h+=`<div class="c ${v?"l"+v:""}" aria-hidden="true" title="${AREA_NAME[lang][i]} ${slots[k]}  ${pc(x)}%"></div>`;});
+    p.forEach((x,k)=>{const v=lv(x);h+=`<div class="c ${v?"l"+v:""}" aria-hidden="true" title="${AREA_NAME[lang][i]} ${slots[k]}  ${fmt(x,1)}"></div>`;});
     const H=p.map((x,k)=>x>=hi?k:-1).filter(k=>k>=0), W=p.map((x,k)=>x>=wa?k:-1).filter(k=>k>=0), mx=Math.max(...p);
     const txt=H.length?`<b>${spans(H).join(", ")}</b>`:W.length?`${L.sp_watch} ${spans(W).join(", ")}`:L.sp_none;
-    h+=`<div class="sm" title="${spans(W).join(", ")}">${txt} · ${L.sp_max} ${pc(mx)}%</div>`;});
-  h+=`<div></div>`+["00","06","12","18","00","06","12","18"].slice(0,4).map(t=>`<div class="ax" style="grid-column:span 12">${t}:00</div>`).join("")+`<div class="axr"></div>`;
+    h+=`<div class="sm" title="${spans(W).join(", ")}">${txt} · ${L.sp_max} ${fmt(mx,1)}</div>`;});
+  h+=`<div></div>`+["00","06","12","18"].map(t=>`<div class="ax" style="grid-column:span 12">${t}:00</div>`).join("")+`<div class="axr"></div>`;
   document.getElementById("sp-grid").innerHTML=h;
-  document.getElementById("sp-note").textContent=sp.eval?L.sp_note(sp.eval):"";
+  document.getElementById("sp-note").textContent=L.sp_note2;
 }
 
 let trArea="Tokyo";
@@ -842,7 +844,7 @@ zh:{
  tf1:["Transformer ×6（P3）","6 种结构各自训练，取等权平均"], out1:["点预测","9 个供电区 × 48 个时段（日元/kWh）"],
  lear:["LEAR（对照）","每个供电区、每个时段一个 LASSO 线性回归"], naive:["朴素预测（对照）","沿用上周或前一天同一时段的电价"],
  xgb1:["XGBoost 修正层","学习 Transformer 的误差并加以修正"], fin:["最终预测","Transformer 预测 + 修正量"],
- sp1:["高价警报","XGBoost 分类器：各时段电价 ≥ 30 日元/kWh 的概率"],
+ sp1:["高价预警","P3 预测 ≥ 30 日元/kWh 的时段（≥ 27.5 为关注）"],
  seq:"输入序列：对每个供电区，取过去 28 天、每天一个 token，再接上目标日的 1 个 token（共 29 个）。目标日 token 里的电价和出清电量置零，天气换成前一天发布的预报。",
  seqL:["过去 28 天","目标日"],
  tok:[["分区电价",48],["系统电价",48],["出清电量",48],["区内天气 3 项 × 24 小时",72],["全国平均太阳辐照度",24],["目标日标记",1],["日历",12]],
@@ -853,7 +855,7 @@ zh:{
  p3N:"6 个结构不同的 Transformer 各自训练后取等权平均。天气使用按人口和设备容量加权的区域平均，训练时目标日天气也使用前一天的预报（与实际运行一致）。",
  xin:["Transformer 的点预测和分位数预测","全国申报曲线（买入/卖出报价曲线）特征（前两天公布）","前一天、上周同一时段的电价","目标日天气预报（加权）","OCCTO 广域备用率（后天断面）","HJKS 已公布的停机信息","日历（休日、飞石连休等）"],
  xN:"XGBoost（目标为绝对误差）学习“实际电价 − Transformer 预测”；每 30 天用此前全部样本外数据重新训练。所有特征都在前一天 8:30 之前可得。",
- spN:"特征：P3 预测（当时段、当日区内平均/最大、全国）、前一天/上周同时段电价、近 7/28 天平均、近 7 天超过 30 日元的频率、日历。"
+ spN:"直接用 P3 的预测值设门槛。2026-12-11 之前用的是 XGBoost 概率模型；在同一批样本外数据上比较，预测值门槛的精确率更高，对 ≥ 45 日元的尖峰也明显更好，因此改用。"
 },
 ja:{
  intro:"本サイトの毎日の予測は、以下の部品で構成されています。実線の枠は現在稼働中、点線の枠は研究中で未導入の部分です。",
@@ -863,7 +865,7 @@ ja:{
  tf1:["Transformer ×6（P3）","構造の異なる 6 本を個別に学習し平均"], out1:["点予測","9 エリア × 48 コマ（円/kWh）"],
  lear:["LEAR（比較用）","エリア・コマごとの LASSO 線形回帰"], naive:["Naive（比較用）","前週または前日の同時刻の価格"],
  xgb1:["XGBoost 補正層","Transformer の誤差を学習して補正"], fin:["最終予測","Transformer 予測 ＋ 補正量"],
- sp1:["高価格アラート","XGBoost 分類器：各コマが 30 円/kWh 以上になる確率"],
+ sp1:["高価格アラート","P3 の予測が 30 円/kWh 以上のコマ（27.5 円以上は注意）"],
  seq:"入力系列：エリアごとに、過去 28 日分（1 日 1 トークン）に予測対象日の 1 トークンを加えた計 29 トークン。対象日トークンの価格・約定量は 0、気象は前日発表の予報。",
  seqL:["過去 28 日","対象日"],
  tok:[["エリアプライス",48],["システムプライス",48],["約定量",48],["エリア気象 3 項目 × 24 時間",72],["全国平均日射量",24],["対象日フラグ",1],["カレンダー",12]],
@@ -874,7 +876,7 @@ ja:{
  p3N:"構造の異なる 6 本を個別に学習し等重み平均。気象は人口・設備容量で加重したエリア平均を使い、学習時の対象日気象も前日発表の予報を使用（運用と同じ条件）。",
  xin:["Transformer の点予測と分位点予測","全国入札カーブの特徴量（2 日前公表）","前日・前週同コマの価格","対象日の気象予報（加重）","OCCTO 広域予備率（翌々日断面）","HJKS 公表済みの停止情報","カレンダー（休日・飛び石など）"],
  xN:"XGBoost（絶対誤差を目的関数）が「実績 − Transformer 予測」を学習。30 日ごとに、それ以前のサンプル外データ全体で再学習。特徴量はすべて前日 8:30 までに入手可能。",
- spN:"特徴量：P3 の予測（当該コマ・当日エリア平均/最大・全国）、前日/前週同時刻の価格、直近 7/28 日平均、直近 7 日に 30 円を超えた頻度、カレンダー。"
+ spN:"P3 の予測値にそのまま閾値を当てます。2026-12-11 までは XGBoost の確率モデルでしたが、同じアウトオブサンプルのデータで比べると予測値の閾値の方が的中率が高く、45 円以上の高騰でも明らかに良かったため切り替えました。"
 },
 en:{
  intro:"Each daily forecast on this site is built from the parts below. Solid boxes run in production; dashed boxes are research components not yet deployed.",
@@ -884,7 +886,7 @@ en:{
  tf1:["Transformer ×6 (P3)","6 different structures, trained separately and averaged"], out1:["Point forecast","9 areas × 48 slots (JPY/kWh)"],
  lear:["LEAR (benchmark)","one LASSO linear regression per area and slot"], naive:["Naive (benchmark)","same slot one week or one day earlier"],
  xgb1:["XGBoost correction","learns the Transformer's error and corrects it"], fin:["Final forecast","Transformer + correction"],
- sp1:["High-price alert","XGBoost classifier: probability that a slot is ≥ 30 JPY/kWh"],
+ sp1:["High-price alert","Slots where the P3 forecast is ≥ 30 JPY/kWh (≥ 27.5 = watch)"],
  seq:"Input sequence: for each area, one token per day for the past 28 days plus one token for the target day (29 in total). In the target-day token, prices and volume are zero and weather is the forecast issued the day before.",
  seqL:["past 28 days","target day"],
  tok:[["area price",48],["system price",48],["cleared volume",48],["area weather, 3 variables × 24 h",72],["national mean solar radiation",24],["target-day flag",1],["calendar",12]],
@@ -895,7 +897,7 @@ en:{
  p3N:"Six structurally different Transformers are trained separately and averaged with equal weights. Weather is a population- and capacity-weighted area mean, and training also uses day-ahead weather forecasts for the target day, as in operation.",
  xin:["Transformer point and quantile forecasts","national bid-curve features (published two days ahead)","prices in the same slot one day and one week earlier","target-day weather forecast (weighted)","OCCTO wide-area reserve margin (two days ahead)","outages already announced on HJKS","calendar (holidays, bridge days)"],
  xN:"XGBoost (absolute-error objective) learns \"actual − Transformer forecast\", refitted every 30 days on all earlier out-of-sample data. Every feature is available by 08:30 on the day before.",
- spN:"Features: P3 forecast (slot, daily area mean/max, national), prices one day and one week earlier, 7- and 28-day means, how often the last 7 days exceeded 30 JPY, calendar."
+ spN:"A threshold on the P3 forecast itself. Until 2026-12-11 an XGBoost probability model was used; on the same out-of-sample data the forecast threshold was more precise and clearly better for spikes ≥ 45 JPY, so it was replaced."
 }};
 function renderArch(){
   const A=ARCH[lang]||ARCH.en, el=document.getElementById("arch-body");

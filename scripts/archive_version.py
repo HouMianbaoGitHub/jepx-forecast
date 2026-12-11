@@ -39,6 +39,7 @@ def main(tags):
                     h = re.sub(r'\s*<link rel="(canonical|alternate)"[^>]*>', "", h)
                     h = re.sub(r"\s*<script[^>]*goatcounter[^>]*></script>", "", h)
                     h = h.replace("<head>", '<head>\n<meta name="robots" content="noindex">', 1)
+                    h = re.sub(r'const GC="[^"]*"', 'const GC=""', h)   # アーカイブではアクセスを計測しない
                     h = re.sub(r"(<body[^>]*>)", lambda mm: mm.group(1) + banner(tag, date), h, count=1)
                     data = h.encode("utf-8")
                 open(dst, "wb").write(data)

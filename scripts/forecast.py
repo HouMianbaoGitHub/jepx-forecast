@@ -80,20 +80,10 @@ preds = {"transformer": tf_raw,
          "lear": md.predict_lear(lear, APx, SPx, Vx, CAL, WN, d),
          "naive": md.predict_naive(APx, dx, d)}
 preds = {m: np.clip(p, 0.01, None) for m, p in preds.items()}        # JEPX の下限 0.01 円
-# 高価格アラート：各コマが閾値（30 円/kWh）以上になる確率。モデルが無い・失敗した場合は省略し、予測の発行は止めない。
-spike_out, spike_p = None, None
-try:
-    from jepxfc import spike
-    sm, smeta = spike.load(md.MODELS)
-    if sm is not None:
-        spike_p = spike.predict(sm, spike.features(APx, CAL, dx.month.values, tf_raw, d)).reshape(dt.NA, dt.S)
-        k = max(smeta["eval"]); ev = smeta["eval"][k]; hi = smeta["alert_levels"]["high"]
-        spike_out = {"threshold": smeta["threshold_jpy"], "levels": smeta["alert_levels"],
-                     "prob": {a: [round(float(x), 3) for x in spike_p[i]] for i, a in enumerate(dt.AREAS)},
-                     "eval": {"test_end": k, "auc": round(ev["auc"], 3), "bss": round(ev["bss"], 3), "rate": round(ev["rate"], 4),
-                              "precision": round(ev[f"alert{hi}"]["precision"], 3), "recall": round(ev[f"alert{hi}"]["recall"], 3)}}
-except Exception as e:
-    print(f"高価格アラートを省略しました：{e}")
+# 高価格アラート：予測値そのものが閾値以上のコマ（30 円以上＝警告、27.5 円以上＝注意）。
+# 2026-12-11 に XGBoost の確率モデルから切り替え：同一サンプルの比較（research/xp/e89_alert.py）で予測値の方が良かったため。
+spike_out = {"method": "forecast_threshold", "threshold": 30.0, "levels": {"high": 30.0, "watch": 27.5}}
+spike_p = None
 as_dict = lambda p: {a: [round(float(x), 2) for x in p[i]] for i, a in enumerate(dt.AREAS)}
 info = json.load(open(os.path.join(md.MODELS, "train_info.json")))
 

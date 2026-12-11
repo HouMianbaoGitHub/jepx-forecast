@@ -2,9 +2,33 @@
  "repo": "https://github.com/HouMianbaoGitHub/jepx-forecast",
  "versions": [
   {
-   "v": "v2.1",
+   "v": "v2.2",
    "date": "2026-12-11",
    "current": true,
+   "items": {
+    "ja": [
+     "高価格アラートを、XGBoost の確率モデルから「予測値が 30 円/kWh 以上で警告、27.5 円以上で注意」に変更（同一サンプルの比較で的中率が高く、45 円以上の高騰の識別でも優れていたため）。ヒートマップは予測価格で色分け",
+     "累計アクセス数を 6 桁の色付き表示にし、goatcounter.com が遮断されていても表示されるように変更",
+     "スマートフォン表示を改善（表の先頭列を固定・横スクロールの目印、狭い画面での軸ラベル）",
+     "グラフのアクセシビリティ：各グラフに読み上げ用の要約、「数値を表で見る」、タブのキーボード操作、動きを減らす設定への対応"
+    ],
+    "en": [
+     "High-price alert changed from an XGBoost probability model to a threshold on the forecast itself (≥ 30 JPY/kWh = alert, ≥ 27.5 = watch), which was more precise on the same sample and clearly better for spikes ≥ 45 JPY. The heatmap now shows forecast price levels",
+     "Visit counter shown as six coloured digits and still shown when goatcounter.com is blocked",
+     "Better phone layout (sticky first column and scroll hint on tables, fewer axis labels on narrow screens)",
+     "Chart accessibility: a screen-reader summary for every chart, \"Show values as a table\", keyboard navigation of tabs, and reduced-motion support"
+    ],
+    "zh": [
+     "高价预警由 XGBoost 概率模型改为直接用预测值判断（≥ 30 日元/kWh 为预警，≥ 27.5 为关注）：在同一样本上精确率更高，对 ≥ 45 日元的尖峰也明显更好。热力图改为按预测电价着色",
+     "累计访问量改为 6 位彩色数字，且在 goatcounter.com 被拦截时也能显示",
+     "改进手机显示（表格首列固定、横向滚动提示，窄屏下减少坐标轴标签）",
+     "图表无障碍：每张图附读屏摘要和「以表格查看数值」，标签页支持键盘操作，并遵循“减少动态效果”设置"
+    ]
+   }
+  },
+  {
+   "v": "v2.1",
+   "date": "2026-12-11",
    "items": {
     "ja": [
      "ライセンスを明記（予測データ CC BY 4.0、コード MIT）。「手法・免責事項」にデータの利用・引用・プライバシー・お問い合わせを追加",
@@ -13,9 +37,7 @@
      "気象データ取得の不具合を修正（過去気象 API の終了日を UTC の当日までに制限し、失敗時は予報 API の解析値で代替）",
      "「直近 1 週間」にエリア別の MAE と rMAE（ナイーブ比）を追加",
      "当日の予測が未公開のとき、表示中の予測が古いことを知らせる表示を追加",
-     "この「更新記録」ページと旧版のアーカイブを追加",
-     "スマートフォン表示を改善（表の先頭列を固定・横スクロールの目印、狭い画面での軸ラベル）",
-     "グラフのアクセシビリティ：各グラフに読み上げ用の要約、「数値を表で見る」、タブのキーボード操作、動きを減らす設定への対応"
+     "この「更新記録」ページと旧版のアーカイブを追加"
     ],
     "en": [
      "Licences stated (forecast data CC BY 4.0, code MIT). Data use, citation, privacy and contact sections added to Method & disclaimer",
@@ -24,9 +46,7 @@
      "Fixed weather download (historical-weather API end date capped at the current UTC date; falls back to forecast-API analysis on failure)",
      "Past week: per-area MAE and rMAE (relative to naive)",
      "Notice when today's forecast has not been published and the one shown is older",
-     "This changelog and archived copies of earlier versions",
-     "Better phone layout (sticky first column and scroll hint on tables, fewer axis labels on narrow screens)",
-     "Chart accessibility: a screen-reader summary for every chart, \"Show values as a table\", keyboard navigation of tabs, and reduced-motion support"
+     "This changelog and archived copies of earlier versions"
     ],
     "zh": [
      "写明许可协议（预测数据 CC BY 4.0，代码 MIT）；「方法与免责声明」增加数据使用、引用、隐私和联系方式",
@@ -35,9 +55,7 @@
      "修复气象数据下载（历史气象 API 的结束日期限制在 UTC 当天以内，失败时改用预报 API 的分析值）",
      "「最近 7 天」增加各供电区的 MAE 和 rMAE（相对朴素预测）",
      "当天预测尚未发布时，提示当前显示的是较早的预测",
-     "新增本「更新记录」页面和旧版存档",
-     "改进手机显示（表格首列固定、横向滚动提示，窄屏下减少坐标轴标签）",
-     "图表无障碍：每张图附读屏摘要和「以表格查看数值」，标签页支持键盘操作，并遵循“减少动态效果”设置"
+     "新增本「更新记录」页面和旧版存档"
     ]
    }
   },
