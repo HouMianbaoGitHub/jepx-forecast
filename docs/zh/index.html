@@ -185,7 +185,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
   <div class="top">
     <div><div class="kicker"><span class="p">~/jepx-forecast</span><span class="d">$</span> run --areas 9 --slots 48 --daily</div>
       <h1><span data-i18n="title">JEPX 日前现货电价预测</span><span class="cur"></span></h1>
-      <p class="sub" data-i18n="subtitle">每天在申报截止（前一天 10:00）之前，预测并公开日本 9 个供电区的分区电价；出清后用实际电价评分。</p></div>
+      <p class="sub" data-i18n="subtitle">每天在申报截止（前一天 10:00）之前，预测并公开日本 9 个供电区的分区电价；出清后用成交价评分。</p></div>
     <div class="lang"><a href="../" hreflang="ja" lang="ja">JA</a><a href="../en/" hreflang="en" lang="en">EN</a><a href="../zh/" hreflang="zh-Hans" lang="zh" class="on">中文</a></div>
   </div>
   <div class="status" id="status"></div>
@@ -212,7 +212,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
       <div class="stat"><div class="k"><label for="fc-date" data-i18n="target_date">运行日</label></div><div class="v"><select id="fc-date" class="sel big"></select></div></div>
       <div class="stat"><div class="k" data-i18n="issued_at">发布时间（日本时间）</div><div class="v" id="fc-issued" style="font-size:16px">–</div></div>
       <div class="stat"><div class="k" data-i18n="model">模型</div><div class="v" id="fc-model" style="font-size:16px">–</div></div>
-      <div class="stat" id="fc-mae-st" hidden><div class="k" data-i18n="fc_mae">与实际电价的 MAE（9 个供电区平均）</div><div class="v" id="fc-mae">–</div></div>
+      <div class="stat" id="fc-mae-st" hidden><div class="k" data-i18n="fc_mae">与成交价的 MAE（9 个供电区平均）</div><div class="v" id="fc-mae">–</div></div>
     </div>
     <div id="fc-spike" style="display:none;margin:0 0 20px">
       <h3 class="sec" id="sp-title"></h3>
@@ -221,9 +221,9 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
       <p class="note" id="sp-note" style="margin-top:8px"></p>
     </div>
     <div class="legend"><span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">预测</span></span>
-      <span id="lg-act" hidden><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">实际电价（JEPX）</span></span>
+      <span id="lg-act" hidden><i style="border-color:var(--act)"></i><span data-i18n="fc_act">成交价（JEPX，交割前一天公布）</span></span>
       <span id="lg-refw"><i class="dash" style="border-color:var(--ref)"></i><span id="lg-ref"></span></span></div>
-    <p class="note" id="fc-pastnote" hidden data-i18n="fc_past">正在显示过去的运行日：比较当时公开的预测与 JEPX 实际电价（预测发布后不再修改）。</p>
+    <p class="note" id="fc-pastnote" hidden data-i18n="fc_past">正在显示过去的运行日：比较当时公开的预测与 JEPX 成交价（预测发布后不再修改）。</p>
     <div class="grid3" id="fc-grid"></div>
     <p class="note" style="margin-top:14px"><span data-i18n="download">下载预测数据：</span>
       <a id="dl-csv" href="#">CSV</a> · <a id="dl-json" href="#">JSON</a></p>
@@ -231,10 +231,10 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 
   <!-- 直近 1 週間 -->
   <section id="week">
-    <p class="note" data-i18n="wk_intro">列出已公布出清结果的最近 7 天里，9 个供电区每 30 分钟的实际电价与本站预测（Transformer）。</p>
+    <p class="note" data-i18n="wk_intro">列出已公布出清结果的最近 7 天里，9 个供电区每 30 分钟的成交价与本站预测（Transformer）。</p>
     <div class="meta" id="wk-stats"></div>
     <div class="tablewrap"><table id="wk-table"></table></div><p class="note" id="wk-note"></p>
-    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">实际电价（JEPX）</span></span>
+    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">成交价（JEPX）</span></span>
       <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">预测</span></span>
       <span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade">非事前预测（回测或事后预测）</span></span></div>
     <div class="days" id="wk-days"></div>
@@ -247,7 +247,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <p class="note" data-i18n="track_intro">把申报截止前公开的预测，与之后 JEPX 公布的出清电价逐日对比。预测一经公开，不再修改。</p>
     <div class="meta" id="tr-stats"></div>
     <div class="controls" id="tr-area"></div>
-    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">实际电价（JEPX）</span></span>
+    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">成交价（JEPX）</span></span>
       <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">预测</span></span></div>
     <div class="card"><div class="chart big"><canvas id="tr-chart"></canvas></div></div>
     <h3 class="sec" data-i18n="tr_daily_title">每日 MAE（9 个供电区平均，日元/kWh）；各区列为 Transformer 的误差</h3>
@@ -256,7 +256,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 
   <!-- 履歴 -->
   <section id="history">
-    <p class="note" data-i18n="hi_intro">公开全部历史期间的实际电价、本站预测（Transformer）、对照模型（LEAR、朴素预测）及各自的误差。选择月份后，可查看并下载每 30 分钟的数据。</p>
+    <p class="note" data-i18n="hi_intro">公开全部历史期间的成交价、本站预测（Transformer）、对照模型（LEAR、朴素预测）及各自的误差。选择月份后，可查看并下载每 30 分钟的数据。</p>
     <div class="meta" id="hi-stats"></div>
     <h3 class="sec" data-i18n="hi_daily_title">每日 MAE（9 个供电区平均，日元/kWh）</h3>
     <div class="legend"><span><i style="border-color:var(--tf)"></i>Transformer</span><span><i style="border-color:var(--lear)"></i>LEAR</span>
@@ -268,19 +268,19 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <h3 class="sec" data-i18n="hi_detail_title">月度详情（每 30 分钟）</h3>
     <div class="controls"><select id="hi-sel" class="sel"></select><span id="hi-area" class="controls" style="margin:0"></span></div>
     <div class="meta" id="hi-mstats"></div>
-    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">实际电价（JEPX）</span></span>
+    <div class="legend"><span><i style="border-color:var(--act)"></i><span data-i18n="lg_actual">成交价（JEPX）</span></span>
       <span><i style="border-color:var(--fc)"></i><span data-i18n="lg_forecast">预测</span></span>
       <span><i class="box" style="background:var(--shade)"></i><span data-i18n="wk_shade">非事前预测（回测或事后预测）</span></span></div>
     <div class="card"><div class="chart" style="height:260px"><canvas id="hi-chart"></canvas></div></div>
-    <h3 class="sec" data-i18n="hi_err_title">预测误差（预测 − 实际，日元/kWh）：正值表示预测偏高，负值表示预测偏低</h3>
+    <h3 class="sec" data-i18n="hi_err_title">预测误差（预测 − 成交价，日元/kWh）：正值表示预测偏高，负值表示预测偏低</h3>
     <div class="card"><div class="chart" style="height:170px"><canvas id="hi-err"></canvas></div></div>
-    <p class="note" style="margin-top:12px"><span data-i18n="hi_dl">本月全部供电区的数据（实际电价、预测、误差）：</span> <a href="#" id="hi-csv">CSV</a> · <a href="#" id="hi-json">JSON</a></p>
-    <p class="note" data-i18n="hi_note">实际电价来源：日本卸電力取引所（JEPX）。2025-12-06 至 2026-12-05 为回测（事后）；此后为事前预测，少数检验用的事后预测已另行标注。</p>
+    <p class="note" style="margin-top:12px"><span data-i18n="hi_dl">本月全部供电区的数据（成交价、预测、误差）：</span> <a href="#" id="hi-csv">CSV</a> · <a href="#" id="hi-json">JSON</a></p>
+    <p class="note" data-i18n="hi_note">成交价来源：日本卸電力取引所（JEPX）。2025-12-06 至 2026-12-05 为回测（事后）；此后为事前预测，少数检验用的事后预测已另行标注。</p>
   </section>
 
   <!-- モデル比較 -->
   <section id="compare">
-    <p class="note" data-i18n="cp_intro">把同一期间的实际电价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。&quot;全国&quot;为 9 个供电区的简单平均。</p>
+    <p class="note" data-i18n="cp_intro">把同一期间的成交价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。&quot;全国&quot;为 9 个供电区的简单平均。</p>
     <div class="legend" id="cp-legend0" style="margin-top:6px"></div>
     <h3 class="sec" data-i18n="cp_day_title">单日 9 个供电区对比</h3>
     <div class="controls"><button id="cp-prev">◀</button><select id="cp-day" class="sel"></select><button id="cp-next">▶</button></div>
@@ -296,7 +296,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <h3 class="sec" data-i18n="cp_hour_title">各时刻的 MAE（日元/kWh）：差异出现在哪些时段</h3>
     <p class="note" id="cp-hour-days"></p>
     <div class="card"><div class="chart" style="height:240px"><canvas id="cp-hour-chart"></canvas></div></div>
-    <p class="note" style="margin-top:12px" data-i18n="cp_note">所有预测都只使用前一天能获得的信息。2026-12-05 之前为回测（Transformer 为 P3，即 6 种不同结构的平均，每 30 天重训）；之后是本站在申报截止前发布的预测（从 2026-12-12 运行日起改用 P3，此前为旧版 Transformer）。修正层（用 XGBoost 分位数回归修正 P3 的预测，阴影带为 5–95% 区间）和 DNN（Lago 等 2021 的多层感知机，每天重训）是研究模型，只在回测期间显示。朴素预测直接沿用上周或前一天同一时段的实际电价。</p>
+    <p class="note" style="margin-top:12px" data-i18n="cp_note">所有预测都只使用前一天能获得的信息。2026-12-05 之前为回测（Transformer 为 P3，即 6 种不同结构的平均，每 30 天重训）；之后是本站在申报截止前发布的预测（从 2026-12-12 运行日起改用 P3，此前为旧版 Transformer）。修正层（用 XGBoost 分位数回归修正 P3 的预测，阴影带为 5–95% 区间）和 DNN（Lago 等 2021 的多层感知机，每天重训）是研究模型，只在回测期间显示。朴素预测直接沿用上周或前一天同一时段的成交价。</p>
   </section>
 
   <!-- バックテスト -->
@@ -312,7 +312,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
     <p class="note" id="bt-intro"></p>
     <h3 class="sec" data-i18n="bt_table_title">各供电区的平均绝对误差 MAE（日元/kWh，越低越好）</h3>
     <div class="tablewrap"><table id="bt-table"></table></div>
-    <p class="note" data-i18n="bt_table_note">粗体表示该列误差最小的模型。rMAE 为相对朴素预测（取上周或前一天同一时段的电价）的误差之比；nMAE 为 MAE 除以测试期平均实际电价（%）。部分时段电价低至 0.01 日元，会使平均绝对百分比误差（MAPE）失真，因此用 nMAE 代替。</p>
+    <p class="note" data-i18n="bt_table_note">粗体表示该列误差最小的模型。rMAE 为相对朴素预测（取上周或前一天同一时段的电价）的误差之比；nMAE 为 MAE 除以测试期平均成交价（%）。部分时段电价低至 0.01 日元，会使平均绝对百分比误差（MAPE）失真，因此用 nMAE 代替。</p>
     <h3 class="sec" data-i18n="bt_chart_title">各供电区 MAE 对比</h3>
     <div class="legend" id="bt-legend"></div>
     <div class="card"><div class="chart big"><canvas id="bt-chart"></canvas></div></div>
@@ -346,12 +346,12 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 <h2>许可协议</h2>
 <ul><li>本站预测数据（预测值、误差、概率）：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>。只要注明出处（本站名称和网址），即可自由使用、修改和再发布，包括商业用途。</li>
 <li>程序代码（<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>）：<a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>。</li>
-<li>实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。使用实际电价时，请按 JEPX 的要求注明出处。</li></ul>
+<li>实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。使用成交价时，请按 JEPX 的要求注明出处。</li></ul>
 <h2>数据获取</h2>
 <p>页面上的数据都以静态文件公开，无需注册即可下载。</p>
 <ul><li><code>data/forecast_latest.json</code>：最新预测（发布时间、全部供电区 × 48 时段）</li>
 <li><code>data/forecasts/YYYY-MM-DD.csv</code>（以及 <code>.json</code>）：各运行日的预测。列：date、slot（1–48）、time（时段开始时间，日本时间）、area、transformer、lear、naive（日元/kWh）</li>
-<li><code>data/history/YYYY-MM.json</code>：按月汇总的实际电价、预测和误差（也可在“历史数据”页用 CSV / JSON 按钮下载）</li></ul>
+<li><code>data/history/YYYY-MM.json</code>：按月汇总的成交价、预测和误差（也可在“历史数据”页用 CSV / JSON 按钮下载）</li></ul>
 <p>已发布的预测不会事后修改。文件格式可能不经通知而变更。</p>
 <h2>引用方式</h2>
 <p>在研究等场合使用时，请按如下方式引用：<br><code>JEPX area price forecast (research), https://houmianbaogithub.github.io/jepx-forecast/（访问日期 YYYY-MM-DD）</code><br>仓库中附有引用信息文件（<code>CITATION.cff</code>）。</p>
@@ -369,7 +369,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
   <a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a><br>
   <span data-i18n="lic_fc">本站预测数据：</span> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> ·
   <span data-i18n="lic_code">程序代码：</span> <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a> ·
-  <span data-i18n="lic_note">实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。</span>
+  <span data-i18n="lic_note">成交价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。</span>
   <div id="visits" hidden><span data-i18n="visits">累计访问量：</span><span class="odo" id="visits-n" role="img"></span></div>
 </div></footer>
 
@@ -381,40 +381,40 @@ const AREA_NAME={ja:["北海道","東北","東京","中部","北陸","関西","�
                  zh:["北海道","东北","东京","中部","北陆","关西","中国地区","四国","九州"]};
 const UNIT={ja:"円/kWh",en:"JPY/kWh",zh:"日元/kWh"};
 const T={
- ja:{title:"JEPX スポット価格 翌日予測",subtitle:"9 エリアのエリアプライスを毎朝、市場の入札締切（10:00）前に予測・公開し、約定後に実績で検証します。",
+ ja:{title:"JEPX スポット価格 翌日予測",subtitle:"9 エリアのエリアプライスを毎朝、市場の入札締切（10:00）前に予測・公開し、約定後に約定価格で検証します。",
   tab_forecast:"翌日の予測",tab_week:"直近 1 週間",tab_history:"履歴",tab_track:"予測実績",tab_backtest:"バックテスト",tab_method:"手法・免責事項",tab_changes:"更新記録",a11y_chart:"グラフ",a11y_pts:"点",a11y_avg:"平均",a11y_min:"最小",a11y_max:"最大",a11y_table:"数値を表で見る",ch_intro:"サイトとモデルの主な変更点です。旧版はアーカイブ（当時のデータのまま保存）で見られます。",ch_current:"現在の版",ch_archive:"アーカイブを見る",ch_release:"GitHub のリリース",tab_arch:"モデル構造",tab_compare:"モデル比較",bty_title:"テスト年ごとの MAE（円/kWh）",bty_period:"テスト期間",bty_mean:"平均価格",bty_note:"各年とも同じ方法（30 日ごとに再学習、LEAR は毎日）によるアウトオブサンプル予測。太字は各年で最も誤差が小さいモデル。補正層は学習用に最初の 1 年を使うため 2023 年から。* DNN のハイパーパラメータはこの期間で調整したため、この年の DNN は楽観的な値です。2022 年は燃料価格の高騰で価格水準・変動とも大きく、全モデルの誤差が大きくなっています。",cp_stk:"補正層（中央値）",cp_band:"補正層の 90% 区間",bt3_title:"現行モデルのバックテスト（30 日ごとに再学習）",bt_old_title:"初期の比較（テスト期間中は再学習しない固定モデル）",cp_hour_days:(a,b,n)=>`対象：${a} 〜 ${b} のうち、表示中の全モデルの予測がそろう ${n} 日。`,
 bt3_intro:(a,b)=>`${a} 〜 ${b} の 365 日。本番と同じく、Transformer 系と補正層は 30 日ごと、LEAR は毎日、その時点までのデータだけで再学習した予測（アウトオブサンプル）です。対象日の気象は前日発表の予報を使っています。`,
-bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予備率・停止情報などを加えて XGBoost の分位点回帰で補正し、中央値と 5〜95% の区間を出します（90% 区間の実際の的中率 ${c}%，平均幅 ${w} 円/kWh，pinball 損失×2 = ${pb}）。Diebold–Mariano 検定の t 値：P3 対 LEAR ${t1}，補正層 対 P3 ${t2}（負なら前者が良い，いずれも p<0.001）。補正層と DNN は研究用で、サイトの予測にはまだ使っていません。`,cp_intro:"同じ期間について、実績価格と各モデルの予測を重ねて表示します。凡例をクリックするとモデルの表示・非表示を切り替えられます。「全国」は 9 エリアの単純平均です。",cp_all:"全国（9 エリア平均）",cp_day_title:"1 日分の 9 エリア比較",cp_area_title:"エリア別・期間別の比較",cp_week_title:"7 日間の 30 分値",cp_daily_title:"日平均価格の推移（全期間）",cp_hour_title:"時刻別の MAE（円/kWh）：どの時間帯で差が出るか",cp_note:"いずれも前日までの情報だけで作った予測です。2026-12-05 まではバックテスト（Transformer は構造の異なる 6 本の平均 P3、30 日ごとに再学習）、それ以降はサイトが締切前に発行した予測です（P3 への切り替えは 2026-12-12 受渡分から、それまでは旧 Transformer）。補正層（P3 の予測を XGBoost の分位点回帰で補正、帯は 5〜95% の区間）と DNN（Lago ほか 2021 の多層パーセプトロン、毎日再学習）は研究用モデルで、バックテスト期間だけ表示します。Naive は前週または前日の同時刻の実績をそのまま使います。",cp_naive:"Naive",
+bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予備率・停止情報などを加えて XGBoost の分位点回帰で補正し、中央値と 5〜95% の区間を出します（90% 区間の実際の的中率 ${c}%，平均幅 ${w} 円/kWh，pinball 損失×2 = ${pb}）。Diebold–Mariano 検定の t 値：P3 対 LEAR ${t1}，補正層 対 P3 ${t2}（負なら前者が良い，いずれも p<0.001）。補正層と DNN は研究用で、サイトの予測にはまだ使っていません。`,cp_intro:"同じ期間について、約定価格と各モデルの予測を重ねて表示します。凡例をクリックするとモデルの表示・非表示を切り替えられます。「全国」は 9 エリアの単純平均です。",cp_all:"全国（9 エリア平均）",cp_day_title:"1 日分の 9 エリア比較",cp_area_title:"エリア別・期間別の比較",cp_week_title:"7 日間の 30 分値",cp_daily_title:"日平均価格の推移（全期間）",cp_hour_title:"時刻別の MAE（円/kWh）：どの時間帯で差が出るか",cp_note:"いずれも前日までの情報だけで作った予測です。2026-12-05 まではバックテスト（Transformer は構造の異なる 6 本の平均 P3、30 日ごとに再学習）、それ以降はサイトが締切前に発行した予測です（P3 への切り替えは 2026-12-12 受渡分から、それまでは旧 Transformer）。補正層（P3 の予測を XGBoost の分位点回帰で補正、帯は 5〜95% の区間）と DNN（Lago ほか 2021 の多層パーセプトロン、毎日再学習）は研究用モデルで、バックテスト期間だけ表示します。Naive は前週または前日の同時刻の約定価格をそのまま使います。",cp_naive:"Naive",
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
-  target_date:"対象日（受渡日）",fc_latest:"（最新）",fc_mae:"実績との MAE（9 エリア平均）",fc_past:"過去の対象日を表示中：公開時の予測と JEPX 実績の比較です（予測は発行後に変更していません）。",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"実績（JEPX）",
-  lg_ref:d=>`参考：${d} の実績`,
+  target_date:"対象日（受渡日）",fc_latest:"（最新）",fc_mae:"約定価格との MAE（9 エリア平均）",fc_past:"過去の対象日を表示中：公開時の予測と JEPX 約定価格の比較です（予測は発行後に変更していません）。",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"約定価格（JEPX）",fc_act:"約定価格（JEPX、受渡前日に公表）",
+  lg_ref:d=>`参考：${d} の約定価格`,
   sp_title:t=>`高価格アラート：予測が ${t} 円/kWh 以上のコマ`,sp_scale:"予測価格",sp_unit:"円/kWh",sp_right:(h,w)=>`右欄：太字＝${h} 円以上（警告）、注意＝${w} 円以上`,sp_note2:"判定は予測値そのもの：30 円以上で「警告」、27.5 円以上で「注意」。過去 1 年（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）のアウトオブサンプル予測では、警告の的中率 86%・高価格コマの捕捉率 57%（注意まで含めると 73%・73%）。以前の XGBoost 確率モデル（同じ条件で 82%・59%、45 円以上の高騰では明らかに劣る）より良かったため、2026-12-11 に切り替えました。価格水準の見込みではなく「高くなる可能性」の参考情報です。",sp_lg_h:p=>`${p}% 以上（高い）`,sp_lg_w:(a,b)=>`${a}〜${b}%（注意）`,sp_lg_n:p=>`${p}% 未満`,
   sp_none:"アラートなし",sp_watch:"注意",sp_max:"最大",
   sp_note:e=>`過去 1 年のバックテスト（〜${e.test_end}，30 円以上のコマは全体の ${(e.rate*100).toFixed(1)}%）：AUC ${e.auc.toFixed(2)}。確率 50% 以上で警告した場合、的中率 ${Math.round(e.precision*100)}%、高価格コマの捕捉率 ${Math.round(e.recall*100)}%。価格の水準ではなく「高くなる可能性」の参考情報です。`,download:"予測値のダウンロード：",avg:"日平均",
-  track_intro:"公開済みの予測（約定前に発行）と、その後に公表された実績価格の比較です。予測は公開後に一切修正しません。",
+  track_intro:"公開済みの予測（約定前に発行）と、その後に公表された約定価格の比較です。予測は公開後に一切修正しません。",
   tr_days:"検証済み日数",tr_mae:"Transformer の MAE（円/kWh）",tr_rmae:"Naive 比（rMAE）",tr_nmae:"誤差率（MAE ÷ 平均価格）",tr_mae_lear:"参考：LEAR の MAE",tr_mae_naive:"参考：Naive の MAE",tr_daily_title:"日別の MAE（全 9 エリア平均, 円/kWh）。エリア列は Transformer の誤差",
   date:"日付",naive:"Naive",
   bt_intro:(a,b)=>`過去データによる検証（${a} 〜 ${b}，365 日）。各モデルは同じ情報（前日までの価格・約定量、カレンダー、対象日の前日発表の気象予報）だけを使い、テスト期間中は再学習していません。`,
-  bt_table_title:"エリア別 MAE（円/kWh，低いほど良い）",bt_table_note:"太字は各列で最も誤差が小さいモデル。rMAE は Naive（前週または前日の同時刻価格）に対する比率。nMAE は MAE をテスト期間の平均実績価格で割った値（%）。0.01 円のコマで発散する MAPE の代わりに使っています。",
+  bt_table_title:"エリア別 MAE（円/kWh，低いほど良い）",bt_table_note:"太字は各列で最も誤差が小さいモデル。rMAE は Naive（前週または前日の同時刻価格）に対する比率。nMAE は MAE をテスト期間の平均約定価格で割った値（%）。0.01 円のコマで発散する MAPE の代わりに使っています。",
   bt_chart_title:"エリア別 MAE の比較",
-  source:"価格データ出典：日本卸電力取引所（JEPX）",source_weather:"気象データ：",lic_fc:"本サイトの予測データ：",visits:"累計アクセス数：",lic_code:"プログラム：",lic_note:"実績価格の著作権は JEPX、気象データは Open-Meteo に帰属し、上記ライセンスの対象外です。",
-  wk_intro:"実績が公表済みの直近 7 日間について、9 エリアの実績価格と本サイトの予測（Transformer）を 30 分ごとに並べています。",
+  source:"価格データ出典：日本卸電力取引所（JEPX）",source_weather:"気象データ：",lic_fc:"本サイトの予測データ：",visits:"累計アクセス数：",lic_code:"プログラム：",lic_note:"約定価格の著作権は JEPX、気象データは Open-Meteo に帰属し、上記ライセンスの対象外です。",
+  wk_intro:"約定結果が公表済みの直近 7 日間について、9 エリアの約定価格と本サイトの予測（Transformer）を 30 分ごとに並べています。",
   wk_shade:"事前予測ではない日（バックテスト・事後計算）",wk_note:"「事前予測」は入札締切（前日 10:00）前に公開したもので、公開後は修正していません。運用開始直後で事前予測が 7 日分に満たない間は、バックテスト（過去データでの検証）または約定後の事後計算で補い、灰色の背景で区別しています。",
-  hi_intro:"これまでの全期間について、実績価格・本サイトの予測（Transformer）・比較モデル（LEAR、Naive）とその誤差を公開しています。月を選ぶと 30 分ごとの値を確認・ダウンロードできます。",
+  hi_intro:"これまでの全期間について、約定価格・本サイトの予測（Transformer）・比較モデル（LEAR、Naive）とその誤差を公開しています。月を選ぶと 30 分ごとの値を確認・ダウンロードできます。",
   hi_daily_title:"日別の MAE（全 9 エリア平均, 円/kWh）",hi_month_title:"月別の MAE（円/kWh）",hi_month_note:"行をクリックすると下に詳細を表示します。太字は各月で最も誤差の小さいモデル。",
-  hi_detail_title:"月の詳細（30 分値）",hi_err_title:"予測誤差（予測 − 実績, 円/kWh）：プラスは高く予測、マイナスは低く予測",
-  hi_dl:"この月の全エリアのデータ（実績・予測・誤差）：",hi_note:"実績価格の出典：日本卸電力取引所（JEPX）。2025-12-06〜2026-12-05 はバックテスト（過去データでの検証・事後）、それ以降は事前予測（一部は事後計算）です。",
+  hi_detail_title:"月の詳細（30 分値）",hi_err_title:"予測誤差（予測 − 約定価格, 円/kWh）：プラスは高く予測、マイナスは低く予測",
+  hi_dl:"この月の全エリアのデータ（約定価格・予測・誤差）：",hi_note:"約定価格の出典：日本卸電力取引所（JEPX）。2025-12-06〜2026-12-05 はバックテスト（過去データでの検証・事後）、それ以降は事前予測（一部は事後計算）です。",
   hi_period:"期間",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer 誤差率（MAE ÷ 平均価格）",hi_days:"日数",hi_month:"月",hi_mean:"平均価格",hi_src:"出所",hi_all:"全エリア",hi_bias:"平均誤差（バイアス）",
-  wk_mae:"7 日間の MAE（全エリア, 円/kWh）",wk_mae_area:"週 MAE",wk_rmae:"7 日間の rMAE（全エリア, ナイーブ比）",wk_area_mae:"MAE（円/kWh）",wk_area_rmae:"rMAE",wk_area_note:"MAE（平均絶対誤差）＝ 予測値と実績価格の差の絶対値の平均（円/kWh、小さいほど良い）。rMAE ＝ 予測の MAE ÷ ナイーブ予測の MAE。ナイーブ予測は、月・土・日は 7 日前、火〜金は前日の同時刻の価格をそのまま予測値とするもの。rMAE が 1 未満ならナイーブより良い。定義は <a href='https://doi.org/10.1016/j.apenergy.2021.116983' target='_blank' rel='noopener'>Lago et al. (2021), Applied Energy 293, 116983</a> による。",wk_period:"期間",
+  wk_mae:"7 日間の MAE（全エリア, 円/kWh）",wk_mae_area:"週 MAE",wk_rmae:"7 日間の rMAE（全エリア, ナイーブ比）",wk_area_mae:"MAE（円/kWh）",wk_area_rmae:"rMAE",wk_area_note:"MAE（平均絶対誤差）＝ 予測値と約定価格の差の絶対値の平均（円/kWh、小さいほど良い）。rMAE ＝ 予測の MAE ÷ ナイーブ予測の MAE。ナイーブ予測は、月・土・日は 7 日前、火〜金は前日の同時刻の価格をそのまま予測値とするもの。rMAE が 1 未満ならナイーブより良い。定義は <a href='https://doi.org/10.1016/j.apenergy.2021.116983' target='_blank' rel='noopener'>Lago et al. (2021), Applied Energy 293, 116983</a> による。",wk_period:"期間",
   src:{live:"事前予測",expost:"事後計算",backtest:"バックテスト",none:"予測なし"},wd:["日","月","火","水","木","金","土"],
   no_track:"予測の検証結果はまだありません。運用開始後、毎日自動で追加されます。",no_fc:"予測データを読み込めませんでした。",stale:d=>`本日発行予定の予測はまだ公開されていません（通常は朝 6〜7 時頃に更新）。表示中は ${d} 受渡の予測です。`,expost:"この予測は約定後に作成した検証用（事後）のもので、予測実績には含まれません。"},
  en:{title:"JEPX Day-ahead Price Forecast",subtitle:"Every morning, before the 10:00 JST gate closure, we publish forecasts of all 9 JEPX area prices and score them against the cleared prices.",
   tab_forecast:"Tomorrow",tab_week:"Past week",tab_history:"History",tab_track:"Track record",tab_backtest:"Backtest",tab_method:"Method & disclaimer",tab_changes:"Changelog",a11y_chart:"Chart",a11y_pts:"points",a11y_avg:"mean",a11y_min:"min",a11y_max:"max",a11y_table:"Show values as a table",ch_intro:"Main changes to the site and models. Earlier versions can be viewed as archives (frozen with the data of the time).",ch_current:"current version",ch_archive:"View archive",ch_release:"GitHub release",tab_arch:"Model architecture",tab_compare:"Model comparison",bty_title:"MAE by test year (JPY/kWh)",bty_period:"Test period",bty_mean:"Mean price",bty_note:"Out-of-sample forecasts with the same protocol every year (refit every 30 days, LEAR daily). Bold: lowest error in each year. The correction layer starts in 2023 because the first year is used to train it. * The DNN hyperparameters were tuned on this period, so its value for that year is optimistic. 2022 had very high and volatile prices after the fuel price surge, so every model’s error is large.",cp_stk:"Correction layer (median)",cp_band:"Correction layer 90% interval",bt3_title:"Backtest of the current models (refit every 30 days)",bt_old_title:"Initial comparison (fixed models, no refit during the test period)",cp_hour_days:(a,b,n)=>`Days used: the ${n} days between ${a} and ${b} on which every model shown has a forecast.`,
 bt3_intro:(a,b)=>`365 days, ${a} – ${b}. As in production, the Transformer models and the correction layer are refit every 30 days and LEAR every day, each using only data available at that time (out of sample). Delivery-day weather is the forecast issued the day before.`,
-bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid-curve, reserve-margin and outage information in an XGBoost quantile regression and outputs a median and a 5–95% interval (observed coverage of the 90% interval ${c}%, mean width ${w} JPY/kWh, pinball loss ×2 = ${pb}). Diebold–Mariano t statistics: P3 vs LEAR ${t1}, correction layer vs P3 ${t2} (negative = first is better; both p<0.001). The correction layer and the DNN are research models and are not yet used for the site's forecasts.`,cp_intro:"Actual prices and each model's forecast over the same period, overlaid. Click a legend item to show or hide a model. \"Japan\" is the simple mean of the 9 areas.",cp_all:"Japan (mean of 9 areas)",cp_day_title:"One day, all 9 areas",cp_area_title:"One area (or Japan) over time",cp_week_title:"Half-hourly values over 7 days",cp_daily_title:"Daily average price over the whole period",cp_hour_title:"MAE by time of day (JPY/kWh): where the models differ",cp_note:"All forecasts use only information available the day before. Up to 2026-12-05 they are backtests (the Transformer is P3, the mean of 6 different structures, refit every 30 days); after that they are the forecasts the site issued before gate closure (P3 from delivery day 2026-12-12, the previous Transformer before that). The correction layer (P3 corrected by XGBoost quantile regression; the band is the 5–95% interval) and the DNN (the multilayer perceptron of Lago et al. 2021, recalibrated daily) are research models and are shown for the backtest period only. Naive repeats the actual price of the same slot one week or one day earlier.",cp_naive:"Naive",
+bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid-curve, reserve-margin and outage information in an XGBoost quantile regression and outputs a median and a 5–95% interval (observed coverage of the 90% interval ${c}%, mean width ${w} JPY/kWh, pinball loss ×2 = ${pb}). Diebold–Mariano t statistics: P3 vs LEAR ${t1}, correction layer vs P3 ${t2} (negative = first is better; both p<0.001). The correction layer and the DNN are research models and are not yet used for the site's forecasts.`,cp_intro:"Cleared prices and each model's forecast over the same period, overlaid. Click a legend item to show or hide a model. \"Japan\" is the simple mean of the 9 areas.",cp_all:"Japan (mean of 9 areas)",cp_day_title:"One day, all 9 areas",cp_area_title:"One area (or Japan) over time",cp_week_title:"Half-hourly values over 7 days",cp_daily_title:"Daily average price over the whole period",cp_hour_title:"MAE by time of day (JPY/kWh): where the models differ",cp_note:"All forecasts use only information available the day before. Up to 2026-12-05 they are backtests (the Transformer is P3, the mean of 6 different structures, refit every 30 days); after that they are the forecasts the site issued before gate closure (P3 from delivery day 2026-12-12, the previous Transformer before that). The correction layer (P3 corrected by XGBoost quantile regression; the band is the 5–95% interval) and the DNN (the multilayer perceptron of Lago et al. 2021, recalibrated daily) are research models and are shown for the backtest period only. Naive repeats the cleared price of the same slot one week or one day earlier.",cp_naive:"Naive",
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
-  target_date:"Delivery date",fc_latest:"(latest)",fc_mae:"MAE vs actual (9-area mean)",fc_past:"Showing a past delivery date: the forecast as published, compared with the JEPX actual price (forecasts are never revised after issue).",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Actual (JEPX)",
-  lg_ref:d=>`Reference: actual on ${d}`,
+  target_date:"Delivery date",fc_latest:"(latest)",fc_mae:"MAE vs cleared price (9-area mean)",fc_past:"Showing a past delivery date: the forecast as published, compared with the JEPX cleared price (forecasts are never revised after issue).",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Cleared price (JEPX)",fc_act:"Cleared price (JEPX, published the day before delivery)",
+  lg_ref:d=>`Reference: cleared price on ${d}`,
   sp_title:t=>`High-price alert: slots forecast at ≥ ${t} JPY/kWh`,sp_scale:"Forecast price",sp_unit:"JPY/kWh",sp_right:(h,w)=>`Right: bold = ≥ ${h} (alert); watch = ≥ ${w}`,sp_note2:"The alert uses the forecast itself: ≥ 30 JPY/kWh is an alert, ≥ 27.5 a watch. In one year of out-of-sample forecasts (2025-12-06 to 2026-12-05; 8.2% of slots were ≥ 30 JPY), 86% of alerts were correct and 57% of high-price slots were caught (73% and 73% including watches). This beat the previous XGBoost probability model (82% and 59% on the same sample, and clearly worse for spikes ≥ 45 JPY), so the alert was switched on 2026-12-11. It indicates the chance of high prices, not a price level to rely on.",sp_lg_h:p=>`≥ ${p}% (high)`,sp_lg_w:(a,b)=>`${a}–${b}% (watch)`,sp_lg_n:p=>`< ${p}%`,
   sp_none:"No alert",sp_watch:"watch",sp_max:"max",
   sp_note:e=>`One-year backtest (to ${e.test_end}; slots ≥ 30 JPY were ${(e.rate*100).toFixed(1)}% of all): AUC ${e.auc.toFixed(2)}. Alerting at ≥ 50% probability, ${Math.round(e.precision*100)}% of alerts were correct and ${Math.round(e.recall*100)}% of high-price slots were caught. This indicates the chance of a high price, not its level.`,download:"Download forecasts: ",avg:"daily avg",
@@ -422,26 +422,26 @@ bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid
   tr_days:"Days scored",tr_mae:"Transformer MAE (JPY/kWh)",tr_rmae:"Relative to naive (rMAE)",tr_nmae:"Error rate (MAE / mean price)",tr_mae_lear:"Benchmark: LEAR MAE",tr_mae_naive:"Benchmark: naive MAE",tr_daily_title:"Daily MAE (mean over 9 areas, JPY/kWh). Area columns: Transformer error",
   date:"Date",naive:"Naive",
   bt_intro:(a,b)=>`Out-of-sample backtest (${a} – ${b}, 365 days). All models use the same information (prices and volumes up to the previous day, calendar, and the weather forecast issued one day ahead) and are not retrained during the test period.`,
-  bt_table_title:"MAE by area (JPY/kWh, lower is better)",bt_table_note:"Bold: lowest error in each column. rMAE: ratio to the naive forecast (same slot one week or one day earlier). nMAE: MAE divided by the mean actual price over the test period (%), used instead of MAPE, which blows up in 0.01 JPY slots.",
+  bt_table_title:"MAE by area (JPY/kWh, lower is better)",bt_table_note:"Bold: lowest error in each column. rMAE: ratio to the naive forecast (same slot one week or one day earlier). nMAE: MAE divided by the mean cleared price over the test period (%), used instead of MAPE, which blows up in 0.01 JPY slots.",
   bt_chart_title:"MAE by area",
-  source:"Price data source: Japan Electric Power Exchange (JEPX)",source_weather:"Weather data: ",lic_fc:"Forecast data on this site: ",visits:"Total visits: ",lic_code:"Code: ",lic_note:"Actual prices are © JEPX and weather data come from Open-Meteo; neither is covered by these licences.",
-  wk_intro:"Actual area prices and this site's forecast (Transformer) for the latest 7 days with published results, every half hour, for all 9 areas.",
+  source:"Price data source: Japan Electric Power Exchange (JEPX)",source_weather:"Weather data: ",lic_fc:"Forecast data on this site: ",visits:"Total visits: ",lic_code:"Code: ",lic_note:"Cleared prices are © JEPX and weather data come from Open-Meteo; neither is covered by these licences.",
+  wk_intro:"Cleared area prices and this site's forecast (Transformer) for the latest 7 days with published results, every half hour, for all 9 areas.",
   wk_shade:"Not an ex-ante forecast (backtest / ex post)",wk_note:"Ex-ante forecasts are published before the 10:00 JST gate closure on the previous day and never revised. Until 7 days of ex-ante forecasts have accumulated, the remaining days are filled with backtest (out-of-sample, historical) or ex-post forecasts, shown on a grey background.",
-  hi_intro:"The full history of actual prices, this site's forecast (Transformer), the benchmarks (LEAR, naive) and their errors. Pick a month to inspect and download the half-hourly values.",
+  hi_intro:"The full history of cleared prices, this site's forecast (Transformer), the benchmarks (LEAR, naive) and their errors. Pick a month to inspect and download the half-hourly values.",
   hi_daily_title:"Daily MAE (mean over 9 areas, JPY/kWh)",hi_month_title:"Monthly MAE (JPY/kWh)",hi_month_note:"Click a row to show the month below. Bold: lowest error in each month.",
-  hi_detail_title:"Month detail (half-hourly)",hi_err_title:"Forecast error (forecast − actual, JPY/kWh): positive = over-forecast, negative = under-forecast",
-  hi_dl:"All areas for this month (actual, forecasts, errors): ",hi_note:"Actual prices: Japan Electric Power Exchange (JEPX). 2025-12-06 to 2026-12-05 is the out-of-sample backtest (ex post); later days are ex-ante forecasts (a few ex-post test runs are marked).",
+  hi_detail_title:"Month detail (half-hourly)",hi_err_title:"Forecast error (forecast − cleared price, JPY/kWh): positive = over-forecast, negative = under-forecast",
+  hi_dl:"All areas for this month (cleared prices, forecasts, errors): ",hi_note:"Cleared prices: Japan Electric Power Exchange (JEPX). 2025-12-06 to 2026-12-05 is the out-of-sample backtest (ex post); later days are ex-ante forecasts (a few ex-post test runs are marked).",
   hi_period:"Period",hi_mae_tf:"Transformer MAE",hi_mae_lear:"LEAR MAE",hi_mae_naive:"Naive MAE",hi_nmae:"Transformer error rate (MAE / mean price)",hi_days:"Days",hi_month:"Month",hi_mean:"Mean price",hi_src:"Source",hi_all:"All areas",hi_bias:"Mean error (bias)",
-  wk_mae:"7-day MAE (all areas, JPY/kWh)",wk_mae_area:"weekly MAE",wk_rmae:"7-day rMAE (all areas, vs naive)",wk_area_mae:"MAE (JPY/kWh)",wk_area_rmae:"rMAE",wk_area_note:"MAE (mean absolute error) = the average absolute difference between forecast and actual price (JPY/kWh; lower is better). rMAE = forecast MAE ÷ MAE of the naive forecast, which uses the price of the same slot 7 days earlier on Mon/Sat/Sun and the previous day on Tue–Fri. rMAE below 1 means better than naive. Definitions follow <a href='https://doi.org/10.1016/j.apenergy.2021.116983' target='_blank' rel='noopener'>Lago et al. (2021), Applied Energy 293, 116983</a>.",wk_period:"Period",
+  wk_mae:"7-day MAE (all areas, JPY/kWh)",wk_mae_area:"weekly MAE",wk_rmae:"7-day rMAE (all areas, vs naive)",wk_area_mae:"MAE (JPY/kWh)",wk_area_rmae:"rMAE",wk_area_note:"MAE (mean absolute error) = the average absolute difference between forecast and cleared price (JPY/kWh; lower is better). rMAE = forecast MAE ÷ MAE of the naive forecast, which uses the price of the same slot 7 days earlier on Mon/Sat/Sun and the previous day on Tue–Fri. rMAE below 1 means better than naive. Definitions follow <a href='https://doi.org/10.1016/j.apenergy.2021.116983' target='_blank' rel='noopener'>Lago et al. (2021), Applied Energy 293, 116983</a>.",wk_period:"Period",
   src:{live:"Ex ante",expost:"Ex post",backtest:"Backtest",none:"No forecast"},wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],
   no_track:"No scored forecasts yet. Results are added automatically every day once operation starts.",no_fc:"Could not load forecast data.",stale:d=>`Today's forecast has not been published yet (usually updated around 06:00–07:00 JST). Showing the forecast for delivery on ${d}.`,expost:"This forecast was produced after market clearing for testing only (ex post) and is not part of the track record."},
- zh:{title:"JEPX 日前现货电价预测",subtitle:"每天在申报截止（前一天 10:00）之前，预测并公开日本 9 个供电区的分区电价；出清后用实际电价评分。",
+ zh:{title:"JEPX 日前现货电价预测",subtitle:"每天在申报截止（前一天 10:00）之前，预测并公开日本 9 个供电区的分区电价；出清后用成交价评分。",
   tab_forecast:"明日预测",tab_week:"最近 7 天",tab_history:"历史数据",tab_track:"预测成绩",tab_backtest:"回测",tab_method:"方法与免责声明",tab_changes:"更新记录",a11y_chart:"图表",a11y_pts:"个点",a11y_avg:"平均",a11y_min:"最小",a11y_max:"最大",a11y_table:"以表格查看数值",ch_intro:"网站和模型的主要变更。旧版可以在存档中查看（保留当时的数据）。",ch_current:"当前版本",ch_archive:"查看存档",ch_release:"GitHub 发布页",tab_arch:"模型结构",tab_compare:"模型对比",bty_title:"各测试年的 MAE（日元/kWh）",bty_period:"测试期间",bty_mean:"平均电价",bty_note:"每一年都用同样的方法（每 30 天重训，LEAR 每天重训）做样本外预测。粗体为当年误差最小的模型。修正层要用第一年的数据来训练，因此从 2023 年开始。* DNN 的超参数是在这一期间调的，所以这一年的 DNN 结果偏乐观。2022 年燃料价格高涨，电价水平高、波动大，所有模型的误差都较大。",cp_stk:"修正层（中位数）",cp_band:"修正层 90% 区间",bt3_title:"现行模型的回测（每 30 天重训）",bt_old_title:"初期对比（测试期间不重训的固定模型）",cp_hour_days:(a,b,n)=>`统计范围：${a} 至 ${b} 之间，当前显示的所有模型都有预测的 ${n} 天。`,
 bt3_intro:(a,b)=>`${a} 至 ${b}，共 365 天。与线上运行一致：Transformer 系列和修正层每 30 天重训一次，LEAR 每天重训，每次都只用当时已有的数据（样本外预测）。运行日的天气使用前一天发布的预报。`,
-bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线、广域备用率和停机信息等，用 XGBoost 分位数回归加以修正，输出中位数和 5–95% 区间（90% 区间的实际覆盖率 ${c}%，平均宽度 ${w} 日元/kWh，pinball 损失 ×2 = ${pb}）。Diebold–Mariano 检验的 t 值：P3 对 LEAR 为 ${t1}，修正层对 P3 为 ${t2}（负值表示前者更好，p 均 < 0.001）。修正层和 DNN 是研究模型，目前还没有用于本站的预测。`,cp_intro:"把同一期间的实际电价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。\"全国\"为 9 个供电区的简单平均。",cp_all:"全国（9 区平均）",cp_day_title:"单日 9 个供电区对比",cp_area_title:"按供电区和期间对比",cp_week_title:"7 天的 30 分钟电价",cp_daily_title:"日均电价走势（全部期间）",cp_hour_title:"各时刻的 MAE（日元/kWh）：差异出现在哪些时段",cp_note:"所有预测都只使用前一天能获得的信息。2026-12-05 之前为回测（Transformer 为 P3，即 6 种不同结构的平均，每 30 天重训）；之后是本站在申报截止前发布的预测（从 2026-12-12 运行日起改用 P3，此前为旧版 Transformer）。修正层（用 XGBoost 分位数回归修正 P3 的预测，阴影带为 5–95% 区间）和 DNN（Lago 等 2021 的多层感知机，每天重训）是研究模型，只在回测期间显示。朴素预测直接沿用上周或前一天同一时段的实际电价。",cp_naive:"朴素预测",
+bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线、广域备用率和停机信息等，用 XGBoost 分位数回归加以修正，输出中位数和 5–95% 区间（90% 区间的实际覆盖率 ${c}%，平均宽度 ${w} 日元/kWh，pinball 损失 ×2 = ${pb}）。Diebold–Mariano 检验的 t 值：P3 对 LEAR 为 ${t1}，修正层对 P3 为 ${t2}（负值表示前者更好，p 均 < 0.001）。修正层和 DNN 是研究模型，目前还没有用于本站的预测。`,cp_intro:"把同一期间的成交价和各模型的预测画在一起。点击图例可显示或隐藏某个模型。\"全国\"为 9 个供电区的简单平均。",cp_all:"全国（9 区平均）",cp_day_title:"单日 9 个供电区对比",cp_area_title:"按供电区和期间对比",cp_week_title:"7 天的 30 分钟电价",cp_daily_title:"日均电价走势（全部期间）",cp_hour_title:"各时刻的 MAE（日元/kWh）：差异出现在哪些时段",cp_note:"所有预测都只使用前一天能获得的信息。2026-12-05 之前为回测（Transformer 为 P3，即 6 种不同结构的平均，每 30 天重训）；之后是本站在申报截止前发布的预测（从 2026-12-12 运行日起改用 P3，此前为旧版 Transformer）。修正层（用 XGBoost 分位数回归修正 P3 的预测，阴影带为 5–95% 区间）和 DNN（Lago 等 2021 的多层感知机，每天重训）是研究模型，只在回测期间显示。朴素预测直接沿用上周或前一天同一时段的成交价。",cp_naive:"朴素预测",
   disclaimer_short:"本站预测仅用于研究，不构成投资或交易建议。因使用本预测而产生的任何决策或损失，本站概不负责。",
-  target_date:"运行日",fc_latest:"（最新）",fc_mae:"与实际电价的 MAE（9 个供电区平均）",fc_past:"正在显示过去的运行日：比较当时公开的预测与 JEPX 实际电价（预测发布后不再修改）。",issued_at:"发布时间（日本时间）",model:"模型",lg_forecast:"预测",lg_actual:"实际电价（JEPX）",
-  lg_ref:d=>`参考：${d} 的实际电价`,
+  target_date:"运行日",fc_latest:"（最新）",fc_mae:"与成交价的 MAE（9 个供电区平均）",fc_past:"正在显示过去的运行日：比较当时公开的预测与 JEPX 成交价（预测发布后不再修改）。",issued_at:"发布时间（日本时间）",model:"模型",lg_forecast:"预测",lg_actual:"成交价（JEPX）",fc_act:"成交价（JEPX，交割前一天公布）",
+  lg_ref:d=>`参考：${d} 的成交价`,
   sp_title:t=>`高价预警：预测达到 ${t} 日元/kWh 以上的时段`,sp_scale:"预测电价",sp_unit:"日元/kWh",sp_right:(h,w)=>`右栏：粗体为 ≥ ${h}（预警），关注为 ≥ ${w}`,sp_note2:"直接用预测值判断：≥ 30 日元/kWh 为「预警」，≥ 27.5 为「关注」。在过去一年（2025-12-06 至 2026-12-05；≥ 30 日元的时段占 8.2%）的样本外预测中，预警的精确率为 86%，高价时段召回率为 57%（含「关注」时为 73% 和 73%）。此前的 XGBoost 概率模型在同一样本上为 82% 和 59%，对 ≥ 45 日元的尖峰明显更差，因此于 2026-12-11 改用本规则。这是“可能出现高价”的参考信息，不是价格水平的预估。",sp_lg_h:p=>`${p}% 以上（高）`,sp_lg_w:(a,b)=>`${a}–${b}%（关注）`,sp_lg_n:p=>`低于 ${p}%`,
   sp_none:"无预警",sp_watch:"关注",sp_max:"最高",
   sp_note:e=>`过去一年的回测（截至 ${e.test_end}；电价 ≥ 30 日元的时段占全部时段的 ${(e.rate*100).toFixed(1)}%）：AUC 为 ${e.auc.toFixed(2)}。若在概率 ≥ 50% 时发出预警，精确率为 ${Math.round(e.precision*100)}%，召回率（高价时段被预警到的比例）为 ${Math.round(e.recall*100)}%。该指标表示出现高价的可能性，不代表电价会涨到多高。`,download:"下载预测数据：",avg:"日均",
@@ -449,17 +449,17 @@ bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线�
   tr_days:"已评分天数",tr_mae:"Transformer 的 MAE（日元/kWh）",tr_rmae:"相对 MAE（rMAE，与朴素预测之比）",tr_nmae:"归一化 MAE（MAE ÷ 平均电价）",tr_mae_lear:"对照：LEAR 的 MAE",tr_mae_naive:"对照：朴素预测的 MAE",tr_daily_title:"每日 MAE（9 个供电区平均，日元/kWh）；各区列为 Transformer 的误差",
   date:"日期",naive:"朴素预测",
   bt_intro:(a,b)=>`用历史数据做的样本外检验（${a} 至 ${b}，共 365 天）。各模型使用的信息完全相同：截至前一天的电价和出清电量、日历，以及运行日前一天发布的天气预报；测试期间不重新训练。`,
-  bt_table_title:"各供电区的平均绝对误差 MAE（日元/kWh，越低越好）",bt_table_note:"粗体表示该列误差最小的模型。rMAE 为相对朴素预测（取上周或前一天同一时段的电价）的误差之比；nMAE 为 MAE 除以测试期平均实际电价（%）。部分时段电价低至 0.01 日元，会使平均绝对百分比误差（MAPE）失真，因此用 nMAE 代替。",
+  bt_table_title:"各供电区的平均绝对误差 MAE（日元/kWh，越低越好）",bt_table_note:"粗体表示该列误差最小的模型。rMAE 为相对朴素预测（取上周或前一天同一时段的电价）的误差之比；nMAE 为 MAE 除以测试期平均成交价（%）。部分时段电价低至 0.01 日元，会使平均绝对百分比误差（MAPE）失真，因此用 nMAE 代替。",
   bt_chart_title:"各供电区 MAE 对比",
-  source:"电价数据来源：日本卸電力取引所（JEPX）",source_weather:"气象数据：",lic_fc:"本站预测数据：",visits:"累计访问量：",lic_code:"程序代码：",lic_note:"实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。",
-  wk_intro:"列出已公布出清结果的最近 7 天里，9 个供电区每 30 分钟的实际电价与本站预测（Transformer）。",
+  source:"电价数据来源：日本卸電力取引所（JEPX）",source_weather:"气象数据：",lic_fc:"本站预测数据：",visits:"累计访问量：",lic_code:"程序代码：",lic_note:"成交价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。",
+  wk_intro:"列出已公布出清结果的最近 7 天里，9 个供电区每 30 分钟的成交价与本站预测（Transformer）。",
   wk_shade:"非事前预测（回测或事后预测）",wk_note:"\"事前预测\"在申报截止（运行日前一天 10:00）之前公开，公开后不再修改。事前预测不足 7 天时，其余日期用回测或出清后的事后预测补齐，并以灰色背景区分。",
-  hi_intro:"公开全部历史期间的实际电价、本站预测（Transformer）、对照模型（LEAR、朴素预测）及各自的误差。选择月份后，可查看并下载每 30 分钟的数据。",
+  hi_intro:"公开全部历史期间的成交价、本站预测（Transformer）、对照模型（LEAR、朴素预测）及各自的误差。选择月份后，可查看并下载每 30 分钟的数据。",
   hi_daily_title:"每日 MAE（9 个供电区平均，日元/kWh）",hi_month_title:"每月 MAE（日元/kWh）",hi_month_note:"点击某一行，下方显示该月详情。粗体表示当月误差最小的模型。",
-  hi_detail_title:"月度详情（每 30 分钟）",hi_err_title:"预测误差（预测 − 实际，日元/kWh）：正值表示预测偏高，负值表示预测偏低",
-  hi_dl:"本月全部供电区的数据（实际电价、预测、误差）：",hi_note:"实际电价来源：日本卸電力取引所（JEPX）。2025-12-06 至 2026-12-05 为回测（事后）；此后为事前预测，少数检验用的事后预测已另行标注。",
+  hi_detail_title:"月度详情（每 30 分钟）",hi_err_title:"预测误差（预测 − 成交价，日元/kWh）：正值表示预测偏高，负值表示预测偏低",
+  hi_dl:"本月全部供电区的数据（成交价、预测、误差）：",hi_note:"成交价来源：日本卸電力取引所（JEPX）。2025-12-06 至 2026-12-05 为回测（事后）；此后为事前预测，少数检验用的事后预测已另行标注。",
   hi_period:"期间",hi_mae_tf:"Transformer 的 MAE",hi_mae_lear:"LEAR 的 MAE",hi_mae_naive:"朴素预测的 MAE",hi_nmae:"Transformer 的归一化 MAE（MAE ÷ 平均电价）",hi_days:"天数",hi_month:"月份",hi_mean:"平均电价",hi_src:"预测来源",hi_all:"全部供电区",hi_bias:"平均误差（偏差）",
-  wk_mae:"7 天 MAE（全部供电区，日元/kWh）",wk_mae_area:"7 天 MAE",wk_rmae:"7 天 rMAE（全部供电区，相对朴素预测）",wk_area_mae:"MAE（日元/kWh）",wk_area_rmae:"rMAE",wk_area_note:"MAE（平均绝对误差）＝ 预测值与实际电价之差的绝对值的平均（日元/kWh，越小越好）。rMAE ＝ 预测的 MAE ÷ 朴素预测的 MAE。朴素预测在周一、周六、周日取 7 天前、周二至周五取前一天同一时段的价格作为预测值。rMAE 小于 1 表示优于朴素预测。定义依据 <a href='https://doi.org/10.1016/j.apenergy.2021.116983' target='_blank' rel='noopener'>Lago et al. (2021), Applied Energy 293, 116983</a>。",wk_period:"期间",
+  wk_mae:"7 天 MAE（全部供电区，日元/kWh）",wk_mae_area:"7 天 MAE",wk_rmae:"7 天 rMAE（全部供电区，相对朴素预测）",wk_area_mae:"MAE（日元/kWh）",wk_area_rmae:"rMAE",wk_area_note:"MAE（平均绝对误差）＝ 预测值与成交价之差的绝对值的平均（日元/kWh，越小越好）。rMAE ＝ 预测的 MAE ÷ 朴素预测的 MAE。朴素预测在周一、周六、周日取 7 天前、周二至周五取前一天同一时段的价格作为预测值。rMAE 小于 1 表示优于朴素预测。定义依据 <a href='https://doi.org/10.1016/j.apenergy.2021.116983' target='_blank' rel='noopener'>Lago et al. (2021), Applied Energy 293, 116983</a>。",wk_period:"期间",
   src:{live:"事前预测",expost:"事后预测",backtest:"回测",none:"无预测"},wd:["日","一","二","三","四","五","六"],
   no_track:"暂无评分结果。正式运行后，每天自动追加。",no_fc:"无法读取预测数据。",stale:d=>`今天的预测尚未发布（通常在日本时间早上 6～7 点左右更新）。当前显示的是 ${d} 交割日的预测。`,expost:"该预测在出清之后才做出，仅供检验（事后预测），不计入预测成绩。"}
 };
@@ -716,7 +716,7 @@ async function renderHistory(){
     const rows=["date,time,area,source,actual,transformer,lear,naive,error_transformer"];
     M.dates.forEach((d,di)=>AREAS.forEach(a=>{const X=M.areas[a];for(let s=0;s<48;s++){const k=di*48+s;
       rows.push([d,slots[s],a,M.source[di],X.actual[k],X.tf[k],X.lear[k],X.naive[k],(X.tf[k]-X.actual[k]).toFixed(2)].join(","));}}));
-    const blob=new Blob(["# source of actual prices: JEPX (Japan Electric Power Exchange); forecasts: jepx-forecast\n"+rows.join("\n")],{type:"text/csv"});
+    const blob=new Blob(["# source of cleared prices: JEPX (Japan Electric Power Exchange); forecasts: jepx-forecast\n"+rows.join("\n")],{type:"text/csv"});
     const u=URL.createObjectURL(blob),l=document.createElement("a");l.href=u;l.download=`jepx_history_${hiMonth}.csv`;l.click();URL.revokeObjectURL(u);};
 }
 
@@ -877,7 +877,7 @@ zh:{
  p3:[["base","即上面的结构"],["nb","加入相邻供电区（联络线相连）的平均电价和天气"],["skip","输出 = 前一天同一时段电价 + Transformer 的修正"],["h1","超参数搜索所得：过去 14 天，宽度 192"],["h2","过去 14 天，宽度 128，4 层"],["h3","过去 14 天，宽度 96"]],
  p3N:"6 个结构不同的 Transformer 各自训练后取等权平均。天气使用按人口和设备容量加权的区域平均，训练时目标日天气也使用前一天的预报（与实际运行一致）。",
  xin:["Transformer 的点预测和分位数预测","全国申报曲线（买入/卖出报价曲线）特征（前两天公布）","前一天、上周同一时段的电价","目标日天气预报（加权）","OCCTO 广域备用率（后天断面）","HJKS 已公布的停机信息","日历（休日、飞石连休等）"],
- xN:"XGBoost（目标为绝对误差）学习“实际电价 − Transformer 预测”；每 30 天用此前全部样本外数据重新训练。所有特征都在前一天 8:30 之前可得。",
+ xN:"XGBoost（目标为绝对误差）学习“成交价 − Transformer 预测”；每 30 天用此前全部样本外数据重新训练。所有特征都在前一天 8:30 之前可得。",
  spN:"直接用 P3 的预测值设门槛。2026-12-11 之前用的是 XGBoost 概率模型；在同一批样本外数据上比较，预测值门槛的精确率更高，对 ≥ 45 日元的尖峰也明显更好，因此改用。"
 },
 ja:{
@@ -898,7 +898,7 @@ ja:{
  p3:[["base","上の構造そのもの"],["nb","隣接エリア（連系線でつながるエリア）の平均価格・気象を追加"],["skip","出力 = 前日同コマ価格 ＋ Transformer の補正"],["h1","ハイパーパラメータ探索の結果：過去 14 日、幅 192"],["h2","過去 14 日、幅 128、4 層"],["h3","過去 14 日、幅 96"]],
  p3N:"構造の異なる 6 本を個別に学習し等重み平均。気象は人口・設備容量で加重したエリア平均を使い、学習時の対象日気象も前日発表の予報を使用（運用と同じ条件）。",
  xin:["Transformer の点予測と分位点予測","全国入札カーブの特徴量（2 日前公表）","前日・前週同コマの価格","対象日の気象予報（加重）","OCCTO 広域予備率（翌々日断面）","HJKS 公表済みの停止情報","カレンダー（休日・飛び石など）"],
- xN:"XGBoost（絶対誤差を目的関数）が「実績 − Transformer 予測」を学習。30 日ごとに、それ以前のサンプル外データ全体で再学習。特徴量はすべて前日 8:30 までに入手可能。",
+ xN:"XGBoost（絶対誤差を目的関数）が「約定価格 − Transformer 予測」を学習。30 日ごとに、それ以前のサンプル外データ全体で再学習。特徴量はすべて前日 8:30 までに入手可能。",
  spN:"P3 の予測値にそのまま閾値を当てます。2026-12-11 までは XGBoost の確率モデルでしたが、同じアウトオブサンプルのデータで比べると予測値の閾値の方が的中率が高く、45 円以上の高騰でも明らかに良かったため切り替えました。"
 },
 en:{
@@ -919,7 +919,7 @@ en:{
  p3:[["base","the structure above"],["nb","adds mean price and weather of neighbouring areas (linked by interconnectors)"],["skip","output = previous day's price in the same slot + Transformer correction"],["h1","from hyperparameter search: 14-day look-back, width 192"],["h2","14-day look-back, width 128, 4 layers"],["h3","14-day look-back, width 96"]],
  p3N:"Six structurally different Transformers are trained separately and averaged with equal weights. Weather is a population- and capacity-weighted area mean, and training also uses day-ahead weather forecasts for the target day, as in operation.",
  xin:["Transformer point and quantile forecasts","national bid-curve features (published two days ahead)","prices in the same slot one day and one week earlier","target-day weather forecast (weighted)","OCCTO wide-area reserve margin (two days ahead)","outages already announced on HJKS","calendar (holidays, bridge days)"],
- xN:"XGBoost (absolute-error objective) learns \"actual − Transformer forecast\", refitted every 30 days on all earlier out-of-sample data. Every feature is available by 08:30 on the day before.",
+ xN:"XGBoost (absolute-error objective) learns \"cleared price − Transformer forecast\", refitted every 30 days on all earlier out-of-sample data. Every feature is available by 08:30 on the day before.",
  spN:"A threshold on the P3 forecast itself. Until 2026-12-11 an XGBoost probability model was used; on the same out-of-sample data the forecast threshold was more precise and clearly better for spikes ≥ 45 JPY, so it was replaced."
 }};
 function renderArch(){

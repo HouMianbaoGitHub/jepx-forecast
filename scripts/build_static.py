@@ -15,7 +15,7 @@ ROWS = [("Naive", "Naive（前週/前日の同時刻）", "Naive (same slot, pre
         ("XGBoost_weather_fc", "XGBoost＋気象予報", "XGBoost + weather forecast", "--xgb", True),
         ("Transformer_weather_fc", "Transformer＋気象予報（旧版：2026-12-11 までのサイト予測）", "Transformer + weather forecast (previous site model, until 2026-12-11)", "--tf", True)]
 ZH_LABEL = {'Naive': '朴素预测（上周或前一天同一时段）', 'LEAR_price': 'LEAR（仅电价）', 'XGBoost_price': 'XGBoost（仅电价）', 'Transformer_price': 'Transformer（仅电价）', 'LEAR_weather_fc': 'LEAR + 天气预报', 'XGBoost_weather_fc': 'XGBoost + 天气预报', 'Transformer_weather_fc': 'Transformer + 天气预报（旧版：2026-12-11 之前的本站预测）'}
-# nMAE 用：テスト期間の平均実績価格（9 エリア・全コマ）
+# nMAE 用：テスト期間の平均約定価格（9 エリア・全コマ）
 dates, AP, _, _ = dt.load_prices()
 tm = (dates >= "2025-12-06") & (dates <= "2026-12-05"); PM = float(AP[tm].mean())
 rows = []
@@ -53,12 +53,12 @@ METHOD = {
 <h2>ライセンス</h2>
 <ul><li>本サイトの予測データ（予測値・誤差・確率）：<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>。出典（本サイト名と URL）を明示すれば、商用を含め自由に利用・改変・再配布できます。</li>
 <li>プログラム（<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>）：<a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>。</li>
-<li>実績価格の著作権は JEPX に、気象データは Open-Meteo に帰属し、上記ライセンスの対象外です。実績価格を利用する場合は、JEPX の定めに従い出所を明示してください。</li></ul>
+<li>実績価格の著作権は JEPX に、気象データは Open-Meteo に帰属し、上記ライセンスの対象外です。約定価格を利用する場合は、JEPX の定めに従い出所を明示してください。</li></ul>
 <h2>データの利用</h2>
 <p>画面のデータはすべて静的ファイルとして取得できます（登録不要）。</p>
 <ul><li><code>data/forecast_latest.json</code>：最新の予測（発行時刻、全エリア × 48 コマ）</li>
 <li><code>data/forecasts/YYYY-MM-DD.csv</code>（および <code>.json</code>）：各受渡日の予測。列：date, slot（1〜48）, time（コマ開始時刻 JST）, area, transformer, lear, naive（円/kWh）</li>
-<li><code>data/history/YYYY-MM.json</code>：月ごとの実績・予測・誤差（「履歴」タブの CSV / JSON ボタンからも取得できます）</li></ul>
+<li><code>data/history/YYYY-MM.json</code>：月ごとの約定価格・予測・誤差（「履歴」タブの CSV / JSON ボタンからも取得できます）</li></ul>
 <p>公開済みの予測は後から修正しません。ファイル形式は予告なく変わることがあります。</p>
 <h2>引用</h2>
 <p>研究等で利用する場合は、次のように記載してください：<br><code>JEPX エリアプライス予測（研究用）, https://houmianbaogithub.github.io/jepx-forecast/（閲覧日 YYYY-MM-DD）</code><br>リポジトリには引用情報（<code>CITATION.cff</code>）があります。</p>
@@ -91,12 +91,12 @@ METHOD = {
 <h2>Licence</h2>
 <ul><li>Forecast data on this site (forecasts, errors, probabilities): <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. You may use, adapt and redistribute them for any purpose, including commercial use, provided you credit this site (name and URL).</li>
 <li>Code (<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>): <a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>.</li>
-<li>Actual prices are © JEPX and weather data come from Open-Meteo; neither is covered by these licences. If you use the actual prices, state JEPX as the source as JEPX requires.</li></ul>
+<li>Actual prices are © JEPX and weather data come from Open-Meteo; neither is covered by these licences. If you use the cleared prices, state JEPX as the source as JEPX requires.</li></ul>
 <h2>Using the data</h2>
 <p>Everything shown here is available as static files, with no registration.</p>
 <ul><li><code>data/forecast_latest.json</code>: the latest forecast (issue time, all areas × 48 slots)</li>
 <li><code>data/forecasts/YYYY-MM-DD.csv</code> (and <code>.json</code>): the forecast for each delivery day. Columns: date, slot (1–48), time (slot start, JST), area, transformer, lear, naive (JPY/kWh)</li>
-<li><code>data/history/YYYY-MM.json</code>: actual prices, forecasts and errors by month (also via the CSV / JSON buttons on the History tab)</li></ul>
+<li><code>data/history/YYYY-MM.json</code>: cleared prices, forecasts and errors by month (also via the CSV / JSON buttons on the History tab)</li></ul>
 <p>Published forecasts are never revised. File formats may change without notice.</p>
 <h2>How to cite</h2>
 <p>Please cite as:<br><code>JEPX area price forecast (research), https://houmianbaogithub.github.io/jepx-forecast/ (accessed YYYY-MM-DD)</code><br>The repository includes citation metadata (<code>CITATION.cff</code>).</p>
@@ -131,12 +131,12 @@ METHOD = {
 <h2>许可协议</h2>
 <ul><li>本站预测数据（预测值、误差、概率）：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>。只要注明出处（本站名称和网址），即可自由使用、修改和再发布，包括商业用途。</li>
 <li>程序代码（<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>）：<a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>。</li>
-<li>实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。使用实际电价时，请按 JEPX 的要求注明出处。</li></ul>
+<li>实际电价的著作权归 JEPX，气象数据来自 Open-Meteo，均不适用上述许可。使用成交价时，请按 JEPX 的要求注明出处。</li></ul>
 <h2>数据获取</h2>
 <p>页面上的数据都以静态文件公开，无需注册即可下载。</p>
 <ul><li><code>data/forecast_latest.json</code>：最新预测（发布时间、全部供电区 × 48 时段）</li>
 <li><code>data/forecasts/YYYY-MM-DD.csv</code>（以及 <code>.json</code>）：各运行日的预测。列：date、slot（1–48）、time（时段开始时间，日本时间）、area、transformer、lear、naive（日元/kWh）</li>
-<li><code>data/history/YYYY-MM.json</code>：按月汇总的实际电价、预测和误差（也可在“历史数据”页用 CSV / JSON 按钮下载）</li></ul>
+<li><code>data/history/YYYY-MM.json</code>：按月汇总的成交价、预测和误差（也可在“历史数据”页用 CSV / JSON 按钮下载）</li></ul>
 <p>已发布的预测不会事后修改。文件格式可能不经通知而变更。</p>
 <h2>引用方式</h2>
 <p>在研究等场合使用时，请按如下方式引用：<br><code>JEPX area price forecast (research), https://houmianbaogithub.github.io/jepx-forecast/（访问日期 YYYY-MM-DD）</code><br>仓库中附有引用信息文件（<code>CITATION.cff</code>）。</p>
