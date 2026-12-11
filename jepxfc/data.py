@@ -102,9 +102,12 @@ def _om(url, params):
 
 
 def weather_archive(start, end):
-    """ERA5 再解析（実況）。直近数日は未公開で NaN。"""
+    """ERA5 再解析（実況）。直近数日は未公開で NaN。
+    archive API の end_date の上限は「現在の UTC 日付」。JST 0〜9 時に JST の今日を指定すると 400 になるため，UTC の今日で打ち切る
+    （打ち切った日は返り値に含まれず，呼び出し側で NaN → 予報 API の解析値で補完される）。"""
+    end = min(pd.Timestamp(end).normalize(), pd.Timestamp.now(tz="UTC").tz_localize(None).normalize())
     return _om("https://archive-api.open-meteo.com/v1/archive",
-               dict(start_date=str(pd.Timestamp(start).date()), end_date=str(pd.Timestamp(end).date())))
+               dict(start_date=str(pd.Timestamp(start).date()), end_date=str(end.date())))
 
 
 def weather_forecast(past_days=40, forecast_days=3):

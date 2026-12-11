@@ -41,7 +41,10 @@ CAL = md.calendar(dx, dt.load_holidays())
 # 気象：過去は ERA5 実況、ERA5 未公開の直近日は予報 API の解析値、対象日は最新予報
 W = np.full((len(dx), dt.NA, 3, 24), np.nan)
 lo = len(dx) - md.LOOK - 8
-W[lo:] = dt.to_daily(dt.weather_archive(dx[lo], dx[-2]), dx[lo:])   # 直近 40 日分だけ取得
+try:
+    W[lo:] = dt.to_daily(dt.weather_archive(dx[lo], dx[-2]), dx[lo:])   # 直近 40 日分だけ取得
+except Exception as e:                                                   # archive API が落ちても予報 API の解析値（過去 40 日）で続行
+    print(f"警告：ERA5 archive の取得に失敗（{e}）。予報 API の解析値で代用します。")
 fc = dt.to_daily(dt.weather_forecast(past_days=40, forecast_days=3), dx[lo:])
 miss = np.isnan(W[lo:]); W[lo:][miss] = fc[miss]
 W[-1] = fc[-1]
