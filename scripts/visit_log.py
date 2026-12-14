@@ -4,16 +4,18 @@
   python scripts/visit_log.py              → docs/data/visits_daily.csv に日別集計を追記（公開リポジトリ用；個人情報なし）
   python scripts/visit_log.py --detail DIR → DIR/YYYY-MM-DD.json に時間別・ページ別・参照元・地域・ブラウザ等の API 応答をそのまま保存（ローカル保存用）
 
-日の区切りは JST。前回保存した日の翌日から昨日（JST）まで埋める（取りこぼしても次回追いつく）。
+日の区切りは UTC（JST 9 時〜翌 9 時）：地域・ブラウザ・OS・画面サイズ・言語は GoatCounter が UTC の日単位でしか持たないため、
+全項目を UTC 日にそろえる（時間別の値は detail の hourly 配列で JST に組み替えられる）。
+前回保存した日の翌日から昨日（UTC）まで埋める（取りこぼしても次回追いつく）。
 GoatCounter は IP アドレスを保存しないので、どちらの出力にも IP は含まれない。"""
 import csv, datetime as D, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 BASE = "https://jepx-forecast.goatcounter.com/api/v0"
-JST = D.timezone(D.timedelta(hours=9))
 FIRST = D.date(2026, 12, 1)          # 計測開始前から取っても 0 が並ぶだけ
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CSV = os.path.join(ROOT, "docs", "data", "visits_daily.csv")
-PAGES = ["toprefs", "locations", "browsers", "systems", "sizes", "languages"]
+HOURLY = ["toprefs"]                                            # 時間単位で集計される項目
+DAILY = ["locations", "browsers", "systems", "sizes", "languages"]  # 日単位：end の日付も含まれるので end = 当日
 COLS = ["date", "total", "ja", "en", "zh", "top_refs", "top_locations", "top_systems", "top_browsers", "top_sizes"]
 TOKEN = os.environ.get("GOATCOUNTER_TOKEN", "").strip()
 
@@ -33,8 +35,8 @@ def api(path, **q):
 
 
 def window(day):
-    s = D.datetime.combine(day, D.time(), JST)
-    return {"start": s.isoformat(), "end": (s + D.timedelta(days=1)).isoformat()}
+    """時間単位の項目用 [当日 0:00, 当日 23:59:59] UTC と、日単位の項目用（end = 当日 0:00）。"""
+    return ({"start": f"{day}T00:00:00Z", "end": f"{day}T23:59:59Z"}, {"start": f"{day}T00:00:00Z", "end": f"{day}T00:00:00Z"})
 
 
 def lang(path):
@@ -43,21 +45,23 @@ def lang(path):
 
 
 def fetch(day):
-    w = window(day)
-    out = {"date": str(day), "window_jst": w, "total": api("/stats/total", **w)}
+    w, wd = window(day)
+    out = {"date": str(day), "day_utc": True, "total": api("/stats/total", **w)}
     try:                                         # ページ別（各日の hourly 配列つき）；1 日 100 ページを超えることは想定しない
         r = api("/stats/hits", limit=100, group="hour", **w)
     except urllib.error.HTTPError:
         r = api("/stats/hits", limit=100, **w)
     out["hits"], out["hits_more"] = r.get("hits", []), r.get("more", False)
-    for p in PAGES:
+    for p in HOURLY:
         out[p] = api(f"/stats/{p}", limit=100, **w).get("stats", [])
+    for p in DAILY:
+        out[p] = api(f"/stats/{p}", limit=100, **wd).get("stats", [])
     return out
 
 
 def top(rows, n=5):
     rows = sorted(rows, key=lambda x: -x.get("count", 0))[:n]
-    return ";".join(f"{(r.get('name') or '(direct)').replace(';', ',')}:{r.get('count', 0)}" for r in rows if r.get("count"))
+    return ";".join(f"{(r.get('name') or r.get('id') or '(direct)').replace(';', ',')}:{r.get('count', 0)}" for r in rows if r.get("count"))
 
 
 def row(d):
@@ -71,7 +75,7 @@ def row(d):
 
 
 def days_after(last):
-    y = D.datetime.now(JST).date() - D.timedelta(days=1)
+    y = D.datetime.now(D.timezone.utc).date() - D.timedelta(days=1)
     d = max(FIRST, last + D.timedelta(days=1)) if last else FIRST
     while d <= y:
         yield d; d += D.timedelta(days=1)

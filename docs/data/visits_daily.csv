@@ -8,7 +8,7 @@ date,total,ja,en,zh,top_refs,top_locations,top_systems,top_browsers,top_sizes
 2026-12-07,0,0,0,0,,,,,
 2026-12-08,0,0,0,0,,,,,
 2026-12-09,0,0,0,0,,,,,
-2026-12-10,0,0,0,0,,Japan:12,Windows:7;Android:5,Chrome:11;Firefox:1,(direct):7;(direct):5
-2026-12-11,12,5,3,4,(direct):9,Japan:12,Windows:7;Android:5,Chrome:11;Firefox:1,(direct):7;(direct):5
-2026-12-12,0,0,0,0,,Japan:3,Windows:2;Android:1,Chrome:3,(direct):2;(direct):1
-2026-12-13,3,2,0,1,(direct):2,Japan:4,Android:2;Windows:2,Chrome:4,(direct):2;(direct):2
+2026-12-10,0,0,0,0,,,,,
+2026-12-11,12,5,3,4,(direct):9,Japan:12,Windows:7;Android:5,Chrome:11;Firefox:1,desktop:7;phone:5
+2026-12-12,0,0,0,0,,,,,
+2026-12-13,3,2,0,1,(direct):2,Japan:3,Windows:2;Android:1,Chrome:3,desktop:2;phone:1
