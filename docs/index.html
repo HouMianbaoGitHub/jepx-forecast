@@ -344,11 +344,12 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 </ul>
 <h2>モデル</h2>
 <p><b>Transformer ×6（P3）</b>：1 日を 1 トークンとし、過去の日トークン列＋対象日のトークンに自己注意（self-attention）をかけ、対象日の 48 コマを同時に出力します。構造の異なる 6 本（基本形、隣接エリアの価格・気象を加えたもの、前日同コマ価格への補正として出力するもの、ハイパーパラメータ探索で選んだ過去 14 日参照の 3 本）を個別に学習し、等重み平均を予測値とします。いずれも 9 エリア共通のモデル（エリア埋め込み付き）で、学習時も対象日の気象には前日発表の予報を使います（運用と同じ条件）。毎週、直近までのデータで再学習します。2026-12-12 受渡分から使用しており、それ以前は 1 構造（乱数シード 3 つの平均）の Transformer でした。構造の詳細は「モデル構造」ページにあります。</p>
+<p><b>バイアス補正</b>（2026-12-16 受渡分から）：直近 7 日の「約定価格 − 補正前の P3」の中央値をエリア × 3 時間帯ごとに求め、その半分を P3 に足します。直近 7 日の約定価格は予測時点で公表済みの情報です。</p>
 <p><b>比較用</b>：LEAR（asinh 変換＋Lasso，Lago ほか 2021）と Naive（月・土・日は前週同日、それ以外は前日の同時刻）。</p>
 <h2>バックテストの要点</h2>
-<p>2025-12-06〜2026-12-05 の 365 日（本番と同じく 30 日ごとに再学習、LEAR は毎日再学習）で、P3 の MAE は 2.43 円/kWh（Naive 比 0.65）、旧 Transformer は 2.54、LEAR は 2.83 円/kWh でした。P3 と LEAR、P3 と旧 Transformer の差はいずれも Diebold–Mariano 検定で有意（p&lt;0.001）です。改善は主に日中（8〜17 時）で、日射量と価格の非線形な関係を捉えているためと考えられます。Transformer は過去の複数日を参照し 9 エリアのデータを共有している点も比較モデルと異なり、改善がアーキテクチャ自体によるものかは切り分けていません。</p>
+<p>2025-12-06〜2026-12-05 の 365 日（本番と同じく 30 日ごとに再学習、LEAR は毎日再学習）で、P3 の MAE は 2.43 円/kWh（Naive 比 0.65）、旧 Transformer は 2.54、LEAR は 2.83 円/kWh でした。P3 と LEAR、P3 と旧 Transformer の差はいずれも Diebold–Mariano 検定で有意（p&lt;0.001）です。改善は主に日中（8〜17 時）で、日射量と価格の非線形な関係を捉えているためと考えられます。Transformer は過去の複数日を参照し 9 エリアのデータを共有している点も比較モデルと異なり、改善がアーキテクチャ自体によるものかは切り分けていません。バイアス補正後の MAE は 2.37 円/kWh（Naive 比 0.63）で、補正前より 2.4% 小さく、差は有意です（Diebold–Mariano 検定 t = −5.9，p&lt;0.001）。2022〜2026 年の 5 つのテスト年のいずれでも補正後の方が小さくなりました。</p>
 <h2>高価格アラート</h2>
-<p>各エリア・各コマについて、P3 の予測値そのものが 30 円/kWh 以上なら「警告」、27.5 円以上なら「注意」として表示します（予測の色が濃いほど予測価格が高い）。2026-12-11 までは XGBoost の分類モデルで 30 円以上になる確率を出していましたが、同じアウトオブサンプルの予測（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）で比べると、予測値の閾値の方が的中率が高く（警告の的中率 86%・捕捉率 57%；確率モデルは 50% 以上で 82%・59%）、45 円以上の高騰の識別では明らかに優れていた（PR 曲線下面積 0.45 対 0.31）ため切り替えました。「注意」まで含めると的中率 73%・捕捉率 73% です。高価格がまれな時期（2025 年は 0.6%）にはどちらの方法でも捕捉率が大きく下がります。価格がどこまで上がるかではなく「高くなる可能性」を示す参考情報です。</p>
+<p>各エリア・各コマについて、P3 の予測値そのものが 30 円/kWh 以上なら「警告」、27.5 円以上なら「注意」として表示します（予測の色が濃いほど予測価格が高い）。2026-12-11 までは XGBoost の分類モデルで 30 円以上になる確率を出していましたが、同じアウトオブサンプルの予測（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）で比べると、予測値の閾値の方が的中率が高く（警告の的中率 86%・捕捉率 57%；確率モデルは 50% 以上で 82%・59%）、45 円以上の高騰の識別では明らかに優れていた（PR 曲線下面積 0.45 対 0.31）ため切り替えました。「注意」まで含めると的中率 73%・捕捉率 73% です。高価格がまれな時期（2025 年は 0.6%）にはどちらの方法でも捕捉率が大きく下がります。価格がどこまで上がるかではなく「高くなる可能性」を示す参考情報です。2026-12-16 受渡分からは、バイアス補正後の予測値で判定します（同じ期間で警告の的中率 85%・捕捉率 61%，注意まで含めると 71%・76%）。</p>
 <h2>限界</h2>
 <ul><li>需給実績・発電計画・燃料価格・連系線の情報は使っていません。</li>
 <li>市場環境が大きく変わる時期（燃料価格の急変、需給ひっ迫）には誤差が大きくなります。</li></ul>
@@ -401,7 +402,7 @@ bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予�
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
   target_date:"対象日（受渡日）",fc_latest:"（最新）",fc_mae:"約定価格との MAE（9 エリア平均）",fc_past:"過去の対象日を表示中：公開時の予測と JEPX 約定価格の比較です（予測は発行後に変更していません）。",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"約定価格（JEPX）",fc_act:"約定価格（JEPX、受渡前日に公表）",
   lg_ref:d=>`参考：${d} の約定価格`,
-  sp_title:t=>`高価格アラート：予測が ${t} 円/kWh 以上のコマ`,sp_scale:"予測価格",sp_unit:"円/kWh",sp_right:(h,w)=>`右欄：太字＝${h} 円以上（警告）、注意＝${w} 円以上`,sp_note2:"判定は予測値そのもの：30 円以上で「警告」、27.5 円以上で「注意」。過去 1 年（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）のアウトオブサンプル予測では、警告の的中率 86%・高価格コマの捕捉率 57%（注意まで含めると 73%・73%）。以前の XGBoost 確率モデル（同じ条件で 82%・59%、45 円以上の高騰では明らかに劣る）より良かったため、2026-12-11 に切り替えました。価格水準の見込みではなく「高くなる可能性」の参考情報です。",sp_lg_h:p=>`${p}% 以上（高い）`,sp_lg_w:(a,b)=>`${a}〜${b}%（注意）`,sp_lg_n:p=>`${p}% 未満`,
+  sp_title:t=>`高価格アラート：予測が ${t} 円/kWh 以上のコマ`,sp_scale:"予測価格",sp_unit:"円/kWh",sp_right:(h,w)=>`右欄：太字＝${h} 円以上（警告）、注意＝${w} 円以上`,sp_note2:"判定は予測値そのもの：30 円以上で「警告」、27.5 円以上で「注意」。過去 1 年（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）のアウトオブサンプル予測では、警告の的中率 86%・高価格コマの捕捉率 57%（注意まで含めると 73%・73%；2026-12-16 からのバイアス補正後は 85%・61%，71%・76%）。以前の XGBoost 確率モデル（同じ条件で 82%・59%、45 円以上の高騰では明らかに劣る）より良かったため、2026-12-11 に切り替えました。価格水準の見込みではなく「高くなる可能性」の参考情報です。",sp_lg_h:p=>`${p}% 以上（高い）`,sp_lg_w:(a,b)=>`${a}〜${b}%（注意）`,sp_lg_n:p=>`${p}% 未満`,
   sp_none:"アラートなし",sp_watch:"注意",sp_max:"最大",
   sp_note:e=>`過去 1 年のバックテスト（〜${e.test_end}，30 円以上のコマは全体の ${(e.rate*100).toFixed(1)}%）：AUC ${e.auc.toFixed(2)}。確率 50% 以上で警告した場合、的中率 ${Math.round(e.precision*100)}%、高価格コマの捕捉率 ${Math.round(e.recall*100)}%。価格の水準ではなく「高くなる可能性」の参考情報です。`,download:"予測値のダウンロード：",avg:"日平均",
   track_intro:"公開済みの予測（約定前に発行）と、その後に公表された約定価格の比較です。予測は公開後に一切修正しません。",
@@ -428,7 +429,7 @@ bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
   target_date:"Delivery date",fc_latest:"(latest)",fc_mae:"MAE vs cleared price (9-area mean)",fc_past:"Showing a past delivery date: the forecast as published, compared with the JEPX cleared price (forecasts are never revised after issue).",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Cleared price (JEPX)",fc_act:"Cleared price (JEPX, published the day before delivery)",
   lg_ref:d=>`Reference: cleared price on ${d}`,
-  sp_title:t=>`High-price alert: slots forecast at ≥ ${t} JPY/kWh`,sp_scale:"Forecast price",sp_unit:"JPY/kWh",sp_right:(h,w)=>`Right: bold = ≥ ${h} (alert); watch = ≥ ${w}`,sp_note2:"The alert uses the forecast itself: ≥ 30 JPY/kWh is an alert, ≥ 27.5 a watch. In one year of out-of-sample forecasts (2025-12-06 to 2026-12-05; 8.2% of slots were ≥ 30 JPY), 86% of alerts were correct and 57% of high-price slots were caught (73% and 73% including watches). This beat the previous XGBoost probability model (82% and 59% on the same sample, and clearly worse for spikes ≥ 45 JPY), so the alert was switched on 2026-12-11. It indicates the chance of high prices, not a price level to rely on.",sp_lg_h:p=>`≥ ${p}% (high)`,sp_lg_w:(a,b)=>`${a}–${b}% (watch)`,sp_lg_n:p=>`< ${p}%`,
+  sp_title:t=>`High-price alert: slots forecast at ≥ ${t} JPY/kWh`,sp_scale:"Forecast price",sp_unit:"JPY/kWh",sp_right:(h,w)=>`Right: bold = ≥ ${h} (alert); watch = ≥ ${w}`,sp_note2:"The alert uses the forecast itself: ≥ 30 JPY/kWh is an alert, ≥ 27.5 a watch. In one year of out-of-sample forecasts (2025-12-06 to 2026-12-05; 8.2% of slots were ≥ 30 JPY), 86% of alerts were correct and 57% of high-price slots were caught (73% and 73% including watches; with the bias correction used from 2026-12-16: 85% and 61%, 71% and 76%). This beat the previous XGBoost probability model (82% and 59% on the same sample, and clearly worse for spikes ≥ 45 JPY), so the alert was switched on 2026-12-11. It indicates the chance of high prices, not a price level to rely on.",sp_lg_h:p=>`≥ ${p}% (high)`,sp_lg_w:(a,b)=>`${a}–${b}% (watch)`,sp_lg_n:p=>`< ${p}%`,
   sp_none:"No alert",sp_watch:"watch",sp_max:"max",
   sp_note:e=>`One-year backtest (to ${e.test_end}; slots ≥ 30 JPY were ${(e.rate*100).toFixed(1)}% of all): AUC ${e.auc.toFixed(2)}. Alerting at ≥ 50% probability, ${Math.round(e.precision*100)}% of alerts were correct and ${Math.round(e.recall*100)}% of high-price slots were caught. This indicates the chance of a high price, not its level.`,download:"Download forecasts: ",avg:"daily avg",
   track_intro:"Published forecasts (issued before market clearing) compared with the prices JEPX later cleared. Forecasts are never revised after publication.",
@@ -455,7 +456,7 @@ bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线�
   disclaimer_short:"本站预测仅用于研究，不构成投资或交易建议。因使用本预测而产生的任何决策或损失，本站概不负责。",
   target_date:"运行日",fc_latest:"（最新）",fc_mae:"与成交价的 MAE（9 个供电区平均）",fc_past:"正在显示过去的运行日：比较当时公开的预测与 JEPX 成交价（预测发布后不再修改）。",issued_at:"发布时间（日本时间）",model:"模型",lg_forecast:"预测",lg_actual:"成交价（JEPX）",fc_act:"成交价（JEPX，交割前一天公布）",
   lg_ref:d=>`参考：${d} 的成交价`,
-  sp_title:t=>`高价预警：预测达到 ${t} 日元/kWh 以上的时段`,sp_scale:"预测电价",sp_unit:"日元/kWh",sp_right:(h,w)=>`右栏：粗体为 ≥ ${h}（预警），关注为 ≥ ${w}`,sp_note2:"直接用预测值判断：≥ 30 日元/kWh 为「预警」，≥ 27.5 为「关注」。在过去一年（2025-12-06 至 2026-12-05；≥ 30 日元的时段占 8.2%）的样本外预测中，预警的精确率为 86%，高价时段召回率为 57%（含「关注」时为 73% 和 73%）。此前的 XGBoost 概率模型在同一样本上为 82% 和 59%，对 ≥ 45 日元的尖峰明显更差，因此于 2026-12-11 改用本规则。这是“可能出现高价”的参考信息，不是价格水平的预估。",sp_lg_h:p=>`${p}% 以上（高）`,sp_lg_w:(a,b)=>`${a}–${b}%（关注）`,sp_lg_n:p=>`低于 ${p}%`,
+  sp_title:t=>`高价预警：预测达到 ${t} 日元/kWh 以上的时段`,sp_scale:"预测电价",sp_unit:"日元/kWh",sp_right:(h,w)=>`右栏：粗体为 ≥ ${h}（预警），关注为 ≥ ${w}`,sp_note2:"直接用预测值判断：≥ 30 日元/kWh 为「预警」，≥ 27.5 为「关注」。在过去一年（2025-12-06 至 2026-12-05；≥ 30 日元的时段占 8.2%）的样本外预测中，预警的精确率为 86%，高价时段召回率为 57%（含「关注」时为 73% 和 73%；2026-12-16 起改用偏差修正后的预测，为 85% 和 61%，含「关注」时 71% 和 76%）。此前的 XGBoost 概率模型在同一样本上为 82% 和 59%，对 ≥ 45 日元的尖峰明显更差，因此于 2026-12-11 改用本规则。这是“可能出现高价”的参考信息，不是价格水平的预估。",sp_lg_h:p=>`${p}% 以上（高）`,sp_lg_w:(a,b)=>`${a}–${b}%（关注）`,sp_lg_n:p=>`低于 ${p}%`,
   sp_none:"无预警",sp_watch:"关注",sp_max:"最高",
   sp_note:e=>`过去一年的回测（截至 ${e.test_end}；电价 ≥ 30 日元的时段占全部时段的 ${(e.rate*100).toFixed(1)}%）：AUC 为 ${e.auc.toFixed(2)}。若在概率 ≥ 50% 时发出预警，精确率为 ${Math.round(e.precision*100)}%，召回率（高价时段被预警到的比例）为 ${Math.round(e.recall*100)}%。该指标表示出现高价的可能性，不代表电价会涨到多高。`,download:"下载预测数据：",avg:"日均",
   track_intro:"把申报截止前公开的预测，与之后 JEPX 公布的出清电价逐日对比。预测一经公开，不再修改。",
@@ -835,7 +836,8 @@ async function renderCompare(){
     ...CP_PRED.slice().reverse().filter(k=>cpHas(S,k)).map(k=>ds(k,hm(k)))]},options:o3}));
 }
 
-const BT3_LABEL={p3:{ja:"Transformer ×6（P3，本サイトの予測）",en:"Transformer ×6 (P3, this site)",zh:"Transformer ×6（P3，本站预测）"},
+const BT3_LABEL={p3b:{ja:"P3＋バイアス補正（本サイトの予測）",en:"P3 + bias correction (this site)",zh:"P3 + 偏差修正（本站预测）"},
+  p3:{ja:"Transformer ×6（P3，補正前）",en:"Transformer ×6 (P3, uncorrected)",zh:"Transformer ×6（P3，修正前）"},
   stack:{ja:"P3＋補正層（中央値，研究用）",en:"P3 + correction layer (median, research)",zh:"P3 + 修正层（中位数，研究模型）"},
   dnn:{ja:"DNN（Lago ほか 2021，研究用）",en:"DNN (Lago et al. 2021, research)",zh:"DNN（Lago 等 2021，研究模型）"},
   tf_old:{ja:"旧 Transformer（1 構造×3 seeds）",en:"Previous Transformer (1 structure × 3 seeds)",zh:"旧版 Transformer（单一结构 × 3 个种子）"},
@@ -843,12 +845,12 @@ const BT3_LABEL={p3:{ja:"Transformer ×6（P3，本サイトの予測）",en:"Tr
 function renderBacktest3(){
   const b=DATA.bt3, tb=document.getElementById("bt3-table"); if(!b){tb.innerHTML="";return;}
   document.getElementById("bt3-intro").textContent=T[lang].bt3_intro(b.test_start,b.test_end);
-  const keys=["p3","stack","dnn","tf_old","lear","naive"].filter(k=>b.rows[k]), cols=[...AREAS,"MAE","RMSE","rMAE","nMAE"], best={};
+  const keys=["p3b","p3","stack","dnn","tf_old","lear","naive"].filter(k=>b.rows[k]), cols=[...AREAS,"MAE","RMSE","rMAE","nMAE"], best={};
   cols.forEach(c=>best[c]=Math.min(...keys.map(k=>b.rows[k][c])));
   tb.innerHTML=`<thead><tr><th>${T[lang].model}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th>MAE</th><th>RMSE</th><th>rMAE</th><th>nMAE%</th></tr></thead><tbody>`+
     keys.map(k=>`<tr><td>${BT3_LABEL[k][lang]}</td>${cols.map(c=>`<td class="${b.rows[k][c]===best[c]?"best":""}">${fmt(b.rows[k][c],c==="rMAE"?3:c==="nMAE"?1:2)}</td>`).join("")}</tr>`).join("")+"</tbody>";
   const q=b.quantile, dm=b.dm;
-  const Y=b.years||[], yk=["p3","stack","tf_old","dnn","lear","naive"], short={p3:"P3",stack:T[lang].cp_stk,tf_old:{ja:"旧 Transformer",en:"Previous Transformer",zh:"旧版 Transformer"}[lang],dnn:"DNN",lear:"LEAR",naive:T[lang].cp_naive};
+  const Y=b.years||[], yk=["p3b","p3","stack","tf_old","dnn","lear","naive"].filter(k=>Y.some(r=>r[k]!=null)), short={p3b:{ja:"P3＋補正",en:"P3 + bias",zh:"P3 + 修正"}[lang],p3:"P3",stack:T[lang].cp_stk,tf_old:{ja:"旧 Transformer",en:"Previous Transformer",zh:"旧版 Transformer"}[lang],dnn:"DNN",lear:"LEAR",naive:T[lang].cp_naive};
   document.getElementById("bt3-years").innerHTML=!Y.length?"":`<thead><tr><th>${T[lang].bty_period}</th><th>${T[lang].bty_mean}</th>${yk.map(k=>`<th>${short[k]}</th>`).join("")}</tr></thead><tbody>`+
     Y.map(r=>{const bst=Math.min(...yk.map(k=>r[k]).filter(v=>v!=null));const tuned=r.fold_end===(b.years_note||{}).dnn_tuned_on;
       return `<tr><td>${r.start} – ${r.fold_end}</td><td>${fmt(r.mean_price)}</td>${yk.map(k=>`<td class="${r[k]===bst?"best":""}">${fmt(r[k])}${k==="dnn"&&tuned?"*":""}</td>`).join("")}</tr>`;}).join("")+"</tbody>";

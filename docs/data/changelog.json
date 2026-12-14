@@ -2,9 +2,30 @@
  "repo": "https://github.com/HouMianbaoGitHub/jepx-forecast",
  "versions": [
   {
+   "v": "v2.5",
+   "date": "2026-12-14",
+   "current": true,
+   "items": {
+    "ja": [
+     "予測にバイアス補正を追加（2026-12-16 受渡分から）：直近 7 日の「約定価格 − P3」の中央値をエリア × 3 時間帯ごとに求め、その半分を P3 に足す。バックテスト（2025-12-06〜2026-12-05）で MAE 2.43 → 2.37 円/kWh（−2.4%，DM 検定 p<0.001），5 つのテスト年すべてで改善。高価格アラートも補正後の予測値で判定（捕捉率 57% → 61%）",
+     "不具合修正：朝の予測で加重気象（ERA5）の取得が失敗し、2026-12-13〜12-15 受渡分の事前予測が P3 ではなく旧 Transformer（1 構造×3）になっていた。ERA5 の取得期間を UTC の日付で打ち切るように修正",
+     "バックテストの表に「P3＋バイアス補正」を追加（補正前の P3 も併記）"
+    ],
+    "en": [
+     "Added a bias correction to the forecast (from delivery day 2026-12-16): for each area and 3-hour block, half the median of “cleared price − P3” over the last 7 days is added to P3. Backtest (2025-12-06 to 2026-12-05): MAE 2.43 → 2.37 JPY/kWh (−2.4%, DM test p<0.001), better in all five test years. The high-price alert now uses the corrected forecast (share of high-price slots caught 57% → 61%)",
+     "Bug fix: in the morning runs the weighted weather (ERA5) request failed, so the ex-ante forecasts for delivery days 2026-12-13 to 12-15 came from the previous Transformer (1 structure × 3) instead of P3. The ERA5 request now ends at the current UTC date",
+     "Backtest table: added “P3 + bias correction” (uncorrected P3 kept alongside)"
+    ],
+    "zh": [
+     "预测加入偏差修正（从 2026-12-16 运行日起）：按供电区 × 3 小时时段，取最近 7 天“成交价 − P3”的中位数，把一半加到 P3 上。回测（2025-12-06 至 2026-12-05）MAE 由 2.43 降至 2.37 日元/kWh（−2.4%，DM 检验 p<0.001），5 个测试年全部改善。高价预警也改用修正后的预测值判断（高价时段召回率 57% → 61%）",
+     "修复问题：早上运行时加权天气（ERA5）请求失败，2026-12-13 至 12-15 运行日的事前预测用的是旧版 Transformer（单一结构 × 3），而不是 P3。现在 ERA5 的请求截止到当前 UTC 日期",
+     "回测表新增“P3 + 偏差修正”（同时保留修正前的 P3）"
+    ]
+   }
+  },
+  {
    "v": "v2.4",
    "date": "2026-12-12",
-   "current": true,
    "items": {
     "ja": [
      "「モデル構造」に図解を追加：入力（29 トークン×253 特徴）→射影→エンコーダ 2 層→48 コマ出力→6 モデル平均→XGBoost 補正を層ごとに描き、各層で使う要因を表示（マウスまたは Tab キーで説明）。エンコーダ 1 層（LayerNorm・自己注意・前向きネットワーク・残差接続）の拡大図も追加"

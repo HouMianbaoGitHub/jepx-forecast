@@ -1,0 +1,177 @@
+{
+ "test_start": "2025-12-06",
+ "test_end": "2026-12-05",
+ "mean_price": 15.419,
+ "protocol": "rolling, refit every 30 days (LEAR: daily)",
+ "rows": {
+  "p3": {
+   "Hokkaido": 2.9703,
+   "Tohoku": 2.4896,
+   "Tokyo": 2.3606,
+   "Chubu": 2.2388,
+   "Hokuriku": 2.3818,
+   "Kansai": 2.2931,
+   "Chugoku": 2.1932,
+   "Shikoku": 2.8936,
+   "Kyushu": 2.0826,
+   "MAE": 2.4337,
+   "RMSE": 3.6915,
+   "rMAE": 0.6481,
+   "nMAE": 15.78
+  },
+  "stack": {
+   "Hokkaido": 2.8688,
+   "Tohoku": 2.3351,
+   "Tokyo": 2.2944,
+   "Chubu": 2.1453,
+   "Hokuriku": 2.2823,
+   "Kansai": 2.1921,
+   "Chugoku": 2.0862,
+   "Shikoku": 2.7584,
+   "Kyushu": 1.9659,
+   "MAE": 2.3254,
+   "RMSE": 3.567,
+   "rMAE": 0.6193,
+   "nMAE": 15.08
+  },
+  "dnn": {
+   "Hokkaido": 3.2523,
+   "Tohoku": 2.6786,
+   "Tokyo": 2.6455,
+   "Chubu": 2.5127,
+   "Hokuriku": 2.9774,
+   "Kansai": 2.543,
+   "Chugoku": 2.4045,
+   "Shikoku": 3.0835,
+   "Kyushu": 2.2566,
+   "MAE": 2.706,
+   "RMSE": 4.0771,
+   "rMAE": 0.7206,
+   "nMAE": 17.55
+  },
+  "tf_old": {
+   "Hokkaido": 3.0786,
+   "Tohoku": 2.6251,
+   "Tokyo": 2.4484,
+   "Chubu": 2.3356,
+   "Hokuriku": 2.4633,
+   "Kansai": 2.3845,
+   "Chugoku": 2.29,
+   "Shikoku": 2.9991,
+   "Kyushu": 2.221,
+   "MAE": 2.5384,
+   "RMSE": 3.8056,
+   "rMAE": 0.676,
+   "nMAE": 16.46
+  },
+  "lear": {
+   "Hokkaido": 3.3065,
+   "Tohoku": 3.0099,
+   "Tokyo": 2.706,
+   "Chubu": 2.6513,
+   "Hokuriku": 2.8171,
+   "Kansai": 2.7409,
+   "Chugoku": 2.5547,
+   "Shikoku": 3.2575,
+   "Kyushu": 2.4157,
+   "MAE": 2.8289,
+   "RMSE": 4.2552,
+   "rMAE": 0.7533,
+   "nMAE": 18.35
+  },
+  "naive": {
+   "Hokkaido": 4.4444,
+   "Tohoku": 4.0863,
+   "Tokyo": 3.5924,
+   "Chubu": 3.4251,
+   "Hokuriku": 3.6695,
+   "Kansai": 3.6238,
+   "Chugoku": 3.5677,
+   "Shikoku": 4.1198,
+   "Kyushu": 3.2677,
+   "MAE": 3.7552,
+   "RMSE": 6.0024,
+   "rMAE": 1.0,
+   "nMAE": 24.35
+  }
+ },
+ "quantile": {
+  "pinball2": 1.4093,
+  "cov90": 0.8928,
+  "w90": 9.5
+ },
+ "dm": {
+  "p3_vs_lear": [
+   -8.95,
+   1.75956297926879e-19
+  ],
+  "p3_vs_tf_old": [
+   -10.02,
+   6.056503817861142e-24
+  ],
+  "stack_vs_p3": [
+   -7.92,
+   1.1668348684455496e-15
+  ]
+ },
+ "years": [
+  {
+   "fold_end": "2022-12-05",
+   "start": "2021-12-06",
+   "naive": 5.928,
+   "p3": 4.804,
+   "tf_old": 5.16,
+   "lear": 5.474,
+   "dnn": 5.227,
+   "stack": null,
+   "mean_price": 21.48
+  },
+  {
+   "fold_end": "2023-12-05",
+   "start": "2022-12-06",
+   "naive": 2.595,
+   "p3": 1.876,
+   "tf_old": 2.012,
+   "lear": 2.074,
+   "dnn": 2.136,
+   "stack": 1.784,
+   "mean_price": 12.67
+  },
+  {
+   "fold_end": "2024-12-05",
+   "start": "2023-12-07",
+   "naive": 2.247,
+   "p3": 1.389,
+   "tf_old": 1.474,
+   "lear": 1.674,
+   "dnn": 1.608,
+   "stack": 1.386,
+   "mean_price": 11.35
+  },
+  {
+   "fold_end": "2025-12-05",
+   "start": "2024-12-06",
+   "naive": 2.303,
+   "p3": 1.412,
+   "tf_old": 1.469,
+   "lear": 1.574,
+   "dnn": 1.605,
+   "stack": 1.395,
+   "mean_price": 11.31
+  },
+  {
+   "fold_end": "2026-12-05",
+   "start": "2025-12-06",
+   "naive": 3.755,
+   "p3": 2.434,
+   "tf_old": 2.538,
+   "lear": 2.829,
+   "dnn": 2.706,
+   "stack": 2.325,
+   "mean_price": 15.42
+  }
+ ],
+ "years_note": {
+  "dnn_tuned_on": "2022-12-05"
+ }
+}

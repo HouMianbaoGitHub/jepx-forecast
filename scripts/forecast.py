@@ -40,12 +40,12 @@ CAL = md.calendar(dx, dt.load_holidays())
 
 # 気象：過去は ERA5 実況、ERA5 未公開の直近日は予報 API の解析値、対象日は最新予報
 W = np.full((len(dx), dt.NA, 3, 24), np.nan)
-lo = len(dx) - md.LOOK - 8
+lo = len(dx) - md.LOOK - 16          # 参照 28 日 + 前日 + バイアス補正の後追い計算用 7 日
 try:
     W[lo:] = dt.to_daily(dt.weather_archive(dx[lo], dx[-2]), dx[lo:])   # 直近 40 日分だけ取得
 except Exception as e:                                                   # archive API が落ちても予報 API の解析値（過去 40 日）で続行
     print(f"警告：ERA5 archive の取得に失敗（{e}）。予報 API の解析値で代用します。")
-fc = dt.to_daily(dt.weather_forecast(past_days=40, forecast_days=3), dx[lo:])
+fc = dt.to_daily(dt.weather_forecast(past_days=46, forecast_days=3), dx[lo:])
 miss = np.isnan(W[lo:]); W[lo:][miss] = fc[miss]
 W[-1] = fc[-1]
 if np.isnan(W[-md.LOOK - 1:]).any() or np.isnan(W[-8:]).any():
@@ -67,7 +67,7 @@ if p3.available(md.MODELS):
     try:
         Ww = np.full((len(dx), dt.NA, 3, 24), np.nan)
         Ww[lo:] = dt.to_daily(ww.aggregate(ww.fetch_points("era5", dx[lo], dx[-2])), dx[lo:])
-        fcw = dt.to_daily(ww.latest_forecast(past_days=40, forecast_days=3), dx[lo:])
+        fcw = dt.to_daily(ww.latest_forecast(past_days=46, forecast_days=3), dx[lo:])
         miss = np.isnan(Ww[lo:]); Ww[lo:][miss] = fcw[miss]; Ww[-1] = fcw[-1]
         if np.isnan(Ww[-29:]).any():
             raise ValueError("加重気象データに欠損があります")
@@ -76,9 +76,37 @@ if p3.available(md.MODELS):
         label = f"Transformer ×{len(p3_members)}"; use_p3 = True
     except Exception as e:
         print(f"P3 を使えません（旧 Transformer で発行）: {e}", flush=True)
+# バイアス補正（v2.5，研究 mk_final.py と同じ）：直近 7 日の「約定価格 − 補正前 P3」の中央値 × 0.5 をエリア × 3 時間帯ごとに足す。
+# 補正前 P3 は docs/data/p3_raw.json に保存。履歴が無い日（導入直後など）はその日の前日までのデータで後から計算する（backfill）。
+p3_raw, bias_info = None, None
+if use_p3:
+    from jepxfc import bias as bs
+    RAWP = os.path.join(DOCS, "p3_raw.json"); store = bs.load(RAWP); p3_raw = tf_raw.copy()
+    R, A, nfill = [], [], 0
+    for j in range(len(dx) - 1 - bs.NDAY, len(dx) - 1):          # 対象日の 7 日前〜前日（約定価格は公表済み）
+        k = str(dx[j].date())
+        if k not in store:
+            try:
+                APj, SPj, Vj = (np.concatenate([X[lo:j], np.zeros((1,) + X.shape[1:])]) for X in (APx, SPx, Vx))
+                pj, _ = p3.forecast(md.MODELS, APj, SPj, Vj, Ww[lo:j + 1], Ww[lo:j + 1], CAL[lo:j + 1])
+                store[k] = {"raw": bs.to_dict(pj, dt.AREAS), "src": "backfill"}; nfill += 1
+            except Exception as e:
+                print(f"バイアス補正：{k} の後追い計算に失敗（{e}）", flush=True); continue
+        R.append(bs.to_arr(store[k], dt.AREAS)); A.append(APx[j])
+    if len(R) >= bs.MINDAY:
+        corr = bs.correction(np.stack(R), np.stack(A)); tf_raw = p3_raw + corr
+        bias_info = {"method": "rolling_median", "lam": bs.LAM, "days": len(R), "backfilled": nfill,
+                     "mean_abs_correction": round(float(np.abs(corr).mean()), 3)}
+        print(f"バイアス補正：{len(R)} 日（うち後追い {nfill}），平均 |補正| {np.abs(corr).mean():.3f} 円", flush=True)
+    else:
+        print(f"バイアス補正なし：有効日 {len(R)} < {bs.MINDAY}", flush=True)
+    if ex_ante or store.get(tstr, {}).get("src") != "live":     # 事前予測を優先して保存
+        store[tstr] = {"raw": bs.to_dict(p3_raw, dt.AREAS), "src": "live" if ex_ante else "backfill"}
+    bs.save(RAWP, store, dt.AREAS)
 preds = {"transformer": tf_raw,
          "lear": md.predict_lear(lear, APx, SPx, Vx, CAL, WN, d),
          "naive": md.predict_naive(APx, dx, d)}
+if p3_raw is not None: preds["p3_raw"] = p3_raw                         # 補正前（参考・検証用）
 preds = {m: np.clip(p, 0.01, None) for m, p in preds.items()}        # JEPX の下限 0.01 円
 # 高価格アラート：予測値そのものが閾値以上のコマ（30 円以上＝警告、27.5 円以上＝注意）。
 # 2026-12-11 に XGBoost の確率モデルから切り替え：同一サンプルの比較（research/xp/e89_alert.py）で予測値の方が良かったため。
@@ -93,6 +121,7 @@ out = {"target_date": tstr, "issued_at": str(now)[:19], "ex_ante": bool(ex_ante)
        "trained_through": info.get("p3_val_end" if use_p3 else "val_end"), "unit": "JPY/kWh",
        "models": {m: as_dict(p) for m, p in preds.items()}}
 if spike_out: out["spike"] = spike_out
+if bias_info: out["bias"] = bias_info; out["model_label"] = label + " + bias"
 json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 with open(os.path.join(FCDIR, f"{tstr}.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f); w.writerow(["date", "slot", "time", "area", "transformer", "lear", "naive"] + (["p_ge30"] if spike_p is not None else []))
