@@ -249,7 +249,7 @@ def predict(M, i, month, AP, SP, CAL, W, TF, RM, HJ, curve_prev, FU=None):
     if miss: raise ValueError(f"特徴量が足りません: {miss}")
     res = np.mean([r.predict(Xc[fc]) for r in M["regs"]], 0).reshape(NA, S)
     pf = M["floor"].predict_proba(Xf[ff])[:, 1].reshape(NA, S)
-    return TF + res, pf, {"n_nan_corr": int(Xc[fc].isna().sum().sum()), "n_nan_floor": int(Xf[ff].isna().sum().sum())}, Xc[["a", "slot"] + fc], Xf[["a", "slot"] + ff]
+    return TF + res, pf, {"n_nan_corr": int(Xc[fc].isna().sum().sum()), "n_nan_floor": int(Xf[ff].isna().sum().sum())}, Xc[["a", "slot"] + [c for c in fc if c not in ("a", "slot")]], Xf[["a", "slot"] + [c for c in ff if c not in ("a", "slot")]]
 
 
 def save_rows(data_dir, day, Xc, Xf, corr_name="corr"):

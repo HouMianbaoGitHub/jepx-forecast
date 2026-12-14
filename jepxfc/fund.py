@@ -115,42 +115,64 @@ def _fred(sid, tries=2, timeout=30):
                 return r.read()
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(5)
+            if k + 1 < tries:
+                time.sleep(5)
     raise RuntimeError(f"FRED {sid}: {last}")
 
 
-def fuel_monthly(cache_dir=None, tries=2, max_age_days=7):
-    """FRED の月次燃料価格（月 1 回しか更新されないので，7 日以内のキャッシュはそのまま使う。
-    取得に失敗したら残りの系列も含めてキャッシュに切り替える）。"""
-    fr, offline = [], False
+def _fuel_files(sid, cache_dir):
+    """FRED 系列の保存先：Actions のキャッシュ（cache_dir）と非公開データリポジトリ（JEPX_DATA_DIR/fund/fred）。"""
+    ds = [cache_dir] if cache_dir else []
+    if os.environ.get("JEPX_DATA_DIR"):
+        ds.append(os.path.join(os.environ["JEPX_DATA_DIR"], "fund", "fred"))
+    return [os.path.join(d, f"fred_{sid}.csv") for d in ds]
+
+
+def _fuel_read(b, sid):
+    d = pd.read_csv(io.BytesIO(b))
+    d.columns = ["month", sid]
+    d["month"] = pd.to_datetime(d.month)
+    d[sid] = pd.to_numeric(d[sid], errors="coerce")
+    return d.set_index("month")[sid].dropna()
+
+
+def fuel_monthly(cache_dir=None, tries=1, max_age_days=7, snapshot=None, timeout=20):
+    """FRED の月次燃料価格。月 1 回しか更新されないので，7 日以内のキャッシュ（Actions のキャッシュ）があればそれを使う。
+    取得できたら Actions のキャッシュと非公開データリポジトリ（JEPX_DATA_DIR/fund/fred）に保存する。
+    取得に失敗したら残りの系列も含めて保存済みのうち最も新しい月まであるものを使い，それも無ければ static.pkl の燃料表（snapshot）を使う。"""
+    fr, offline, src = [], False, []
     for sid in FRED:
-        fn = os.path.join(cache_dir, f"fred_{sid}.csv") if cache_dir else None
-        fresh = fn and os.path.exists(fn) and time.time() - os.path.getmtime(fn) < max_age_days * 86400
-        b = None
-        if not fresh and not offline:
+        fns = _fuel_files(sid, cache_dir)
+        fresh = fns and os.path.exists(fns[0]) and time.time() - os.path.getmtime(fns[0]) < max_age_days * 86400
+        ser = None
+        if fresh:
+            ser = _fuel_read(open(fns[0], "rb").read(), sid); src.append("cache")
+        elif not offline:
             try:
-                b = _fred(sid, tries)
-                if fn:
-                    os.makedirs(cache_dir, exist_ok=True)
+                b = _fred(sid, tries, timeout)
+                ser = _fuel_read(b, sid); src.append("fred")
+                for fn in fns:
+                    os.makedirs(os.path.dirname(fn), exist_ok=True)
                     open(fn, "wb").write(b)
             except Exception as e:  # noqa: BLE001
-                if not (fn and os.path.exists(fn)):
-                    raise
-                print(f"FRED の取得に失敗（{e}）。キャッシュを使います", flush=True)
+                print(f"FRED の取得に失敗（{e}）。保存済みの値を使います", flush=True)
                 offline = True
-        if b is None:
-            b = open(fn, "rb").read()
-        d = pd.read_csv(io.BytesIO(b))
-        d.columns = ["month", sid]
-        d["month"] = pd.to_datetime(d.month)
-        d[sid] = pd.to_numeric(d[sid], errors="coerce")
-        fr.append(d.set_index("month")[sid])
+        if ser is None:
+            have = [_fuel_read(open(fn, "rb").read(), sid) for fn in fns if os.path.exists(fn)]
+            if have:
+                ser = max(have, key=lambda x: (x.index.max(), len(x))); src.append("saved")
+            elif snapshot is not None and sid in snapshot:
+                ser = snapshot[sid].dropna(); src.append("snapshot")
+            else:
+                raise RuntimeError(f"FRED {sid}: 取得できず保存済みの値もありません")
+        fr.append(ser.rename(sid))
     f = pd.concat(fr, axis=1)
     f = f.reindex(pd.date_range("2022-01-01", pd.Timestamp.now().to_period("M").start_time, freq="MS")).ffill()
     f["lng"] = f.PNGASJPUSDM * f.EXJPUS / 0.293071
     f["coal"] = f.PCOALAUUSDM * f.EXJPUS / 6.978
     f["oil"] = f.POILBREUSDM * f.EXJPUS / 1.70
     f.index.name = "month"
+    f.attrs["source"] = ",".join(src)
     return f
 
 
@@ -333,13 +355,17 @@ def features(models_dir, dx, js, Wh, Wt, CAL, occto_fn, hjks_recs, cache_dir):
     Wh = ERA5 加重（直近は予報で補完），Wt = fc_day1 加重，CAL = models.calendar(dx)。"""
     from . import stage1 as s1, tso as ts
     ST = load_static(static_path(models_dir))
+    t0 = time.time()
     M, meta = s1.load(os.path.join(models_dir, "fund"))
     days = pd.DatetimeIndex([dx[j] for j in js])
     tso, info = ts.fetch_all(days.min() - pd.Timedelta(days=40), days.max() - pd.Timedelta(days=1))
     Y = s1.tso_hourly(tso, dx)
     ev = hjks_event_table(hjks_recs)
-    mc = marginal_cost(ST, fuel_monthly(cache_dir), days)
-    out, log = {}, {"tso": info}
+    print(f"需給モデル：エリア需給実績を取得（{time.time() - t0:.0f} 秒）", flush=True)
+    fuel = fuel_monthly(cache_dir, snapshot=ST.get("fuel"))
+    mc = marginal_cost(ST, fuel, days)
+    print(f"需給モデル：燃料価格 {fuel.attrs.get('source')}（{time.time() - t0:.0f} 秒）", flush=True)
+    out, log = {}, {"tso": info, "fuel": fuel.attrs.get("source")}
     for j in js:
         day = dx[j]
         try:
@@ -348,6 +374,7 @@ def features(models_dir, dx, js, Wh, Wt, CAL, occto_fn, hjks_recs, cache_dir):
             occ = None
         fc = s1.exante_fc(s1.predict(M, Wh, Wt, Y, CAL, j, meta), day, occ)
         r = solve_day(ST, day, build_day(ST, day, fc, tso, ev, mc))
+        print(f"需給モデル：{day.date()} の LP {'OK' if r is not None else '失敗'}（{time.time() - t0:.0f} 秒）", flush=True)
         if r is None:
             continue
         r["a"] = r.area.map({a: k for k, a in enumerate(AREAS)})

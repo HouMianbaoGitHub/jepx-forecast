@@ -32,12 +32,12 @@ jobs:
         continue-on-error: true
         working-directory: fdata
         run: |
-          [ -d rows ] || { echo "特徴量なし"; exit 0; }
+          [ -d rows ] || [ -d fund/fred ] || { echo "特徴量なし"; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A rows
+          git add -A rows; [ -d fund/fred ] && git add -A fund/fred
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
-          git commit -m "features: $(ls -t rows/live/corr | head -1)"
+          git commit -m "features: $(ls -t rows/live/*/ 2>/dev/null | grep parquet | head -1)"
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
           exit 1
       - run: python scripts/build_week.py

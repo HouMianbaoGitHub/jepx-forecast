@@ -21,6 +21,6 @@ jobs:
       - name: forecast (not published)
         run: |
           rm -f docs/data/forecasts/${{ inputs.target }}.json
-          /usr/bin/time -v python scripts/forecast.py --target ${{ inputs.target }} --force 2>&1 | tee run.log
+          /usr/bin/time -v python -u scripts/forecast.py --target ${{ inputs.target }} --force 2>&1 | tee run.log
         env: { JEPX_DATA_DIR: "${{ env.DATA_TOKEN != '' && 'fdata' || '' }}" }
       - run: pip list 2>/dev/null | grep -iE "pypsa|linopy|highspy|xgboost"
