@@ -19,6 +19,8 @@ jobs:
       - run: python scripts/build_week.py
       - run: python scripts/build_history.py
       - run: python scripts/fetch_visits.py
+      - run: python scripts/visit_log.py   # 日別アクセス集計 → docs/data/visits_daily.csv（トークン未設定なら何もしない）
+        env: { GOATCOUNTER_TOKEN: "${{ secrets.GOATCOUNTER_TOKEN }}" }
       - uses: ./.github/actions/commit
         with: { message: "score: add cleared prices to track record" }
       - if: failure()
