@@ -100,28 +100,47 @@ if use_p3:
     from jepxfc import corr as cr
     if cr.available(md.MODELS):
         try:
-            CM = cr.load(md.MODELS)
             Wf = np.full((len(dx), dt.NA, 3, 24), np.nan)          # 研究の修正層と同じ fc_day1（24 時間前予報）の加重気象
             Wf[lo:] = dt.to_daily(ww.aggregate(ww.fetch_points("fc_day1", dx[lo], dx[-1])), dx[lo:])
             CALx = md.calendar(dx.append(pd.DatetimeIndex([target + pd.Timedelta(days=1)])), dt.load_holidays())
             jj = list(range(len(dx) - 2 - bs.NDAY, len(dx)))      # バイアス用 7 日 + 対象日，それぞれ前日の値も使う
-            HJa = cr.hjks_known(cr.hjks_events(), dx[jj]); HJ = {j: HJa[n] for n, j in enumerate(jj)}
+            hjks_recs = cr.hjks_events()
+            HJa = cr.hjks_known(hjks_recs, dx[jj]); HJ = {j: HJa[n] for n, j in enumerate(jj)}
             RM = {j: cr.occto_d2(dx[j]) for j in jj}
+            # v2.7：基本面モデル（jepxfc/fund.py，9 エリア LP）の特徴を加えた修正層 models/corr_f。
+            # 基本面の計算に失敗したら v2.6 の修正層（models/corr）で続ける。
+            from jepxfc import fund as fu
+            cname, FUd, fund_log = "corr", {}, None
+            if fu.available(md.MODELS) and cr.available(md.MODELS, "corr_f"):
+                need = [len(dx) - 1] + [j for j in range(len(dx) - 1 - bs.NDAY, len(dx) - 1)
+                                        if "corrf" not in store.get(str(dx[j].date()), {"corrf": 1})]
+                try:
+                    FUd, fund_log = fu.features(md.MODELS, dx, need, Ww, Wf, CALx, cr.occto_d2, hjks_recs,
+                                                os.path.join(dt.CACHE, "fund"))
+                    if len(dx) - 1 not in FUd:
+                        raise ValueError("対象日の LP が解けません")
+                    cname = "corr_f"
+                    print(f"需給モデル：{len(FUd)} 日分の LP を解きました", flush=True)
+                except Exception as e:
+                    print(f"基本面モデルを使えません（v2.6 の修正層で続行）: {e}", flush=True)
+            CM = cr.load(md.MODELS, cname)
+            skey = "corrf" if cname == "corr_f" else "corr"
             def corr_day(j, tf):
-                return cr.predict(CM, j, dx[j].month, APx, SPx, CALx, Wf, tf, RM, HJ, cr.bidcurve(dx[j - 1]))
+                return cr.predict(CM, j, dx[j].month, APx, SPx, CALx, Wf, tf, RM, HJ, cr.bidcurve(dx[j - 1]),
+                                  FU=FUd.get(j) if cname == "corr_f" else None)
             p3_corr, floor_p, ci, Xc, Xf = corr_day(len(dx) - 1, p3_raw)
             if ex_ante and os.environ.get("JEPX_DATA_DIR"):           # 月次再学習用の特徴量（非公開リポジトリ）
-                try: cr.save_rows(os.environ["JEPX_DATA_DIR"], target, Xc, Xf)
+                try: cr.save_rows(os.environ["JEPX_DATA_DIR"], target, Xc, Xf, corr_name=cname)
                 except Exception as e: print(f"特徴量の保存に失敗（{e}）", flush=True)
             for j in range(len(dx) - 1 - bs.NDAY, len(dx) - 1):
                 k = str(dx[j].date())
-                if k in store and "corr" not in store[k]:
+                if k in store and skey not in store[k] and (skey == "corr" or j in FUd):
                     try:
-                        store[k]["corr"] = bs.to_dict(corr_day(j, bs.to_arr(store[k], dt.AREAS))[0], dt.AREAS)
+                        store[k][skey] = bs.to_dict(corr_day(j, bs.to_arr(store[k], dt.AREAS))[0], dt.AREAS)
                     except Exception as e:
                         print(f"修正層：{k} の後追い計算に失敗（{e}）", flush=True)
-            base, key = p3_corr, "corr"
-            corr_info = {"train_end": CM["corr_meta"]["train_end"], "floor_slots": int((floor_p >= 0.5).sum()),
+            base, key = p3_corr, skey
+            corr_info = {"model": cname, "train_end": CM["corr_meta"]["train_end"], "floor_slots": int((floor_p >= 0.5).sum()),
                          "mean_abs_correction": round(float(np.abs(p3_corr - p3_raw).mean()), 3), **ci}
             print(f"修正層：平均 |補正| {corr_info['mean_abs_correction']} 円，地板判定 {corr_info['floor_slots']} コマ", flush=True)
         except Exception as e:
@@ -141,7 +160,7 @@ if use_p3:
         tf_raw = np.where(floor_p >= 0.5, 0.01, tf_raw)
     if ex_ante or store.get(tstr, {}).get("src") != "live":     # 事前予測を優先して保存
         store[tstr] = {"raw": bs.to_dict(p3_raw, dt.AREAS), "src": "live" if ex_ante else "backfill"}
-        if p3_corr is not None: store[tstr]["corr"] = bs.to_dict(p3_corr, dt.AREAS)
+        if p3_corr is not None: store[tstr][key] = bs.to_dict(p3_corr, dt.AREAS)        # "corr"（v2.6）or "corrf"（v2.7）
     bs.save(RAWP, store, dt.AREAS)
 preds = {"transformer": tf_raw,
          "lear": md.predict_lear(lear, APx, SPx, Vx, CAL, WN, d),

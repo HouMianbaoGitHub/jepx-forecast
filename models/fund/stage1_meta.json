@@ -1,0 +1,42 @@
+{
+ "fold": "2026-12-05",
+ "train_w": "era5_weighted",
+ "test_w": "fc_day1_weighted",
+ "first_train": "2016-04-29",
+ "last_train": "2026-12-05",
+ "targets": [
+  "demand",
+  "solar_pot",
+  "wind_pot"
+ ],
+ "zero": [],
+ "best_iter": {
+  "Hokkaido_demand": 900,
+  "Hokkaido_solar_pot": 819,
+  "Hokkaido_wind_pot": 351,
+  "Tohoku_demand": 886,
+  "Tohoku_solar_pot": 605,
+  "Tohoku_wind_pot": 239,
+  "Tokyo_demand": 844,
+  "Tokyo_solar_pot": 659,
+  "Tokyo_wind_pot": 123,
+  "Chubu_demand": 903,
+  "Chubu_solar_pot": 455,
+  "Chubu_wind_pot": 49,
+  "Hokuriku_demand": 1286,
+  "Hokuriku_solar_pot": 651,
+  "Hokuriku_wind_pot": 157,
+  "Kansai_demand": 1497,
+  "Kansai_solar_pot": 729,
+  "Kansai_wind_pot": 68,
+  "Chugoku_demand": 876,
+  "Chugoku_solar_pot": 903,
+  "Chugoku_wind_pot": 23,
+  "Shikoku_demand": 552,
+  "Shikoku_solar_pot": 151,
+  "Shikoku_wind_pot": 176,
+  "Kyushu_demand": 1061,
+  "Kyushu_solar_pot": 217,
+  "Kyushu_wind_pot": 73
+ }
+}

@@ -8,7 +8,7 @@ capfloor.py（--tfpat out_p3w --no-tq）の特徴量をそのまま再現する�
   OCCTO 広域予備率 翌々日断面（D は D−2 夕方公表）  https://web-kohyo.occto.or.jp/kks-web-public/download
   HJKS 発電所停止情報（D−1 10:00 までに公表された分） https://hjks.jepx.or.jp/hjks/outages
 生データはリポジトリに保存しない（cache/ のみ，.gitignore 済み）。"""
-import gzip, io, json, os, re, ssl, time, urllib.parse, urllib.request, http.cookiejar
+import glob, gzip, io, json, os, re, ssl, time, urllib.parse, urllib.request, http.cookiejar
 import numpy as np, pandas as pd
 from .data import AREAS, CACHE, NA, S, UA
 
@@ -112,6 +112,19 @@ def hjks_events():
     fn = os.path.join(d, f"outages_{pd.Timestamp.now(tz='Asia/Tokyo'):%Y%m%d%H}.json.gz")
     if os.path.exists(fn):
         return json.load(gzip.open(fn, "rt", encoding="utf-8"))
+    try:
+        recs = _hjks_download()
+    except Exception as e:  # noqa: BLE001  取得に失敗したら 30 時間以内の直近のキャッシュを使う
+        old = sorted(glob.glob(os.path.join(d, "outages_*.json.gz")))
+        if not old or time.time() - os.path.getmtime(old[-1]) > 30 * 3600:
+            raise
+        print(f"HJKS の取得に失敗（{e}）。キャッシュ {os.path.basename(old[-1])} を使います", flush=True)
+        return json.load(gzip.open(old[-1], "rt", encoding="utf-8"))
+    json.dump(recs, gzip.open(fn, "wt", encoding="utf-8"))
+    return recs
+
+
+def _hjks_download():
     # HJKS のサーバーは古い暗号スイート（TLS 1.2，SECLEVEL 1 相当）しか受け付けない。証明書の検証はそのまま行う。
     ctx = ssl.create_default_context(); ctx.set_ciphers("DEFAULT:@SECLEVEL=1")
     cj = http.cookiejar.CookieJar()
@@ -124,7 +137,6 @@ def hjks_events():
         js = json.loads(_get("https://hjks.jepx.or.jp/hjks/outages_ajax", data=body, opener=op,
                              headers={"Content-Type": "application/x-www-form-urlencoded"}))
         total = js["total"]; recs += js["records"]; off += 10000; time.sleep(2)
-    json.dump(recs, gzip.open(fn, "wt", encoding="utf-8"))
     return recs
 
 
@@ -168,7 +180,7 @@ def _off(CAL):
     return off, np.r_[0, off[:-1]], np.r_[off[1:], 0]
 
 
-def rows(i, month, AP, SP, CAL, W, TF, RM, HJ, CF=None, CUR=None, sup=True, delta=True):
+def rows(i, month, AP, SP, CAL, W, TF, RM, HJ, CF=None, CUR=None, sup=True, delta=True, FU=None):
     """i = 対象日の行番号。AP (D,9,48)（i 行は未使用），SP (D,48)，CAL (D+1, 13)（翌日の休日判定に i+1 行が必要），
     W (D,9,3,24) = fc_day1 加重気象，TF (9,48) = 補正前 P3，RM {i, i−1: (9,48,3)}，HJ {i, i−1: (9,4)}，
     CF (9,48,8) 感度（修正層），CUR (48,10) 前日カーブ要約（地板分類）。→ DataFrame（9×48 行）。"""
@@ -203,18 +215,22 @@ def rows(i, month, AP, SP, CAL, W, TF, RM, HJ, CF=None, CUR=None, sup=True, delt
         if CF is not None:
             f.update({f"cf_{c}": CF[a, :, k] for k, c in enumerate(SENS_COLS)})
             f["cf_tw2"] = CF[a, :, SENS_COLS.index("tup2")] + CF[a, :, SENS_COLS.index("tdn2")]
+        if FU is not None:                                  # v2.7：基本面モデル（jepxfc/fund.py）の 7 特徴 + P3 との差
+            f.update({f"fu_{k}": FU[a, :, k] for k in range(FU.shape[-1])})
+            f["fu_dev"] = FU[a, :, 0] - TF[a]
         out.append(pd.DataFrame(f))
     return pd.concat(out, ignore_index=True)
 
 
-def available(models_dir):
-    d = os.path.join(models_dir, MDIR_NAME)
+def available(models_dir, name=MDIR_NAME):
+    d = os.path.join(models_dir, name)
     return all(os.path.exists(os.path.join(d, f)) for f in ("corr_meta.json", "floor_meta.json", "floor.json"))
 
 
-def load(models_dir):
+def load(models_dir, name=MDIR_NAME):
+    """name = corr（v2.6）または corr_f（v2.7，基本面特徴あり）。"""
     import xgboost as xgb
-    d = os.path.join(models_dir, MDIR_NAME)
+    d = os.path.join(models_dir, name)
     cm = json.load(open(os.path.join(d, "corr_meta.json"), encoding="utf-8")); fm = json.load(open(os.path.join(d, "floor_meta.json"), encoding="utf-8"))
     regs = []
     for m in cm["models"]:
@@ -223,10 +239,10 @@ def load(models_dir):
     return {"corr_meta": cm, "floor_meta": fm, "regs": regs, "floor": clf}
 
 
-def predict(M, i, month, AP, SP, CAL, W, TF, RM, HJ, curve_prev):
+def predict(M, i, month, AP, SP, CAL, W, TF, RM, HJ, curve_prev, FU=None):
     """→ (補正後 P3 (9,48)，地板確率 (9,48)，情報 dict)。curve_prev = 受渡日 D−1 の全国カーブ。"""
     CF = curve_sens(curve_prev, TF); CUR = curve_summary(curve_prev)
-    Xc = rows(i, month, AP, SP, CAL, W, TF, RM, HJ, CF=CF)
+    Xc = rows(i, month, AP, SP, CAL, W, TF, RM, HJ, CF=CF, FU=FU)
     Xf = rows(i, month, AP, SP, CAL, W, TF, RM, HJ, CUR=CUR, delta=False)
     fc, ff = M["corr_meta"]["feat"], M["floor_meta"]["feat"]
     miss = [c for c in fc if c not in Xc] + [c for c in ff if c not in Xf]
@@ -236,9 +252,9 @@ def predict(M, i, month, AP, SP, CAL, W, TF, RM, HJ, curve_prev):
     return TF + res, pf, {"n_nan_corr": int(Xc[fc].isna().sum().sum()), "n_nan_floor": int(Xf[ff].isna().sum().sum())}, Xc[["a", "slot"] + fc], Xf[["a", "slot"] + ff]
 
 
-def save_rows(data_dir, day, Xc, Xf):
+def save_rows(data_dir, day, Xc, Xf, corr_name="corr"):
     """毎月の再学習用に，対象日の特徴量を非公開の特徴量リポジトリ（JEPX_DATA_DIR）に保存する。価格 y は学習時に JEPX から付ける。"""
-    for nm, X in (("corr", Xc), ("floor", Xf)):
+    for nm, X in ((corr_name, Xc), ("floor", Xf)):
         d = os.path.join(data_dir, "rows", "live", nm); os.makedirs(d, exist_ok=True)
         X = X.copy(); X.insert(0, "d", pd.Timestamp(day))
         X.astype({c: "float32" for c in X.columns if c not in ("d", "a", "slot")}).to_parquet(os.path.join(d, f"{pd.Timestamp(day).date()}.parquet"), index=False)

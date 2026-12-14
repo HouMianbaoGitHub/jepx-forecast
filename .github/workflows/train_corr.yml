@@ -23,7 +23,7 @@ jobs:
         with: { repository: HouMianbaoGitHub/jepx-forecast-data, token: "${{ env.DATA_TOKEN }}", path: fdata, lfs: false }
       - run: python scripts/train_corr.py --data fdata
       - uses: ./.github/actions/commit
-        with: { message: "train: monthly correction-layer retrain", paths: "models/corr" }
+        with: { message: "train: monthly correction-layer retrain", paths: "models/corr models/corr_f" }
       - if: failure()
         uses: ./.github/actions/notify
         with: { title: "monthly-retrain-correction が失敗" }

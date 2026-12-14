@@ -341,25 +341,27 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
 <li>截至前一天的分区电价、系统电价和出清电量（JEPX）</li>
 <li>日历：星期、法定节假日、盂兰盆节、年末年初假期、季节</li>
 <li>修正层使用的公开数据（从 2026-12-16 运行日起）：JEPX 入札曲线（前一交割日）、OCCTO 广域备用率的“翌々日”断面（含各供电区供给力和需求的预估），以及 HJKS（发电信息公开系统）中在报价截止前已公布的电厂停机信息。</li>
+<li>基本面模型使用的公开数据（v2.7）：9 家一般输配电企业公布的各供电区供需实绩（截至两天前），以及燃料价格的月平均值（FRED 上公开的 IMF 初级商品价格：亚洲 LNG、澳大利亚动力煤、布伦特原油）和日元兑美元汇率。</li>
 <li>各供电区的气温、太阳辐照度和风速（Open-Meteo）：历史时段用再分析数据，运行日用最新的天气预报。Transformer 使用区内多个地点的加权平均（气温按人口、辐照度按光伏装机容量、风速按风电装机容量加权），LEAR 使用代表城市的数据。</li>
 </ul>
 <h2>模型</h2>
 <p><b>Transformer ×6（P3）</b>：每天作为一个词元（token），对过去若干天加运行日的词元序列做自注意力（self-attention），一次输出运行日全部 48 个时段的电价。6 种结构各自训练，取等权平均作为预测值：基本结构；加入相邻供电区电价和天气的结构；以前一天同一时段电价为基准、只输出修正量的结构；以及超参数搜索得到的 3 种只参考过去 14 天的结构。每种结构都是 9 个供电区共用一个模型（带供电区嵌入）；训练时运行日的天气也使用前一天发布的预报，与实际运行条件一致。每周用最新数据重新训练一次。从 2026-12-12 运行日起使用；此前本站使用的是单一结构的 Transformer（3 个随机种子的平均）。结构细节见“模型结构”页。</p>
-<p><b>修正层</b>（从 2026-12-16 运行日起）：用 XGBoost 预测 P3 的误差（成交价 − P3），再加到 P3 上。输入变量包括：在前一天的入札曲线上，从 P3 预测价的位置移动 ±1、2 GW 时的价格变化（供给曲线的局部斜率）；OCCTO 广域备用率、各供电区供给力和需求的预估及其相对前一天的变化；HJKS 已公布的停机容量（按燃料，以及新公布的部分）；天气相对前一天的变化和日照爬坡；近期电价和高价出现的频率；日历。预测取 4 个模型的平均：一个用全部数据训练，另外三个只用最近 180、365、730 天的数据训练。</p>
+<p><b>修正层</b>（从 2026-12-16 运行日起）：用 XGBoost 预测 P3 的误差（成交价 − P3），再加到 P3 上。输入变量包括：在前一天的入札曲线上，从 P3 预测价的位置移动 ±1、2 GW 时的价格变化（供给曲线的局部斜率）；OCCTO 广域备用率、各供电区供给力和需求的预估及其相对前一天的变化；HJKS 已公布的停机容量（按燃料，以及新公布的部分）；天气相对前一天的变化和日照爬坡；近期电价和高价出现的频率；日历。预测取 4 个模型的平均：一个用全部数据训练，另外三个只用最近 180、365、730 天的数据训练。从 v2.7 起，下述基本面模型的输出也作为输入变量。</p>
+<p><b>基本面模型</b>（v2.7）：每天早上求解一个线性规划（1 天 × 48 个时段）：按边际成本从低到高调度 9 个供电区的电源来满足需求，供电区之间的互济受 10 条跨区联络线的容量限制。需求取 XGBoost 预测与 OCCTO 翌々日断面需求预估的平均；光伏和风电出力由天气预报经 XGBoost 预测。核电、水电、地热、生物质、抽水蓄能等的出力取两天前的供需实绩（核电按 HJKS 已公布停机的增减调整）。约 320 台火电机组的可用容量为额定出力减去 HJKS 已公布的停机容量，边际成本由燃料价格和发电效率算出。联络线容量和火电最低出力取上一年同月的实绩。结果中的 8 项传给修正层：供电区电价（边际成本）、供给裕度比率、火电剩余容量、净负荷、净受电量、供电缺口、风光弃电量，以及“基本面价格 − P3”。发电效率等静态参数来自为研究整理的表格（不公开）。基本面模型计算失败的日子，改用 v2.6 的修正层（不含基本面模型）预测。</p>
 <p><b>偏差修正</b>（从 2026-12-16 运行日起）：按供电区 × 3 小时时段，取最近 7 天“成交价 − 修正层之后的预测”的中位数，把其中的一半加上去。这 7 天的成交价在预测时都已公布。</p>
 <p><b>下限判断</b>（从 2026-12-16 运行日起）：用 XGBoost 分类模型估计成交价落在下限 0.01 日元/kWh 的概率，概率 ≥ 50% 的时段把预测设为 0.01 日元。</p>
 <p><b>对照模型</b>：LEAR（asinh 变换 + Lasso 回归，Lago 等，2021）和朴素预测（周一、周六、周日取上周同一天，其他日子取前一天，均为同一时段的电价）。</p>
 <h2>回测结果要点</h2>
-<p>在 2025-12-06 至 2026-12-05 的 365 天中（与线上一致，每 30 天重训一次；LEAR 每天重训），P3 的 MAE 为 2.43 日元/kWh（相对朴素预测为 0.65），旧版 Transformer 为 2.54，LEAR 为 2.83 日元/kWh。P3 与 LEAR、P3 与旧版 Transformer 之差经 Diebold–Mariano 检验均显著（p&lt;0.001）。改进主要出现在白天（8–17 时），可能是因为模型捕捉到了太阳辐照度与电价之间的非线性关系。不过，Transformer 还参考了过去多天的数据，并在 9 个供电区之间共享信息，这两点也与对照模型不同；因此尚未区分改进有多少来自模型结构本身。加上偏差修正后，MAE 为 2.37 日元/kWh（相对朴素预测为 0.63），比修正前低 2.4%，差异显著（Diebold–Mariano 检验 t = −5.9，p&lt;0.001）；在 2022–2026 年 5 个测试年中，修正后每年都更好。加入修正层、偏差修正和下限判断后的本站预测（从 2026-12-16 运行日起）MAE 为 2.23 日元/kWh（相对朴素预测为 0.59），比只做偏差修正低 6.2%（Diebold–Mariano 检验 t = −11.9，p&lt;0.001）；9 个供电区全部改善，能评价修正层的 4 个测试年（2023–2026 年）也每年都改善。这些都是样本外结果：修正层每 30 天只用当时已有的数据重新训练。不过，修正层的输入变量是参考同一期间的回测选出来的，实际运行中的改进幅度可能会小一些。</p>
+<p>在 2025-12-06 至 2026-12-05 的 365 天中（与线上一致，每 30 天重训一次；LEAR 每天重训），P3 的 MAE 为 2.43 日元/kWh（相对朴素预测为 0.65），旧版 Transformer 为 2.54，LEAR 为 2.83 日元/kWh。P3 与 LEAR、P3 与旧版 Transformer 之差经 Diebold–Mariano 检验均显著（p&lt;0.001）。改进主要出现在白天（8–17 时），可能是因为模型捕捉到了太阳辐照度与电价之间的非线性关系。不过，Transformer 还参考了过去多天的数据，并在 9 个供电区之间共享信息，这两点也与对照模型不同；因此尚未区分改进有多少来自模型结构本身。加上偏差修正后，MAE 为 2.37 日元/kWh（相对朴素预测为 0.63），比修正前低 2.4%，差异显著（Diebold–Mariano 检验 t = −5.9，p&lt;0.001）；在 2022–2026 年 5 个测试年中，修正后每年都更好。加入修正层、偏差修正和下限判断后的本站预测（从 2026-12-16 运行日起）MAE 为 2.23 日元/kWh（相对朴素预测为 0.59），比只做偏差修正低 6.2%（Diebold–Mariano 检验 t = −11.9，p&lt;0.001）；9 个供电区全部改善，能评价修正层的 4 个测试年（2023–2026 年）也每年都改善。这些都是样本外结果：修正层每 30 天只用当时已有的数据重新训练。不过，修正层的输入变量是参考同一期间的回测选出来的，实际运行中的改进幅度可能会小一些。v2.7 在修正层中加入基本面模型的输出后，MAE 为 2.21 日元/kWh（相对朴素预测为 0.59），比 v2.6 的 2.23 低 0.7%（Diebold–Mariano 检验 t = −3.8，p&lt;0.001），9 个供电区全部改善；分测试年看，2024–2026 年改善，2023 年基本持平（1.730 对 1.729）。基本面模型的设定（如边际成本的校正）也是参考同一期间确定的。另外，回测中的基本面模型数值来自研究用的计算；在 2026-11-25 至 12-05 的 11 天里按线上流程重新计算，基本面价格平均相差 0.66 日元/kWh，修正层的修正量平均相差 0.06 日元/kWh。</p>
 <h2>高价预警</h2>
 <p>对每个供电区的每个时段，直接看 P3 的预测值：≥ 30 日元/kWh 显示为「预警」，≥ 27.5 显示为「关注」（颜色越深表示预测电价越高）。2026-12-11 之前用的是 XGBoost 分类模型估计电价 ≥ 30 日元的概率。在同一批样本外预测上比较（2025-12-06 至 2026-12-05，≥ 30 日元的时段占 8.2%），预测值门槛的精确率更高（预警精确率 86%、召回率 57%；概率模型在 ≥ 50% 时为 82% 和 59%），对 ≥ 45 日元尖峰的识别也明显更好（PR 曲线下面积 0.45 对 0.31），因此改用本规则。含「关注」时精确率和召回率均为 73%。高价时段很少的时期（例如 2025 年仅 0.6%），两种方法的召回率都会大幅下降。该预警表示出现高价的可能性，不代表电价会涨到多高。从 2026-12-16 运行日起，改用经过修正层、偏差修正和下限判断后的预测值判断（同一期间预警精确率 83%、召回率 66%；含「关注」时为 69% 和 80%）。</p>
 <h2>局限</h2>
-<ul><li>未使用燃料价格、跨区联络线空余容量和详细的发电计划（供需预估只来自 OCCTO 广域备用率，停机只来自 HJKS 已公布的信息）。HJKS 的停机信息公布后可能被修改，训练数据中是修改后的内容。</li>
+<ul><li>基本面模型是简化的：燃料价格用已公布的月平均值，联络线容量和火电最低出力用上一年同月的实绩，发电效率是估计值，也不考虑发电计划和启停约束。供需预估只来自 OCCTO 广域备用率和本站自己的预测，停机只来自 HJKS 已公布的信息。HJKS 的停机信息公布后可能被修改，训练数据中是修改后的内容。</li>
 <li>市场环境剧烈变化时（如燃料价格急变、供需紧张），误差会变大。</li></ul>
 <h2>免责声明</h2>
 <p>本站预测仅为研究目的而公开，不构成投资、交易或其他决策的建议。本站不保证预测的准确性和完整性，对因使用本站信息而造成的任何损失概不负责。</p>
 <h2>数据来源</h2>
-<p>电价和入札曲线：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。广域备用率：电力广域的运营推进机关（OCCTO）<a href="https://web-kohyo.occto.or.jp/kks-web-public/" target="_blank" rel="noopener">广域备用率网上公布系统</a>。电厂停机信息：JEPX 发电信息公开系统（HJKS）<a href="https://hjks.jepx.or.jp/hjks/" target="_blank" rel="noopener">https://hjks.jepx.or.jp/hjks/</a>。气象：Open-Meteo（CC BY 4.0）。节假日：日本内阁府。入札曲线、备用率和停机信息的原始数据不保存在仓库中，每次预测时重新获取。</p>
+<p>电价和入札曲线：日本卸電力取引所（JEPX）<a href="https://www.jepx.jp/" target="_blank" rel="noopener">https://www.jepx.jp/</a>。广域备用率：电力广域的运营推进机关（OCCTO）<a href="https://web-kohyo.occto.or.jp/kks-web-public/" target="_blank" rel="noopener">广域备用率网上公布系统</a>。电厂停机信息：JEPX 发电信息公开系统（HJKS）<a href="https://hjks.jepx.or.jp/hjks/" target="_blank" rel="noopener">https://hjks.jepx.or.jp/hjks/</a>。气象：Open-Meteo（CC BY 4.0）。节假日：日本内阁府。各供电区供需实绩：9 家一般输配电企业（北海道、东北、东京、中部、北陆、关西、中国地区、四国、九州）。燃料价格：IMF 初级商品价格；汇率：美国联邦储备委员会（均经由圣路易斯联邦储备银行的 <a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a> 获取）。入札曲线、备用率、停机信息和供需实绩的原始数据不保存在仓库中，每次预测时重新获取。</p>
 <h2>许可协议</h2>
 <ul><li>本站预测数据（预测值、误差、概率）：<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>。只要注明出处（本站名称和网址），即可自由使用、修改和再发布，包括商业用途。</li>
 <li>程序代码（<a href="https://github.com/HouMianbaoGitHub/jepx-forecast" target="_blank" rel="noopener">GitHub</a>）：<a href="https://github.com/HouMianbaoGitHub/jepx-forecast/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>。</li>
@@ -405,7 +407,7 @@ bt3_note:(c,w,pb,t1,t2)=>`補正層は P3 の予測に入札曲線・広域予�
   disclaimer_short:"研究目的の予測です。投資・取引の助言ではありません。本予測に基づく判断・損失について一切の責任を負いません。",
   target_date:"対象日（受渡日）",fc_latest:"（最新）",fc_mae:"約定価格との MAE（9 エリア平均）",fc_past:"過去の対象日を表示中：公開時の予測と JEPX 約定価格の比較です（予測は発行後に変更していません）。",issued_at:"予測発行時刻（JST）",model:"モデル",lg_forecast:"予測",lg_actual:"約定価格（JEPX）",fc_act:"約定価格（JEPX、受渡前日に公表）",
   lg_ref:d=>`参考：${d} の約定価格`,
-  sp_title:t=>`高価格アラート：予測が ${t} 円/kWh 以上のコマ`,sp_scale:"予測価格",sp_unit:"円/kWh",sp_right:(h,w)=>`右欄：太字＝${h} 円以上（警告）、注意＝${w} 円以上`,sp_note2:"判定は予測値そのもの：30 円以上で「警告」、27.5 円以上で「注意」。過去 1 年（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）のアウトオブサンプル予測では、警告の的中率 86%・高価格コマの捕捉率 57%（注意まで含めると 73%・73%；2026-12-16 からの修正層・バイアス補正・下限判定の後の予測では 83%・66%，69%・80%）。以前の XGBoost 確率モデル（同じ条件で 82%・59%、45 円以上の高騰では明らかに劣る）より良かったため、2026-12-11 に切り替えました。価格水準の見込みではなく「高くなる可能性」の参考情報です。",sp_lg_h:p=>`${p}% 以上（高い）`,sp_lg_w:(a,b)=>`${a}〜${b}%（注意）`,sp_lg_n:p=>`${p}% 未満`,
+  sp_title:t=>`高価格アラート：予測が ${t} 円/kWh 以上のコマ`,sp_scale:"予測価格",sp_unit:"円/kWh",sp_right:(h,w)=>`右欄：太字＝${h} 円以上（警告）、注意＝${w} 円以上`,sp_note2:"判定は予測値そのもの：30 円以上で「警告」、27.5 円以上で「注意」。過去 1 年（2025-12-06〜2026-12-05，30 円以上のコマは全体の 8.2%）のアウトオブサンプル予測では、警告の的中率 86%・高価格コマの捕捉率 57%（注意まで含めると 73%・73%；2026-12-16 からの修正層（v2.7）・バイアス補正・下限判定の後の予測では 83%・67%，68%・81%）。以前の XGBoost 確率モデル（同じ条件で 82%・59%、45 円以上の高騰では明らかに劣る）より良かったため、2026-12-11 に切り替えました。価格水準の見込みではなく「高くなる可能性」の参考情報です。",sp_lg_h:p=>`${p}% 以上（高い）`,sp_lg_w:(a,b)=>`${a}〜${b}%（注意）`,sp_lg_n:p=>`${p}% 未満`,
   sp_none:"アラートなし",sp_watch:"注意",sp_max:"最大",
   sp_note:e=>`過去 1 年のバックテスト（〜${e.test_end}，30 円以上のコマは全体の ${(e.rate*100).toFixed(1)}%）：AUC ${e.auc.toFixed(2)}。確率 50% 以上で警告した場合、的中率 ${Math.round(e.precision*100)}%、高価格コマの捕捉率 ${Math.round(e.recall*100)}%。価格の水準ではなく「高くなる可能性」の参考情報です。`,download:"予測値のダウンロード：",avg:"日平均",
   track_intro:"公開済みの予測（約定前に発行）と、その後に公表された約定価格の比較です。予測は公開後に一切修正しません。",
@@ -432,7 +434,7 @@ bt3_note:(c,w,pb,t1,t2)=>`The correction layer corrects the P3 forecast with bid
   disclaimer_short:"Research forecasts only — not investment or trading advice. No liability is accepted for decisions or losses based on them.",
   target_date:"Delivery date",fc_latest:"(latest)",fc_mae:"MAE vs cleared price (9-area mean)",fc_past:"Showing a past delivery date: the forecast as published, compared with the JEPX cleared price (forecasts are never revised after issue).",issued_at:"Issued (JST)",model:"Model",lg_forecast:"Forecast",lg_actual:"Cleared price (JEPX)",fc_act:"Cleared price (JEPX, published the day before delivery)",
   lg_ref:d=>`Reference: cleared price on ${d}`,
-  sp_title:t=>`High-price alert: slots forecast at ≥ ${t} JPY/kWh`,sp_scale:"Forecast price",sp_unit:"JPY/kWh",sp_right:(h,w)=>`Right: bold = ≥ ${h} (alert); watch = ≥ ${w}`,sp_note2:"The alert uses the forecast itself: ≥ 30 JPY/kWh is an alert, ≥ 27.5 a watch. In one year of out-of-sample forecasts (2025-12-06 to 2026-12-05; 8.2% of slots were ≥ 30 JPY), 86% of alerts were correct and 57% of high-price slots were caught (73% and 73% including watches; with the correction layer, bias correction and floor check used from 2026-12-16: 83% and 66%, 69% and 80%). This beat the previous XGBoost probability model (82% and 59% on the same sample, and clearly worse for spikes ≥ 45 JPY), so the alert was switched on 2026-12-11. It indicates the chance of high prices, not a price level to rely on.",sp_lg_h:p=>`≥ ${p}% (high)`,sp_lg_w:(a,b)=>`${a}–${b}% (watch)`,sp_lg_n:p=>`< ${p}%`,
+  sp_title:t=>`High-price alert: slots forecast at ≥ ${t} JPY/kWh`,sp_scale:"Forecast price",sp_unit:"JPY/kWh",sp_right:(h,w)=>`Right: bold = ≥ ${h} (alert); watch = ≥ ${w}`,sp_note2:"The alert uses the forecast itself: ≥ 30 JPY/kWh is an alert, ≥ 27.5 a watch. In one year of out-of-sample forecasts (2025-12-06 to 2026-12-05; 8.2% of slots were ≥ 30 JPY), 86% of alerts were correct and 57% of high-price slots were caught (73% and 73% including watches; with the correction layer (v2.7), bias correction and floor check used from 2026-12-16: 83% and 67%, 68% and 81%). This beat the previous XGBoost probability model (82% and 59% on the same sample, and clearly worse for spikes ≥ 45 JPY), so the alert was switched on 2026-12-11. It indicates the chance of high prices, not a price level to rely on.",sp_lg_h:p=>`≥ ${p}% (high)`,sp_lg_w:(a,b)=>`${a}–${b}% (watch)`,sp_lg_n:p=>`< ${p}%`,
   sp_none:"No alert",sp_watch:"watch",sp_max:"max",
   sp_note:e=>`One-year backtest (to ${e.test_end}; slots ≥ 30 JPY were ${(e.rate*100).toFixed(1)}% of all): AUC ${e.auc.toFixed(2)}. Alerting at ≥ 50% probability, ${Math.round(e.precision*100)}% of alerts were correct and ${Math.round(e.recall*100)}% of high-price slots were caught. This indicates the chance of a high price, not its level.`,download:"Download forecasts: ",avg:"daily avg",
   track_intro:"Published forecasts (issued before market clearing) compared with the prices JEPX later cleared. Forecasts are never revised after publication.",
@@ -459,7 +461,7 @@ bt3_note:(c,w,pb,t1,t2)=>`修正层在 P3 预测的基础上加入申报曲线�
   disclaimer_short:"本站预测仅用于研究，不构成投资或交易建议。因使用本预测而产生的任何决策或损失，本站概不负责。",
   target_date:"运行日",fc_latest:"（最新）",fc_mae:"与成交价的 MAE（9 个供电区平均）",fc_past:"正在显示过去的运行日：比较当时公开的预测与 JEPX 成交价（预测发布后不再修改）。",issued_at:"发布时间（日本时间）",model:"模型",lg_forecast:"预测",lg_actual:"成交价（JEPX）",fc_act:"成交价（JEPX，交割前一天公布）",
   lg_ref:d=>`参考：${d} 的成交价`,
-  sp_title:t=>`高价预警：预测达到 ${t} 日元/kWh 以上的时段`,sp_scale:"预测电价",sp_unit:"日元/kWh",sp_right:(h,w)=>`右栏：粗体为 ≥ ${h}（预警），关注为 ≥ ${w}`,sp_note2:"直接用预测值判断：≥ 30 日元/kWh 为「预警」，≥ 27.5 为「关注」。在过去一年（2025-12-06 至 2026-12-05；≥ 30 日元的时段占 8.2%）的样本外预测中，预警的精确率为 86%，高价时段召回率为 57%（含「关注」时为 73% 和 73%；2026-12-16 起改用经过修正层、偏差修正和下限判断的预测，为 83% 和 66%，含「关注」时 69% 和 80%）。此前的 XGBoost 概率模型在同一样本上为 82% 和 59%，对 ≥ 45 日元的尖峰明显更差，因此于 2026-12-11 改用本规则。这是“可能出现高价”的参考信息，不是价格水平的预估。",sp_lg_h:p=>`${p}% 以上（高）`,sp_lg_w:(a,b)=>`${a}–${b}%（关注）`,sp_lg_n:p=>`低于 ${p}%`,
+  sp_title:t=>`高价预警：预测达到 ${t} 日元/kWh 以上的时段`,sp_scale:"预测电价",sp_unit:"日元/kWh",sp_right:(h,w)=>`右栏：粗体为 ≥ ${h}（预警），关注为 ≥ ${w}`,sp_note2:"直接用预测值判断：≥ 30 日元/kWh 为「预警」，≥ 27.5 为「关注」。在过去一年（2025-12-06 至 2026-12-05；≥ 30 日元的时段占 8.2%）的样本外预测中，预警的精确率为 86%，高价时段召回率为 57%（含「关注」时为 73% 和 73%；2026-12-16 起改用经过修正层（v2.7）、偏差修正和下限判断的预测，为 83% 和 67%，含「关注」时 68% 和 81%）。此前的 XGBoost 概率模型在同一样本上为 82% 和 59%，对 ≥ 45 日元的尖峰明显更差，因此于 2026-12-11 改用本规则。这是“可能出现高价”的参考信息，不是价格水平的预估。",sp_lg_h:p=>`${p}% 以上（高）`,sp_lg_w:(a,b)=>`${a}–${b}%（关注）`,sp_lg_n:p=>`低于 ${p}%`,
   sp_none:"无预警",sp_watch:"关注",sp_max:"最高",
   sp_note:e=>`过去一年的回测（截至 ${e.test_end}；电价 ≥ 30 日元的时段占全部时段的 ${(e.rate*100).toFixed(1)}%）：AUC 为 ${e.auc.toFixed(2)}。若在概率 ≥ 50% 时发出预警，精确率为 ${Math.round(e.precision*100)}%，召回率（高价时段被预警到的比例）为 ${Math.round(e.recall*100)}%。该指标表示出现高价的可能性，不代表电价会涨到多高。`,download:"下载预测数据：",avg:"日均",
   track_intro:"把申报截止前公开的预测，与之后 JEPX 公布的出清电价逐日对比。预测一经公开，不再修改。",
@@ -839,7 +841,8 @@ async function renderCompare(){
     ...CP_PRED.slice().reverse().filter(k=>cpHas(S,k)).map(k=>ds(k,hm(k)))]},options:o3}));
 }
 
-const BT3_LABEL={p3c:{ja:"P3＋修正層＋バイアス補正＋下限判定（本サイトの予測）",en:"P3 + correction layer + bias correction + floor check (this site)",zh:"P3 + 修正层 + 偏差修正 + 下限判断（本站预测）"},
+const BT3_LABEL={p3c:{ja:"P3＋修正層（需給モデルの特徴つき）＋バイアス補正＋下限判定（本サイトの予測，v2.7）",en:"P3 + correction layer with fundamental-model features + bias correction + floor check (this site, v2.7)",zh:"P3 + 修正层（含基本面模型特征）+ 偏差修正 + 下限判断（本站预测，v2.7）"},
+  p3c26:{ja:"P3＋修正層＋バイアス補正＋下限判定（v2.6）",en:"P3 + correction layer + bias correction + floor check (v2.6)",zh:"P3 + 修正层 + 偏差修正 + 下限判断（v2.6）"},
   p3b:{ja:"P3＋バイアス補正（v2.5）",en:"P3 + bias correction (v2.5)",zh:"P3 + 偏差修正（v2.5）"},
   p3:{ja:"Transformer ×6（P3，補正前）",en:"Transformer ×6 (P3, uncorrected)",zh:"Transformer ×6（P3，修正前）"},
   stack:{ja:"P3＋補正層（分位点モデルの中央値，研究用）",en:"P3 + correction layer (median, research)",zh:"P3 + 修正层（中位数，研究模型）"},
@@ -849,12 +852,12 @@ const BT3_LABEL={p3c:{ja:"P3＋修正層＋バイアス補正＋下限判定（�
 function renderBacktest3(){
   const b=DATA.bt3, tb=document.getElementById("bt3-table"); if(!b){tb.innerHTML="";return;}
   document.getElementById("bt3-intro").textContent=T[lang].bt3_intro(b.test_start,b.test_end);
-  const keys=["p3c","p3b","p3","stack","dnn","tf_old","lear","naive"].filter(k=>b.rows[k]), cols=[...AREAS,"MAE","RMSE","rMAE","nMAE"], best={};
+  const keys=["p3c","p3c26","p3b","p3","stack","dnn","tf_old","lear","naive"].filter(k=>b.rows[k]), cols=[...AREAS,"MAE","RMSE","rMAE","nMAE"], best={};
   cols.forEach(c=>best[c]=Math.min(...keys.map(k=>b.rows[k][c])));
   tb.innerHTML=`<thead><tr><th>${T[lang].model}</th>${AREA_NAME[lang].map(n=>`<th>${n}</th>`).join("")}<th>MAE</th><th>RMSE</th><th>rMAE</th><th>nMAE%</th></tr></thead><tbody>`+
     keys.map(k=>`<tr><td>${BT3_LABEL[k][lang]}</td>${cols.map(c=>`<td class="${b.rows[k][c]===best[c]?"best":""}">${fmt(b.rows[k][c],c==="rMAE"?3:c==="nMAE"?1:2)}</td>`).join("")}</tr>`).join("")+"</tbody>";
   const q=b.quantile, dm=b.dm;
-  const Y=b.years||[], yk=["p3c","p3b","p3","stack","tf_old","dnn","lear","naive"].filter(k=>Y.some(r=>r[k]!=null)), short={p3c:{ja:"本サイト",en:"This site",zh:"本站"}[lang],p3b:{ja:"P3＋バイアス補正",en:"P3 + bias",zh:"P3 + 偏差修正"}[lang],p3:"P3",stack:T[lang].cp_stk,tf_old:{ja:"旧 Transformer",en:"Previous Transformer",zh:"旧版 Transformer"}[lang],dnn:"DNN",lear:"LEAR",naive:T[lang].cp_naive};
+  const Y=b.years||[], yk=["p3c","p3c26","p3b","p3","stack","tf_old","dnn","lear","naive"].filter(k=>Y.some(r=>r[k]!=null)), short={p3c:{ja:"本サイト",en:"This site",zh:"本站"}[lang],p3c26:"v2.6",p3b:{ja:"P3＋バイアス補正",en:"P3 + bias",zh:"P3 + 偏差修正"}[lang],p3:"P3",stack:T[lang].cp_stk,tf_old:{ja:"旧 Transformer",en:"Previous Transformer",zh:"旧版 Transformer"}[lang],dnn:"DNN",lear:"LEAR",naive:T[lang].cp_naive};
   document.getElementById("bt3-years").innerHTML=!Y.length?"":`<thead><tr><th>${T[lang].bty_period}</th><th>${T[lang].bty_mean}</th>${yk.map(k=>`<th>${short[k]}</th>`).join("")}</tr></thead><tbody>`+
     Y.map(r=>{const bst=Math.min(...yk.map(k=>r[k]).filter(v=>v!=null));const tuned=r.fold_end===(b.years_note||{}).dnn_tuned_on;
       return `<tr><td>${r.start} – ${r.fold_end}</td><td>${fmt(r.mean_price)}</td>${yk.map(k=>`<td class="${r[k]===bst?"best":""}">${fmt(r[k])}${k==="dnn"&&tuned?"*":""}</td>`).join("")}</tr>`;}).join("")+"</tbody>";
@@ -952,7 +955,7 @@ const NN={
    ["③ エンコーダ ×2 層","Pre-LayerNorm。4 ヘッドの自己注意で、各日がほかの 28 日を参照できる（前日、前週同曜日など）。前向きネットワーク 64→128→64、残差接続、dropout 0.1。"],
    ["④ 出力層","対象日トークンの出力だけを使い、LayerNorm → 線形 64 → 48 で 48 コマの価格を出す（標準化を戻して円/kWh）。"],
    ["⑤ 6 モデル平均（P3）","構造の異なる 6 本（base・nb・skip・h1・h2・h3）を別々に学習し、等重みで平均。nb は隣接エリアの価格と気象を追加、skip は前日同時刻価格＋補正量を出力。"],
-   ["⑥ XGBoost 補正層","「約定価格 − Transformer 予測」を学習して補正。追加の要因：入札曲線（2 日前公表）、OCCTO 広域予備率、HJKS 停止情報、前日・前週同時刻の価格、対象日の気象予報、カレンダー。30 日ごとに再学習。すべて前日 8:30 までに入手可能。"],
+   ["⑥ XGBoost 補正層","「約定価格 − Transformer 予測」を学習して補正。追加の要因：入札曲線（2 日前公表）、OCCTO 広域予備率、HJKS 停止情報、需給モデルの値（v2.7 から：9 エリアの電源を限界費用の安い順に動かして求めた価格・予備力など）、前日・前週同時刻の価格、対象日の気象予報、カレンダー。30 日ごとに再学習。すべて前日 8:30 までに入手可能。"],
    ["最終予測","9 エリア × 48 コマの価格（円/kWh）。"]],
   et:"拡大：エンコーダの 1 層（Pre-LayerNorm、計 2 層）",attn:"自己注意（4 ヘッド）",ffn:"前向きネットワーク 64→128→64",one:"1 層（これを 2 回重ねる）",res:"残差接続",
   eN:"1 層は 2 つのサブ層からなる：LayerNorm → 自己注意 → 幹に足し戻す（残差接続）、LayerNorm → 前向きネットワーク → 足し戻す。対象日トークンは注意機構で過去 28 日を参照する。太い弧は前日と前週同曜日の例（説明用）。",
@@ -966,7 +969,7 @@ const NN={
    ["③ Encoder ×2","Pre-LayerNorm. Four-head self-attention lets every day look at the other 28 (e.g. the day before, the same weekday last week). Feed-forward 64→128→64, residual connections, dropout 0.1."],
    ["④ Output layer","Only the target-day token is used: LayerNorm → linear 64 → 48 gives the 48 half-hour prices (de-standardised to JPY/kWh)."],
    ["⑤ Mean of 6 models (P3)","Six structurally different Transformers (base, nb, skip, h1, h2, h3) are trained separately and averaged with equal weights. nb adds neighbouring areas' prices and weather; skip outputs the previous day's price plus a correction."],
-   ["⑥ XGBoost correction layer","Learns “cleared price − Transformer forecast” and corrects it, using extra factors: bid curves (published two days earlier), OCCTO reserve margin, HJKS outage notices, prices of the same slot one day and one week earlier, target-day weather forecast, calendar. Refitted every 30 days; every input is available by 08:30 the day before."],
+   ["⑥ XGBoost correction layer","Learns “cleared price − Transformer forecast” and corrects it, using extra factors: bid curves (published two days earlier), OCCTO reserve margin, HJKS outage notices, fundamental-model outputs (from v2.7: price, spare capacity etc. from a merit-order dispatch of the 9 areas), prices of the same slot one day and one week earlier, target-day weather forecast, calendar. Refitted every 30 days; every input is available by 08:30 the day before."],
    ["Final forecast","Prices for 9 areas × 48 half-hour slots (JPY/kWh)."]],
   et:"Zoom: one encoder layer (Pre-LayerNorm, 2 layers in total)",attn:"Self-attention (4 heads)",ffn:"Feed-forward 64→128→64",one:"One layer (stacked twice)",res:"Residual",
   eN:"Each layer has two sub-layers: LayerNorm → self-attention → added back to the trunk (residual connection), then LayerNorm → feed-forward → added back. Through attention the target-day token looks back over the past 28 days; the bold arcs (the day before, the same weekday last week) are illustrative.",
@@ -980,7 +983,7 @@ const NN={
    ["③ 编码器 ×2 层","Pre-LayerNorm。4 头自注意力让每一天都能“看”到其余 28 天（例如前一天、上周同一天）。前馈网络 64→128→64，残差连接，dropout 0.1。"],
    ["④ 输出层","只取目标日 token 的输出：LayerNorm → 线性层 64 → 48，得到 48 个时段的电价（还原为日元/kWh）。"],
    ["⑤ 6 模型平均（P3）","6 个结构不同的 Transformer（base、nb、skip、h1、h2、h3）各自训练，取等权平均。nb 加入相邻供电区的电价和天气；skip 输出前一天同一时段电价 + 修正量。"],
-   ["⑥ XGBoost 修正层","学习“成交价 − Transformer 预测”并加以修正，另外加入这些因素：申报曲线（前两天公布）、OCCTO 广域备用率、HJKS 停机信息、前一天和上周同一时段的电价、目标日天气预报、日历。每 30 天重新训练；所有输入都在前一天 8:30 之前可得。"],
+   ["⑥ XGBoost 修正层","学习“成交价 − Transformer 预测”并加以修正，另外加入这些因素：申报曲线（前两天公布）、OCCTO 广域备用率、HJKS 停机信息、基本面模型的输出（v2.7 起：按边际成本从低到高调度 9 个供电区的电源，得到的价格、备用容量等）、前一天和上周同一时段的电价、目标日天气预报、日历。每 30 天重新训练；所有输入都在前一天 8:30 之前可得。"],
    ["最终预测","9 个供电区 × 48 个时段的电价（日元/kWh）。"]],
   et:"放大看：编码器的一层（Pre-LayerNorm，共 2 层）",attn:"自注意力（4 头）",ffn:"前馈网络 64→128→64",one:"一层（共叠 2 层）",res:"残差连接",
   eN:"每一层有两个子层：先 LayerNorm，再自注意力，结果加回主干（残差连接）；再 LayerNorm 和前馈网络，再加回主干。目标日 token 通过注意力“回看”过去 28 天；图中加粗的弧线（前一天、上周同一天）只是示意。",

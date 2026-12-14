@@ -2,9 +2,30 @@
  "repo": "https://github.com/HouMianbaoGitHub/jepx-forecast",
  "versions": [
   {
-   "v": "v2.6",
+   "v": "v2.7",
    "date": "2026-12-14",
    "current": true,
+   "items": {
+    "ja": [
+     "修正層に需給モデルの出力を追加（2026-12-16 受渡分から，v2.6 に代えて）：9 エリアの電源を限界費用の安い順に動かす線形計画（1 日 × 48 コマ，連系線 10 本）を毎朝解き、その価格・供給余力・残余需要・純受電量・出力抑制量など 8 つを修正層の説明変数に加える。需要・太陽光・風力は気象予報から XGBoost で予測（需要は OCCTO の需要見通しと平均），原子力・水力などは 2 日前のエリア需給実績，火力は HJKS で公表済みの停止を除いた約 320 基。バックテスト（2025-12-06〜2026-12-05）で MAE 2.23 → 2.21 円/kWh（−0.7%，DM 検定 p<0.001），9 エリアすべてで改善（テスト年別では 2024〜2026 年は改善，2023 年はほぼ同じ）。高価格アラートの捕捉率 66% → 67%，的中率 83% → 83%",
+     "データ取得を追加：一般送配電事業者 9 社のエリア需給実績，FRED の燃料価格（IMF 一次産品価格）と為替。生データはリポジトリに保存しない。需給モデルの計算に失敗した日は v2.6 の修正層で予測",
+     "バックテストの表に v2.6 の行を追加し，1 行目（本サイトの予測）を v2.7 に更新"
+    ],
+    "en": [
+     "Fundamental-model outputs added to the correction layer (from delivery day 2026-12-16, replacing v2.6): each morning a linear program dispatches the generators of the 9 areas in merit order (one day × 48 slots, 10 interconnectors), and eight of its results (price, supply margin, net load, net imports, curtailment and more) become inputs to the correction layer. Demand, solar and wind are forecast from the weather forecast with XGBoost (demand averaged with the OCCTO outlook), nuclear, hydro and similar sources come from actual area data two days earlier, and about 320 thermal units are available minus outages published on HJKS. Backtest (2025-12-06 to 2026-12-05): MAE 2.23 → 2.21 JPY/kWh (−0.7%, DM test p<0.001), better in all 9 areas (by test year better in 2024–2026, about equal in 2023). High-price alert: 66% → 67% of high-price slots caught, 83% of alerts correct (unchanged)",
+     "New data feeds: actual area supply and demand from the 9 transmission system operators, and fuel prices (IMF primary commodity prices) and the exchange rate from FRED. Raw data are not stored in the repository. On days when the fundamental model fails, the v2.6 correction layer is used",
+     "Backtest table: a v2.6 row was added and the first row (this site’s forecast) updated to v2.7"
+    ],
+    "zh": [
+     "修正层加入基本面模型的输出（从 2026-12-16 运行日起，取代 v2.6）：每天早上求解一个按边际成本从低到高调度 9 个供电区电源的线性规划（1 天 × 48 个时段，10 条跨区联络线），把其中的价格、供给裕度、净负荷、净受电量、弃电量等 8 项作为修正层的输入。需求、光伏和风电由天气预报经 XGBoost 预测（需求再与 OCCTO 的需求预估取平均），核电、水电等取两天前的供需实绩，火电约 320 台机组扣除 HJKS 已公布的停机。回测（2025-12-06 至 2026-12-05）MAE 由 2.23 降至 2.21 日元/kWh（−0.7%，DM 检验 p<0.001），9 个供电区全部改善（分测试年看 2024–2026 年改善，2023 年基本持平）。高价预警召回率 66% → 67%，精确率保持 83%",
+     "新增数据获取：9 家一般输配电企业的供需实绩，以及 FRED 上的燃料价格（IMF 初级商品价格）和汇率。原始数据不保存在仓库中。基本面模型计算失败的日子改用 v2.6 的修正层",
+     "回测表增加 v2.6 一行，第一行（本站预测）更新为 v2.7"
+    ]
+   }
+  },
+  {
+   "v": "v2.6",
+   "date": "2026-12-14",
    "items": {
     "ja": [
      "予測に修正層と下限判定を追加（2026-12-16 受渡分から）：P3 の誤差を XGBoost で予測して足し（前日の入札カーブの傾き、OCCTO 広域予備率の翌々日断面、HJKS の停止情報、気象の変化量など）、その後にバイアス補正、最後に 0.01 円になる確率が 50% 以上のコマを 0.01 円にする。バックテスト（2025-12-06〜2026-12-05）で MAE 2.37 → 2.23 円/kWh（−6.2%，DM 検定 p<0.001），9 エリアと 4 つのテスト年すべてで改善。高価格アラートも修正後の予測で判定（捕捉率 61% → 66%，的中率 85% → 83%）",

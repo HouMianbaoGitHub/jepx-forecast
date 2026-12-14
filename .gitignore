@@ -8,3 +8,6 @@ research/xp/data/
 research/xp/out/
 
 research/visits/
+
+# 基本面モデルの静的表は非公開データリポジトリ（fund/static.pkl）に置く
+models/fund/static.pkl

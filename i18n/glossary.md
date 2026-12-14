@@ -23,6 +23,11 @@
 | 需給実績 | actual supply and demand | 供需实绩 | |
 | 発電計画 | generation schedules | 发电计划 | |
 | 燃料価格 | fuel prices | 燃料价格 | |
+| 需給モデル | fundamental model | 基本面模型 | v2.7：9 エリアのメリットオーダー LP。JA は「基本面」を使わない |
+| 限界費用 | marginal cost | 边际成本 | |
+| 一般送配電事業者 | (general) transmission and distribution operators | 一般输配电企业 | |
+| エリア需給実績 | actual area supply and demand | 供电区供需实绩 | |
+| 出力抑制 | curtailment | 弃电（弃风弃光） | |
 | 円/kWh | JPY/kWh | 日元/kWh | 数值与单位之间留空格 |
 
 ## 地名 / Areas / 地区（9 エリア）
