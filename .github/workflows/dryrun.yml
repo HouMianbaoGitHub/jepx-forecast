@@ -20,6 +20,7 @@ jobs:
         with: { repository: HouMianbaoGitHub/jepx-forecast-data, token: "${{ env.DATA_TOKEN }}", path: fdata }
       - name: forecast (not published)
         run: |
+          set -o pipefail
           rm -f docs/data/forecasts/${{ inputs.target }}.json
           /usr/bin/time -v python -u scripts/forecast.py --target ${{ inputs.target }} --force 2>&1 | tee run.log
         env: { JEPX_DATA_DIR: "${{ env.DATA_TOKEN != '' && 'fdata' || '' }}" }
