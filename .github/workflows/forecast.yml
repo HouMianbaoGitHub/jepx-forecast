@@ -15,11 +15,31 @@ jobs:
   forecast:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env: { DATA_TOKEN: "${{ secrets.JEPX_DATA_TOKEN }}" }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.ref_name }}" }   # 触发后才推送的提交也要拿到（排队运行时避免基于旧快照而冲突）
       - uses: ./.github/actions/setup
+      # 修正層の月次再学習用の特徴量を非公開リポジトリに溜める（トークン未設定なら何もしない）
+      - if: env.DATA_TOKEN != ''
+        continue-on-error: true            # 特徴量リポジトリの不調で予測の発行を止めない
+        uses: actions/checkout@v4
+        with: { repository: HouMianbaoGitHub/jepx-forecast-data, token: "${{ env.DATA_TOKEN }}", path: fdata }
       - run: python scripts/forecast.py ${{ inputs.target != '' && format('--target {0}', inputs.target) || '' }} ${{ inputs.force && '--force' || '' }}
+        env: { JEPX_DATA_DIR: "${{ env.DATA_TOKEN != '' && 'fdata' || '' }}" }
+      - if: env.DATA_TOKEN != ''
+        name: Push features to the private data repo
+        continue-on-error: true
+        working-directory: fdata
+        run: |
+          [ -d rows ] || { echo "特徴量なし"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A rows
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -m "features: $(ls -t rows/live/corr | head -1)"
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
       - run: python scripts/build_week.py
       - run: python scripts/build_history.py
       - uses: ./.github/actions/commit

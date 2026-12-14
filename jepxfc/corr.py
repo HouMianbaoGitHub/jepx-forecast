@@ -233,4 +233,12 @@ def predict(M, i, month, AP, SP, CAL, W, TF, RM, HJ, curve_prev):
     if miss: raise ValueError(f"特徴量が足りません: {miss}")
     res = np.mean([r.predict(Xc[fc]) for r in M["regs"]], 0).reshape(NA, S)
     pf = M["floor"].predict_proba(Xf[ff])[:, 1].reshape(NA, S)
-    return TF + res, pf, {"n_nan_corr": int(Xc[fc].isna().sum().sum()), "n_nan_floor": int(Xf[ff].isna().sum().sum())}
+    return TF + res, pf, {"n_nan_corr": int(Xc[fc].isna().sum().sum()), "n_nan_floor": int(Xf[ff].isna().sum().sum())}, Xc[["a", "slot"] + fc], Xf[["a", "slot"] + ff]
+
+
+def save_rows(data_dir, day, Xc, Xf):
+    """毎月の再学習用に，対象日の特徴量を非公開の特徴量リポジトリ（JEPX_DATA_DIR）に保存する。価格 y は学習時に JEPX から付ける。"""
+    for nm, X in (("corr", Xc), ("floor", Xf)):
+        d = os.path.join(data_dir, "rows", "live", nm); os.makedirs(d, exist_ok=True)
+        X = X.copy(); X.insert(0, "d", pd.Timestamp(day))
+        X.astype({c: "float32" for c in X.columns if c not in ("d", "a", "slot")}).to_parquet(os.path.join(d, f"{pd.Timestamp(day).date()}.parquet"), index=False)

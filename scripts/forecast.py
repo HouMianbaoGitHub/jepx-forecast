@@ -109,7 +109,10 @@ if use_p3:
             RM = {j: cr.occto_d2(dx[j]) for j in jj}
             def corr_day(j, tf):
                 return cr.predict(CM, j, dx[j].month, APx, SPx, CALx, Wf, tf, RM, HJ, cr.bidcurve(dx[j - 1]))
-            p3_corr, floor_p, ci = corr_day(len(dx) - 1, p3_raw)
+            p3_corr, floor_p, ci, Xc, Xf = corr_day(len(dx) - 1, p3_raw)
+            if ex_ante and os.environ.get("JEPX_DATA_DIR"):           # 月次再学習用の特徴量（非公開リポジトリ）
+                try: cr.save_rows(os.environ["JEPX_DATA_DIR"], target, Xc, Xf)
+                except Exception as e: print(f"特徴量の保存に失敗（{e}）", flush=True)
             for j in range(len(dx) - 1 - bs.NDAY, len(dx) - 1):
                 k = str(dx[j].date())
                 if k in store and "corr" not in store[k]:

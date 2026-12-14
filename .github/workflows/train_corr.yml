@@ -1,0 +1,29 @@
+name: monthly-retrain-correction
+# 毎月 2 日 JST 04:00 に修正層（XGBoost 4 本）と下限判定を再学習する（v2.6）。
+# 学習データ：非公開リポジトリ HouMianbaoGitHub/jepx-forecast-data の特徴量（研究の初期履歴 + 毎朝の事前予測で保存した分）。
+on:
+  schedule:
+    - cron: "0 19 1 * *"    # 毎月 2 日 04:00 JST
+  workflow_dispatch:
+concurrency: { group: pipeline, cancel-in-progress: false }
+permissions: { contents: write, issues: write }
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env: { DATA_TOKEN: "${{ secrets.JEPX_DATA_TOKEN }}" }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.ref_name }}" }
+      - uses: ./.github/actions/setup
+        with: { torch: "false" }
+      - name: Check token
+        run: '[ -n "$DATA_TOKEN" ] || { echo "secret JEPX_DATA_TOKEN が未設定"; exit 1; }'
+      - uses: actions/checkout@v4
+        with: { repository: HouMianbaoGitHub/jepx-forecast-data, token: "${{ env.DATA_TOKEN }}", path: fdata, lfs: false }
+      - run: python scripts/train_corr.py --data fdata
+      - uses: ./.github/actions/commit
+        with: { message: "train: monthly correction-layer retrain", paths: "models/corr" }
+      - if: failure()
+        uses: ./.github/actions/notify
+        with: { title: "monthly-retrain-correction が失敗" }
