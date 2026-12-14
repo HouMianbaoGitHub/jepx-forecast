@@ -1,0 +1,26 @@
+name: dry-run
+# 検証用：daily-forecast と同じ手順で予測を計算し、所要時間を測る。結果はどこにもコミット・プッシュしない。
+on:
+  workflow_dispatch:
+    inputs:
+      target: { description: "対象日 YYYY-MM-DD", required: true }
+concurrency: { group: pipeline, cancel-in-progress: false }
+permissions: { contents: read }
+jobs:
+  dryrun:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env: { DATA_TOKEN: "${{ secrets.JEPX_DATA_TOKEN }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: setup
+        uses: ./.github/actions/setup
+      - if: env.DATA_TOKEN != ''
+        uses: actions/checkout@v4
+        with: { repository: HouMianbaoGitHub/jepx-forecast-data, token: "${{ env.DATA_TOKEN }}", path: fdata }
+      - name: forecast (not published)
+        run: |
+          rm -f docs/data/forecasts/${{ inputs.target }}.json
+          /usr/bin/time -v python scripts/forecast.py --target ${{ inputs.target }} --force 2>&1 | tee run.log
+        env: { JEPX_DATA_DIR: "${{ env.DATA_TOKEN != '' && 'fdata' || '' }}" }
+      - run: pip list 2>/dev/null | grep -iE "pypsa|linopy|highspy|xgboost"
