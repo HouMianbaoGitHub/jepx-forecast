@@ -48,7 +48,7 @@ def _get(url, tries=8):
             with urllib.request.urlopen(req, timeout=300) as r:
                 return r.read()
         except Exception as e:
-            if k == tries - 1:
+            if k == tries - 1 or "HTTP Error 400" in str(e):   # 400 はリクエストの誤り：再試行しても直らない
                 raise
             wait = 65 if "429" in str(e) else 15 * (k + 1)
             print(f"  気象 retry {k + 1}: {e} -> {wait}s", flush=True); time.sleep(wait)
@@ -61,7 +61,11 @@ def fetch_points(kind, start=None, end=None, past_days=None, forecast_days=None)
         chunk = ids[b:b + BATCH]
         q = dict(latitude=",".join(str(POINTS[i][0]) for i in chunk), longitude=",".join(str(POINTS[i][1]) for i in chunk),
                  timezone="Asia/Tokyo", hourly=",".join(v + suf for v, _ in SPEC))
-        if start is not None: q.update(start_date=str(pd.Timestamp(start).date()), end_date=str(pd.Timestamp(end).date()))
+        if start is not None:
+            e = pd.Timestamp(end).normalize()
+            if kind == "era5":   # archive API の end_date 上限は UTC の今日（JST 0〜9 時に JST の今日を指定すると 400）。data.weather_archive と同じ処理
+                e = min(e, pd.Timestamp.now(tz="UTC").tz_localize(None).normalize())
+            q.update(start_date=str(pd.Timestamp(start).date()), end_date=str(e.date()))
         if past_days is not None: q.update(past_days=past_days, forecast_days=forecast_days)
         res = json.loads(_get(url + "?" + urllib.parse.urlencode(q)))
         res = res if isinstance(res, list) else [res]
