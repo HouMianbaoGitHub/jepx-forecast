@@ -78,11 +78,11 @@ if p3.available(md.MODELS):
         print(f"P3 を使えません（旧 Transformer で発行）: {e}", flush=True)
 # バイアス補正（v2.5，研究 mk_final.py と同じ）：直近 7 日の「約定価格 − 補正前 P3」の中央値 × 0.5 をエリア × 3 時間帯ごとに足す。
 # 補正前 P3 は docs/data/p3_raw.json に保存。履歴が無い日（導入直後など）はその日の前日までのデータで後から計算する（backfill）。
-p3_raw, bias_info = None, None
+p3_raw, bias_info, corr_info, p3_corr, floor_p = None, None, None, None, None
 if use_p3:
     from jepxfc import bias as bs
     RAWP = os.path.join(DOCS, "p3_raw.json"); store = bs.load(RAWP); p3_raw = tf_raw.copy()
-    R, A, nfill = [], [], 0
+    nfill = 0
     for j in range(len(dx) - 1 - bs.NDAY, len(dx) - 1):          # 対象日の 7 日前〜前日（約定価格は公表済み）
         k = str(dx[j].date())
         if k not in store:
@@ -92,21 +92,59 @@ if use_p3:
                 store[k] = {"raw": bs.to_dict(pj, dt.AREAS), "src": "backfill"}; nfill += 1
             except Exception as e:
                 print(f"バイアス補正：{k} の後追い計算に失敗（{e}）", flush=True); continue
-        R.append(bs.to_arr(store[k], dt.AREAS)); A.append(APx[j])
+    # 修正層（v2.6，jepxfc/corr.py）：P3 の残差を XGBoost で補正（入札カーブ・OCCTO 予備率・HJKS 停止・天気の変化量）。
+    # 研究と同じ順序：P3 → 修正層 → バイアス補正（修正層の出力に対して）→ 地板分類（P ≥ 0.5 なら 0.01 円）。
+    # 失敗したら v2.5（P3 + バイアス補正）で発行を続ける。
+    days = [str(dx[j].date()) for j in range(len(dx) - 1 - bs.NDAY, len(dx) - 1)]
+    base, key, p3_corr, floor_p = p3_raw, "raw", None, None
+    from jepxfc import corr as cr
+    if cr.available(md.MODELS):
+        try:
+            CM = cr.load(md.MODELS)
+            Wf = np.full((len(dx), dt.NA, 3, 24), np.nan)          # 研究の修正層と同じ fc_day1（24 時間前予報）の加重気象
+            Wf[lo:] = dt.to_daily(ww.aggregate(ww.fetch_points("fc_day1", dx[lo], dx[-1])), dx[lo:])
+            CALx = md.calendar(dx.append(pd.DatetimeIndex([target + pd.Timedelta(days=1)])), dt.load_holidays())
+            jj = list(range(len(dx) - 2 - bs.NDAY, len(dx)))      # バイアス用 7 日 + 対象日，それぞれ前日の値も使う
+            HJa = cr.hjks_known(cr.hjks_events(), dx[jj]); HJ = {j: HJa[n] for n, j in enumerate(jj)}
+            RM = {j: cr.occto_d2(dx[j]) for j in jj}
+            def corr_day(j, tf):
+                return cr.predict(CM, j, dx[j].month, APx, SPx, CALx, Wf, tf, RM, HJ, cr.bidcurve(dx[j - 1]))
+            p3_corr, floor_p, ci = corr_day(len(dx) - 1, p3_raw)
+            for j in range(len(dx) - 1 - bs.NDAY, len(dx) - 1):
+                k = str(dx[j].date())
+                if k in store and "corr" not in store[k]:
+                    try:
+                        store[k]["corr"] = bs.to_dict(corr_day(j, bs.to_arr(store[k], dt.AREAS))[0], dt.AREAS)
+                    except Exception as e:
+                        print(f"修正層：{k} の後追い計算に失敗（{e}）", flush=True)
+            base, key = p3_corr, "corr"
+            corr_info = {"train_end": CM["corr_meta"]["train_end"], "floor_slots": int((floor_p >= 0.5).sum()),
+                         "mean_abs_correction": round(float(np.abs(p3_corr - p3_raw).mean()), 3), **ci}
+            print(f"修正層：平均 |補正| {corr_info['mean_abs_correction']} 円，地板判定 {corr_info['floor_slots']} コマ", flush=True)
+        except Exception as e:
+            print(f"修正層を使えません（v2.5 = P3 + バイアス補正で発行）: {e}", flush=True)
+            base, key, p3_corr, floor_p, corr_info = p3_raw, "raw", None, None, None
+    R = [bs.to_arr(store[k], dt.AREAS, key) for k in days if key in store.get(k, {})]
+    A = [APx[j] for j in range(len(dx) - 1 - bs.NDAY, len(dx) - 1) if key in store.get(str(dx[j].date()), {})]
+    tf_raw = base.copy()
     if len(R) >= bs.MINDAY:
-        corr = bs.correction(np.stack(R), np.stack(A)); tf_raw = p3_raw + corr
-        bias_info = {"method": "rolling_median", "lam": bs.LAM, "days": len(R), "backfilled": nfill,
+        corr = bs.correction(np.stack(R), np.stack(A)); tf_raw = base + corr
+        bias_info = {"method": "rolling_median", "lam": bs.LAM, "days": len(R), "backfilled": nfill, "on": key,
                      "mean_abs_correction": round(float(np.abs(corr).mean()), 3)}
-        print(f"バイアス補正：{len(R)} 日（うち後追い {nfill}），平均 |補正| {np.abs(corr).mean():.3f} 円", flush=True)
+        print(f"バイアス補正（{key}）：{len(R)} 日（うち後追い {nfill}），平均 |補正| {np.abs(corr).mean():.3f} 円", flush=True)
     else:
         print(f"バイアス補正なし：有効日 {len(R)} < {bs.MINDAY}", flush=True)
+    if floor_p is not None:
+        tf_raw = np.where(floor_p >= 0.5, 0.01, tf_raw)
     if ex_ante or store.get(tstr, {}).get("src") != "live":     # 事前予測を優先して保存
         store[tstr] = {"raw": bs.to_dict(p3_raw, dt.AREAS), "src": "live" if ex_ante else "backfill"}
+        if p3_corr is not None: store[tstr]["corr"] = bs.to_dict(p3_corr, dt.AREAS)
     bs.save(RAWP, store, dt.AREAS)
 preds = {"transformer": tf_raw,
          "lear": md.predict_lear(lear, APx, SPx, Vx, CAL, WN, d),
          "naive": md.predict_naive(APx, dx, d)}
 if p3_raw is not None: preds["p3_raw"] = p3_raw                         # 補正前（参考・検証用）
+if p3_corr is not None: preds["p3_corr"] = p3_corr                      # 修正層の後・バイアス補正前（参考・検証用）
 preds = {m: np.clip(p, 0.01, None) for m, p in preds.items()}        # JEPX の下限 0.01 円
 # 高価格アラート：予測値そのものが閾値以上のコマ（30 円以上＝警告、27.5 円以上＝注意）。
 # 2026-12-11 に XGBoost の確率モデルから切り替え：同一サンプルの比較（research/xp/e89_alert.py）で予測値の方が良かったため。
@@ -121,7 +159,9 @@ out = {"target_date": tstr, "issued_at": str(now)[:19], "ex_ante": bool(ex_ante)
        "trained_through": info.get("p3_val_end" if use_p3 else "val_end"), "unit": "JPY/kWh",
        "models": {m: as_dict(p) for m, p in preds.items()}}
 if spike_out: out["spike"] = spike_out
-if bias_info: out["bias"] = bias_info; out["model_label"] = label + " + bias"
+if corr_info: out["corr"] = corr_info; out["floor_p"] = {a: [round(float(x), 3) for x in floor_p[i]] for i, a in enumerate(dt.AREAS)}
+if bias_info: out["bias"] = bias_info
+out["model_label"] = label + (" + XGBoost" if corr_info else " + bias" if bias_info else "")   # 修正層あり＝修正層・バイアス補正・下限判定の一式
 json.dump(out, open(path, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 with open(os.path.join(FCDIR, f"{tstr}.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f); w.writerow(["date", "slot", "time", "area", "transformer", "lear", "naive"] + (["p_ge30"] if spike_p is not None else []))

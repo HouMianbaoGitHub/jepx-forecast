@@ -4,7 +4,8 @@
   補正量 = 0.5 × median(直近 7 日の「約定価格 − 補正前 P3」, 日と 30 分コマについて) をエリア × 3 時間帯ごとに計算し、
   対象日の補正前 P3 に足す。直近 7 日の約定価格は予測時点（前日朝）に公表済み。
 
-補正前 P3 は docs/data/p3_raw.json に日ごとに保存する（{date: {"raw": {area: [48]}, "src": "live" | "backfill"}}）。
+補正前 P3 は docs/data/p3_raw.json に日ごとに保存する（{date: {"raw": {area: [48]}, "corr": {area: [48]}, "src": "live" | "backfill"}}）。
+v2.6 で修正層（jepxfc/corr.py）を入れた後は，研究と同じく修正層の出力 "corr" に対してバイアス補正をかける。
 live = 毎朝の事前予測。backfill = 導入時などに履歴が無い日を、その日の前日までのデータで後から計算したもの
 （その日の気象は予報ではなく解析値なので、事前予測より少し良く当たる。補正量の推定にだけ使う）。"""
 import json, os
@@ -30,8 +31,9 @@ def save(path, store, areas, keep=60):
     json.dump({k: store[k] for k in ks}, open(path, "w", encoding="utf-8"), separators=(",", ":"))
 
 
-def to_arr(entry, areas):
-    return np.array([entry["raw"][a] for a in areas], dtype=float)
+def to_arr(entry, areas, key="raw"):
+    """key = "raw"（補正前 P3）または "corr"（修正層の後，v2.6）。"""
+    return np.array([entry[key][a] for a in areas], dtype=float)
 
 
 def to_dict(p, areas):

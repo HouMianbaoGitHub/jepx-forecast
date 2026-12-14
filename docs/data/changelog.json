@@ -2,9 +2,30 @@
  "repo": "https://github.com/HouMianbaoGitHub/jepx-forecast",
  "versions": [
   {
-   "v": "v2.5",
+   "v": "v2.6",
    "date": "2026-12-14",
    "current": true,
+   "items": {
+    "ja": [
+     "予測に修正層と下限判定を追加（2026-12-16 受渡分から）：P3 の誤差を XGBoost で予測して足し（前日の入札カーブの傾き、OCCTO 広域予備率の翌々日断面、HJKS の停止情報、気象の変化量など）、その後にバイアス補正、最後に 0.01 円になる確率が 50% 以上のコマを 0.01 円にする。バックテスト（2025-12-06〜2026-12-05）で MAE 2.37 → 2.23 円/kWh（−6.2%，DM 検定 p<0.001），9 エリアと 4 つのテスト年すべてで改善。高価格アラートも修正後の予測で判定（捕捉率 61% → 66%，的中率 85% → 83%）",
+     "データ取得を追加：JEPX 入札カーブ、OCCTO 広域予備率（翌々日断面）、HJKS 発電所停止情報。いずれも公開データで、生データはリポジトリに保存しない",
+     "バックテストの表を更新：1 行目を本サイトの予測（修正層あり）にし、v2.5 の「P3＋バイアス補正」も併記。各年の表の P3 は気象の扱いを直した版に差し替え：2022〜2024 年のテスト年では、保存されていない気象予報（2022・2023 年の風速の全期間など）の代わりに対象日の実況値を使っていたため、予報が無いところは気候値（過去の平均）で埋めるようにした。2022 年は 4.80 → 5.03 円/kWh などやや悪化（2025・2026 年は変化なし）"
+    ],
+    "en": [
+     "Added a correction layer and a floor check (from delivery day 2026-12-16): an XGBoost model predicts the P3 error (from the slope of the previous day’s bid curve, the OCCTO reserve margin published two days ahead, HJKS outages, changes in the weather and more) and adds it; the bias correction is applied next; finally slots with a ≥ 50% probability of clearing at 0.01 JPY are set to 0.01. Backtest (2025-12-06 to 2026-12-05): MAE 2.37 → 2.23 JPY/kWh (−6.2%, DM test p<0.001), better in all 9 areas and all four test years. The high-price alert now uses this forecast (high-price slots caught 61% → 66%, alerts correct 85% → 83%)",
+     "New data feeds: JEPX bid curves, the OCCTO wide-area reserve margin (two days ahead) and HJKS power-plant outages. All are public; raw data are not stored in the repository",
+     "Backtest tables updated: the first row is now this site’s forecast (with the correction layer), with v2.5 “P3 + bias correction” alongside. P3 in the per-year table now uses corrected weather inputs: in the 2022–2024 test years, where archived weather forecasts are missing (e.g. wind speed for all of 2022 and 2023), the observed weather of the target day had been used instead; these gaps are now filled with climatology (past averages). This makes P3 slightly worse, e.g. 2022: 4.80 → 5.03 JPY/kWh (2025 and 2026 unchanged)"
+    ],
+    "zh": [
+     "预测加入修正层和下限判断（从 2026-12-16 运行日起）：先用 XGBoost 预测 P3 的误差并加上（依据前一天入札曲线的斜率、OCCTO 广域备用率翌々日断面、HJKS 停机信息、天气变化等），再做偏差修正，最后把成交在 0.01 日元的概率 ≥ 50% 的时段设为 0.01 日元。回测（2025-12-06 至 2026-12-05）MAE 由 2.37 降至 2.23 日元/kWh（−6.2%，DM 检验 p<0.001），9 个供电区和 4 个测试年全部改善。高价预警也改用这一预测判断（高价时段召回率 61% → 66%，精确率 85% → 83%）",
+     "新增数据获取：JEPX 入札曲线、OCCTO 广域备用率（翌々日断面）、HJKS 电厂停机信息。都是公开数据，原始数据不保存在仓库中",
+     "更新回测表：第一行改为本站预测（含修正层），并列出 v2.5 的“P3 + 偏差修正”。各年表中的 P3 换成修正了天气输入的版本：2022–2024 年的测试年里，没有存档的天气预报（例如 2022、2023 年全年的风速）曾用运行日的实况代替，现在改用气候值（历史平均）填补。结果略差，例如 2022 年由 4.80 变为 5.03 日元/kWh（2025、2026 年不变）"
+    ]
+   }
+  },
+  {
+   "v": "v2.5",
+   "date": "2026-12-14",
    "items": {
     "ja": [
      "予測にバイアス補正を追加（2026-12-16 受渡分から）：直近 7 日の「約定価格 − P3」の中央値をエリア × 3 時間帯ごとに求め、その半分を P3 に足す。バックテスト（2025-12-06〜2026-12-05）で MAE 2.43 → 2.37 円/kWh（−2.4%，DM 検定 p<0.001），5 つのテスト年すべてで改善。高価格アラートも補正後の予測値で判定（捕捉率 57% → 61%）",
