@@ -335,7 +335,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
   <section id="arch"><div id="arch-body"></div></section>
   <section id="method"><div class="prose" id="method-body">
 <h2>何を予測しているか</h2>
-<p>JEPX スポット市場（一日前市場）の 9 エリアのエリアプライス（30 分 × 48 コマ）を、受渡日の前日朝（JST 8:30 頃、入札締切 10:00 より前）に予測して公開します。約定結果の公表後、自動で採点し「予測実績」に追加します。公開後の予測は修正しません。</p>
+<p>JEPX スポット市場（一日前市場）の 9 エリアのエリアプライス（30 分 × 48 コマ）を、受渡日の前日朝（JST 6:15 頃、入札締切 10:00 より前）に予測して公開します。約定結果の公表後、自動で採点し「予測実績」に追加します。公開後の予測は修正しません。</p>
 <h2>使っている情報</h2>
 <ul>
 <li>前日までのエリアプライス・システムプライス・約定量（JEPX）</li>
@@ -1086,7 +1086,7 @@ function renderStatus(){
   const f=DATA.forecast, t=DATA.track, el=document.getElementById("status"); if(!f){el.innerHTML="";return;}
   const L=lang!=="en"?{live:"LIVE",tg:"TARGET",is:"ISSUED",md:"MODEL",sc:"SCORED",nx:"NEXT RUN",d:lang==="zh"?"天":"日"}:{live:"LIVE",tg:"TARGET",is:"ISSUED",md:"MODEL",sc:"SCORED",nx:"NEXT RUN",d:"d"};
   el.innerHTML=(f.ex_ante===false?`<span class="live" style="color:var(--warn);text-shadow:none">EX-POST</span>`:`<span class="live">${L.live}</span>`)+`<span>${L.tg} <b>${f.target_date}</b></span><span>${L.is} <b>${f.issued_at.replace("T"," ").slice(0,16)} JST</b></span>`+
-    `<span>${L.md} <b>${f.model_label}</b></span><span>${L.sc} <b>${t&&t.days?t.days.length:0}${L.d}</b></span><span>${L.nx} <b>08:30 JST</b></span>`;
+    `<span>${L.md} <b>${f.model_label}</b></span><span>${L.sc} <b>${t&&t.days?t.days.length:0}${L.d}</b></span><span>${L.nx} <b>06:15 JST</b></span>`;
 }
 function renderAll(){applyI18n();renderStatus();clearCharts();renderForecast();renderWeek();renderTrack();renderHistory();renderCompare();renderBacktest();renderArch();renderMethod();renderChanges();}
 

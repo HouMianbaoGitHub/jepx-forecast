@@ -29,7 +29,7 @@ json.dump({"test_start": "2025-12-06", "test_end": "2026-12-05", "mean_price": r
 METHOD = {
 "ja": """
 <h2>何を予測しているか</h2>
-<p>JEPX スポット市場（一日前市場）の 9 エリアのエリアプライス（30 分 × 48 コマ）を、受渡日の前日朝（JST 8:30 頃、入札締切 10:00 より前）に予測して公開します。約定結果の公表後、自動で採点し「予測実績」に追加します。公開後の予測は修正しません。</p>
+<p>JEPX スポット市場（一日前市場）の 9 エリアのエリアプライス（30 分 × 48 コマ）を、受渡日の前日朝（JST 6:15 頃、入札締切 10:00 より前）に予測して公開します。約定結果の公表後、自動で採点し「予測実績」に追加します。公開後の予測は修正しません。</p>
 <h2>使っている情報</h2>
 <ul>
 <li>前日までのエリアプライス・システムプライス・約定量（JEPX）</li>
@@ -75,7 +75,7 @@ METHOD = {
 """,
 "en": """
 <h2>What is forecast</h2>
-<p>The 9 JEPX spot (day-ahead) area prices, 48 half-hour slots, published on the morning before delivery (around 08:30 JST, before the 10:00 gate closure). After JEPX publishes the results, forecasts are scored automatically and added to the track record. Published forecasts are never revised.</p>
+<p>The 9 JEPX spot (day-ahead) area prices, 48 half-hour slots, published on the morning before delivery (around 06:15 JST, before the 10:00 gate closure). After JEPX publishes the results, forecasts are scored automatically and added to the track record. Published forecasts are never revised.</p>
 <h2>Inputs</h2>
 <ul><li>Area prices, system price and cleared volume up to the previous day (JEPX)</li>
 <li>Calendar (weekday, national holidays, Obon, New Year, season)</li>
@@ -119,7 +119,7 @@ METHOD = {
 """,
 "zh": """
 <h2>预测对象</h2>
-<p>JEPX 日前现货市场中 9 个供电区的分区电价（每天 48 个 30 分钟时段）。每天在运行日前一天早上（日本时间 8:30 左右，早于 10:00 的申报截止）发布预测。JEPX 公布出清结果后自动评分，并计入预测成绩。预测一经公开，不再修改。</p>
+<p>JEPX 日前现货市场中 9 个供电区的分区电价（每天 48 个 30 分钟时段）。每天在运行日前一天早上（日本时间 6:15 左右，早于 10:00 的申报截止）发布预测。JEPX 公布出清结果后自动评分，并计入预测成绩。预测一经公开，不再修改。</p>
 <h2>输入信息</h2>
 <ul>
 <li>截至前一天的分区电价、系统电价和出清电量（JEPX）</li>

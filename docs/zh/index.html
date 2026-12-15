@@ -335,7 +335,7 @@ a{color:var(--accent);text-decoration:none} a:hover{color:var(--neon);text-decor
   <section id="arch"><div id="arch-body"></div></section>
   <section id="method"><div class="prose" id="method-body">
 <h2>预测对象</h2>
-<p>JEPX 日前现货市场中 9 个供电区的分区电价（每天 48 个 30 分钟时段）。每天在运行日前一天早上（日本时间 8:30 左右，早于 10:00 的申报截止）发布预测。JEPX 公布出清结果后自动评分，并计入预测成绩。预测一经公开，不再修改。</p>
+<p>JEPX 日前现货市场中 9 个供电区的分区电价（每天 48 个 30 分钟时段）。每天在运行日前一天早上（日本时间 6:15 左右，早于 10:00 的申报截止）发布预测。JEPX 公布出清结果后自动评分，并计入预测成绩。预测一经公开，不再修改。</p>
 <h2>输入信息</h2>
 <ul>
 <li>截至前一天的分区电价、系统电价和出清电量（JEPX）</li>
@@ -1086,7 +1086,7 @@ function renderStatus(){
   const f=DATA.forecast, t=DATA.track, el=document.getElementById("status"); if(!f){el.innerHTML="";return;}
   const L=lang!=="en"?{live:"LIVE",tg:"TARGET",is:"ISSUED",md:"MODEL",sc:"SCORED",nx:"NEXT RUN",d:lang==="zh"?"天":"日"}:{live:"LIVE",tg:"TARGET",is:"ISSUED",md:"MODEL",sc:"SCORED",nx:"NEXT RUN",d:"d"};
   el.innerHTML=(f.ex_ante===false?`<span class="live" style="color:var(--warn);text-shadow:none">EX-POST</span>`:`<span class="live">${L.live}</span>`)+`<span>${L.tg} <b>${f.target_date}</b></span><span>${L.is} <b>${f.issued_at.replace("T"," ").slice(0,16)} JST</b></span>`+
-    `<span>${L.md} <b>${f.model_label}</b></span><span>${L.sc} <b>${t&&t.days?t.days.length:0}${L.d}</b></span><span>${L.nx} <b>08:30 JST</b></span>`;
+    `<span>${L.md} <b>${f.model_label}</b></span><span>${L.sc} <b>${t&&t.days?t.days.length:0}${L.d}</b></span><span>${L.nx} <b>06:15 JST</b></span>`;
 }
 function renderAll(){applyI18n();renderStatus();clearCharts();renderForecast();renderWeek();renderTrack();renderHistory();renderCompare();renderBacktest();renderArch();renderMethod();renderChanges();}
 

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""翌日予測（毎朝 JST 8:30 頃）。対象日 = 明日。入札締切（前日 10:00）前に発行したものだけを ex_ante=True とする。
+"""翌日予測（毎朝 JST 6:15 頃）。対象日 = 明日。入札締切（前日 10:00）前に発行したものだけを ex_ante=True とする。
 python scripts/forecast.py [--target YYYY-MM-DD] [--force]
   --target を過去日にすると検証用のバックフィル（ex_ante=False，予測実績には含めない）。"""
 import argparse, csv, glob, json, os, sys
