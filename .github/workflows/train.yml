@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: "${{ github.ref_name }}" }   # 触发后才推送的提交也要拿到（排队运行时避免基于旧快照而冲突）
       - uses: ./.github/actions/setup
       - name: Download data once

@@ -13,13 +13,13 @@ jobs:
     timeout-minutes: 180
     env: { DATA_TOKEN: "${{ secrets.JEPX_DATA_TOKEN }}" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { ref: "${{ github.ref_name }}" }
       - uses: ./.github/actions/setup
         with: { torch: "false" }
       - name: Check token
         run: '[ -n "$DATA_TOKEN" ] || { echo "secret JEPX_DATA_TOKEN が未設定"; exit 1; }'
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { repository: HouMianbaoGitHub/jepx-forecast-data, token: "${{ env.DATA_TOKEN }}", path: fdata, lfs: false }
       - run: python scripts/train_corr.py --data fdata
       - uses: ./.github/actions/commit

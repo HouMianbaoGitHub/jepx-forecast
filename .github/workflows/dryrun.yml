@@ -12,11 +12,11 @@ jobs:
     timeout-minutes: 60
     env: { DATA_TOKEN: "${{ secrets.JEPX_DATA_TOKEN }}" }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: setup
         uses: ./.github/actions/setup
       - if: env.DATA_TOKEN != ''
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with: { repository: HouMianbaoGitHub/jepx-forecast-data, token: "${{ env.DATA_TOKEN }}", path: fdata }
       - name: forecast (not published)
         run: |
