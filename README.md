@@ -16,7 +16,7 @@ Web: [日本語](https://houmianbaogithub.github.io/jepx-forecast/)
 |---|---|---|
 | `daily-forecast` | 毎日 06:07〜09:37（15 分おきに試行） | 翌日の予測を `docs/data/forecasts/YYYY-MM-DD.{json,csv}` に発行（通常 06:15 頃）。発行済みなら何もしない。09:55 以降・約定済みの場合は発行しない |
 | `daily-score` | 毎日 10:17〜17:47（30 分おき） | 約定結果と比較し `docs/data/track_record.json` に追記 |
-| `weekly-retrain` | 毎週日曜 03:00 | P3（Transformer 6 構造）と LEAR を最新データで再学習し `models/` を更新 |
+| `weekly-retrain` | 毎週日曜 03:00 | Transformer アンサンブル（6 構造）と LEAR を最新データで再学習し `models/` を更新 |
 | `monthly-retrain-correction` | 毎月 2 日 04:00 | 修正層（XGBoost）を再学習（`models/corr`, `models/corr_f`） |
 | `watchdog` | 毎日 09:50 | 翌日の予測が締切前に発行されていなければ通知 |
 
@@ -24,8 +24,8 @@ Web: [日本語](https://houmianbaogithub.github.io/jepx-forecast/)
 
 ### モデル（v2.7）
 
-1. **P3（Transformer ×6）**：1 日 = 1 トークン、過去の日トークン列＋対象日に self-attention をかけ、48 コマを同時に出力。構造の異なる 6 本（基本形、隣接エリア入り、前日同コマへの補正出力、過去 14 日参照の 3 本）の等重み平均。9 エリア共通モデル。
-2. **修正層（XGBoost）**：P3 の誤差を予測して足す。説明変数は前日の入札カーブの傾き、OCCTO 広域予備率（翌々日断面）、HJKS の公表済み停止、気象の変化、直近の価格、カレンダー、下の需給モデルの出力など。全期間と直近 180・365・730 日の 4 モデルの平均。
+1. **Transformer アンサンブル（Transformer ×6、旧称 P3）**：1 日 = 1 トークン、過去の日トークン列＋対象日に self-attention をかけ、48 コマを同時に出力。構造の異なる 6 本（基本形、隣接エリア入り、前日同コマへの補正出力、過去 14 日参照の 3 本）の等重み平均。9 エリア共通モデル。
+2. **修正層（XGBoost）**：Transformer アンサンブルの誤差を予測して足す。説明変数は前日の入札カーブの傾き、OCCTO 広域予備率（翌々日断面）、HJKS の公表済み停止、気象の変化、直近の価格、カレンダー、下の需給モデルの出力など。全期間と直近 180・365・730 日の 4 モデルの平均。
 3. **需給モデル**：9 エリア・10 連系線・火力約 320 基のメリットオーダー線形計画（PyPSA＋HiGHS，1 日 × 48 コマ）を毎朝解き、エリアの限界費用・供給余力などを修正層に渡す。失敗した日は v2.6 の修正層（需給モデルなし）で予測。
 4. **バイアス補正**：直近 7 日の誤差の中央値（エリア × 3 時間帯）の半分を足す。
 5. **下限判定**：約定価格が 0.01 円/kWh になる確率が 50% 以上のコマは 0.01 円とする。
@@ -41,9 +41,9 @@ Web: [日本語](https://houmianbaogithub.github.io/jepx-forecast/)
 | Naive | 3.76 | 1.000 |
 | LEAR | 2.83 | 0.753 |
 | 旧 Transformer（1 構造 × 3 seeds） | 2.54 | 0.676 |
-| P3 | 2.43 | 0.648 |
-| P3＋バイアス補正（v2.5） | 2.37 | 0.632 |
-| P3＋修正層＋バイアス補正＋下限判定（v2.6） | 2.23 | 0.593 |
+| Transformer ×6 | 2.43 | 0.648 |
+| Transformer ×6＋バイアス補正（v2.5） | 2.37 | 0.632 |
+| Transformer ×6＋修正層＋バイアス補正＋下限判定（v2.6） | 2.23 | 0.593 |
 | **v2.6＋需給モデル（v2.7，本サイトの予測）** | **2.21** | **0.589** |
 
 v2.7 と v2.6 の差は Diebold–Mariano 検定で有意（t = −3.8，p < 0.001）。ただし修正層の変数と需給モデルの設定は同じ期間を見ながら選んだため、実運用の改善幅はこれより小さくなる可能性があります。詳細はサイトの「手法」ページと `docs/data/backtest_p3.json`。
@@ -53,7 +53,7 @@ v2.7 と v2.6 の差は Diebold–Mariano 検定で有意（t = −3.8，p < 0.0
 ```bash
 pip install -r requirements.txt
 pip install torch --index-url https://download.pytorch.org/whl/cpu
-python scripts/train_p3.py                  # P3 の学習（--members で構造を指定）
+python scripts/train_p3.py                  # Transformer アンサンブルの学習（--members で構造を指定）
 python scripts/train.py --only-lear         # LEAR の学習
 python scripts/train_corr.py --data <dir>   # 修正層の学習（非公開データリポジトリが必要）
 python scripts/forecast.py                  # 翌日予測（締切前のみ発行。--target/--force で検証用バックフィル）
@@ -87,7 +87,7 @@ Web: [English](https://houmianbaogithub.github.io/jepx-forecast/en/)
 |---|---|---|
 | `daily-forecast` | daily 06:07–09:37 (tries every 15 min) | Issues the next day's forecast to `docs/data/forecasts/YYYY-MM-DD.{json,csv}` (usually around 06:15). Does nothing if already issued; never issues after 09:55 or once the market has cleared |
 | `daily-score` | daily 10:17–17:47 (every 30 min) | Compares with cleared prices and appends to `docs/data/track_record.json` |
-| `weekly-retrain` | Sundays 03:00 | Retrains P3 (6 Transformer variants) and LEAR on the latest data and updates `models/` |
+| `weekly-retrain` | Sundays 03:00 | Retrains the Transformer ensemble (6 variants) and LEAR on the latest data and updates `models/` |
 | `monthly-retrain-correction` | 2nd of each month 04:00 | Retrains the XGBoost correction layer (`models/corr`, `models/corr_f`) |
 | `watchdog` | daily 09:50 | Alerts if the next day's forecast has not been issued before the deadline |
 
@@ -95,8 +95,8 @@ Everything runs on GitHub Actions and the site is served by GitHub Pages (`docs/
 
 ### Model (v2.7)
 
-1. **P3 (6 Transformers)**: one day = one token; self-attention over past day tokens plus the target day, outputting all 48 slots at once. Equal-weight average of 6 variants (base, with neighbouring areas, a residual on the previous day's same slot, and three that look back 14 days). One model shared by all 9 areas.
-2. **Correction layer (XGBoost)**: predicts P3's error and adds it. Features include the slope of the previous day's bid curves, OCCTO reserve margins (for two days ahead), outages announced on HJKS, weather changes, recent prices, calendar, and outputs of the fundamental model below. Average of 4 models trained on all data and on the last 180, 365 and 730 days.
+1. **Transformer ensemble (Transformer ×6, formerly called P3)**: one day = one token; self-attention over past day tokens plus the target day, outputting all 48 slots at once. Equal-weight average of 6 variants (base, with neighbouring areas, a residual on the previous day's same slot, and three that look back 14 days). One model shared by all 9 areas.
+2. **Correction layer (XGBoost)**: predicts the ensemble's error and adds it. Features include the slope of the previous day's bid curves, OCCTO reserve margins (for two days ahead), outages announced on HJKS, weather changes, recent prices, calendar, and outputs of the fundamental model below. Average of 4 models trained on all data and on the last 180, 365 and 730 days.
 3. **Fundamental model**: a merit-order linear program for 9 areas, 10 interconnectors and about 320 thermal units (PyPSA + HiGHS, one day × 48 slots), solved every morning; area marginal costs, spare capacity etc. are passed to the correction layer. On days it fails, the v2.6 correction layer (without the fundamental model) is used.
 4. **Bias correction**: adds half the median error of the last 7 days (per area × 3-hour block).
 5. **Floor check**: slots with a ≥ 50% probability of clearing at 0.01 yen/kWh are set to 0.01 yen.
@@ -112,9 +112,9 @@ Inputs: area prices, system price and volumes up to the previous day; calendar; 
 | Naive | 3.76 | 1.000 |
 | LEAR | 2.83 | 0.753 |
 | Old Transformer (1 variant × 3 seeds) | 2.54 | 0.676 |
-| P3 | 2.43 | 0.648 |
-| P3 + bias correction (v2.5) | 2.37 | 0.632 |
-| P3 + correction layer + bias correction + floor check (v2.6) | 2.23 | 0.593 |
+| Transformer ×6 | 2.43 | 0.648 |
+| Transformer ×6 + bias correction (v2.5) | 2.37 | 0.632 |
+| Transformer ×6 + correction layer + bias correction + floor check (v2.6) | 2.23 | 0.593 |
 | **v2.6 + fundamental model (v2.7, the forecasts on this site)** | **2.21** | **0.589** |
 
 The difference between v2.7 and v2.6 is significant in a Diebold–Mariano test (t = −3.8, p < 0.001). However, the correction-layer features and the fundamental-model settings were chosen while looking at this same period, so the improvement in live operation may be smaller. See the site's Method page and `docs/data/backtest_p3.json` for details.
@@ -146,7 +146,7 @@ Web: [中文](https://houmianbaogithub.github.io/jepx-forecast/zh/)
 |---|---|---|
 | `daily-forecast` | 每天 06:07–09:37（每 15 分钟尝试一次） | 把次日预测发布到 `docs/data/forecasts/YYYY-MM-DD.{json,csv}`（通常在 06:15 左右）。已发布则跳过；09:55 以后或已出清时不再发布 |
 | `daily-score` | 每天 10:17–17:47（每 30 分钟） | 与出清价格比较，追加到 `docs/data/track_record.json` |
-| `weekly-retrain` | 每周日 03:00 | 用最新数据重新训练 P3（6 种结构的 Transformer）和 LEAR，更新 `models/` |
+| `weekly-retrain` | 每周日 03:00 | 用最新数据重新训练 Transformer 集成（6 种结构）和 LEAR，更新 `models/` |
 | `monthly-retrain-correction` | 每月 2 日 04:00 | 重新训练 XGBoost 修正层（`models/corr`、`models/corr_f`） |
 | `watchdog` | 每天 09:50 | 若次日预测在截止前仍未发布则发出通知 |
 
@@ -154,8 +154,8 @@ Web: [中文](https://houmianbaogithub.github.io/jepx-forecast/zh/)
 
 ### 模型（v2.7）
 
-1. **P3（6 个 Transformer）**：一天为一个 token，对过去各天的 token 和目标日做 self-attention，一次输出 48 个时段。6 种结构（基本型、加入相邻供电区、在前一天同时段基础上输出修正量、回看 14 天的 3 种）等权平均。9 个供电区共用一个模型。
-2. **修正层（XGBoost）**：预测 P3 的误差并加上。特征包括前一天申报曲线的斜率、OCCTO 广域备用率（后天断面）、HJKS 已公布的停机、天气变化、近期电价、日历，以及下面基本面模型的输出。用全部数据和最近 180、365、730 天各训练一个模型，取 4 个模型的平均。
+1. **Transformer 集成（Transformer ×6，旧称 P3）**：一天为一个 token，对过去各天的 token 和目标日做 self-attention，一次输出 48 个时段。6 种结构（基本型、加入相邻供电区、在前一天同时段基础上输出修正量、回看 14 天的 3 种）等权平均。9 个供电区共用一个模型。
+2. **修正层（XGBoost）**：预测 Transformer 集成的误差并加上。特征包括前一天申报曲线的斜率、OCCTO 广域备用率（后天断面）、HJKS 已公布的停机、天气变化、近期电价、日历，以及下面基本面模型的输出。用全部数据和最近 180、365、730 天各训练一个模型，取 4 个模型的平均。
 3. **基本面模型**：每天早上求解一个覆盖 9 个供电区、10 条联络线、约 320 台火电机组的优先顺序（merit order）线性规划（PyPSA + HiGHS，1 天 × 48 时段），把各供电区的边际成本、备用容量等交给修正层。求解失败的日子改用 v2.6 的修正层（不含基本面模型）。
 4. **偏差修正**：加上最近 7 天误差中位数（按供电区 × 3 小时时段）的一半。
 5. **下限判定**：成交价为 0.01 日元/kWh 的概率不低于 50% 的时段，预测设为 0.01 日元。
@@ -171,9 +171,9 @@ Web: [中文](https://houmianbaogithub.github.io/jepx-forecast/zh/)
 | Naive | 3.76 | 1.000 |
 | LEAR | 2.83 | 0.753 |
 | 旧 Transformer（1 种结构 × 3 个随机种子） | 2.54 | 0.676 |
-| P3 | 2.43 | 0.648 |
-| P3 + 偏差修正（v2.5） | 2.37 | 0.632 |
-| P3 + 修正层 + 偏差修正 + 下限判定（v2.6） | 2.23 | 0.593 |
+| Transformer ×6 | 2.43 | 0.648 |
+| Transformer ×6 + 偏差修正（v2.5） | 2.37 | 0.632 |
+| Transformer ×6 + 修正层 + 偏差修正 + 下限判定（v2.6） | 2.23 | 0.593 |
 | **v2.6 + 基本面模型（v2.7，本网站的预测）** | **2.21** | **0.589** |
 
 v2.7 与 v2.6 的差异在 Diebold–Mariano 检验中显著（t = −3.8，p < 0.001）。但修正层的特征和基本面模型的设定是在观察同一期间的结果时选定的，实际运行中的改进幅度可能更小。详见网站的“方法”页面和 `docs/data/backtest_p3.json`。
