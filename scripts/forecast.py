@@ -15,6 +15,9 @@ args = ap.parse_args()
 os.makedirs(FCDIR, exist_ok=True)
 
 now = dt.now_jst()
+# GitHub の schedule が大幅に遅れて 0 時を過ぎると「明日」が 1 日先にずれ、古い気象で早すぎる予測を発行してしまう。6 時前は発行しない。
+if not args.target and not args.force and now.hour < 6:
+    print(f"JST 6 時前（{now:%H:%M}）の遅延起動のため発行しません。6:15 頃の回で発行します。"); sys.exit(0)
 target = pd.Timestamp(args.target) if args.target else now.normalize() + pd.Timedelta(days=1)
 tstr = str(target.date()); path = os.path.join(FCDIR, f"{tstr}.json")
 if os.path.exists(path) and not args.force:

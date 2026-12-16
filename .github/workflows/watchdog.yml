@@ -13,7 +13,8 @@ jobs:
       - uses: actions/checkout@v7
       - id: chk
         run: |
-          t=$(TZ=Asia/Tokyo date -d tomorrow +%F); f=docs/data/forecasts/$t.json
+          # 起動が 0 時を過ぎるまで遅れても本来の対象日を見る（+15 時間 = 9 時を日付の境目とみなした「明日」）
+          t=$(TZ=Asia/Tokyo date -d '+15 hours' +%F); f=docs/data/forecasts/$t.json
           if [ -f "$f" ] && python3 -c "import json,sys; sys.exit(0 if json.load(open('$f'))['ex_ante'] else 1)"; then echo "OK: $t"; else echo "missing=$t" >> "$GITHUB_OUTPUT"; echo "未発行: $t"; fi
       - if: steps.chk.outputs.missing != ''
         uses: ./.github/actions/notify
