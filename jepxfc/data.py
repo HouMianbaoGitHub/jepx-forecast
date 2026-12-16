@@ -2,6 +2,7 @@
 """数据获取：JEPX スポット価格、内閣府の祝日表、Open-Meteo 気象データ。"""
 import io, json, os, time, urllib.parse, urllib.request
 import numpy as np, pandas as pd
+from . import om
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "cache")
@@ -84,14 +85,13 @@ def load_holidays():
 
 
 # ---------------------------------------------------------------- 気象
-def _om(url, params):
+def _om(hosts, params):
     """9 都市を 1 リクエストでまとめて取得（Open-Meteo の複数地点指定）。"""
     q = dict(latitude=",".join(str(c[0]) for c in CITIES.values()),
              longitude=",".join(str(c[1]) for c in CITIES.values()),
              timezone="Asia/Tokyo", hourly=",".join(WVARS), **params)
-    res = json.loads(_get(url + "?" + urllib.parse.urlencode(q), wait=30))
-    if isinstance(res, dict):
-        res = [res]
+    long = "start_date" in params and pd.Timestamp(params["end_date"]) - pd.Timestamp(params["start_date"]) > pd.Timedelta(days=366)
+    res = om.get_json(hosts, q, timeout=300 if long else 60)
     out = {}
     for area, r in zip(CITIES, res):
         h = r["hourly"]; idx = pd.to_datetime(h["time"])
@@ -106,13 +106,13 @@ def weather_archive(start, end):
     archive API の end_date の上限は「現在の UTC 日付」。JST 0〜9 時に JST の今日を指定すると 400 になるため，UTC の今日で打ち切る
     （打ち切った日は返り値に含まれず，呼び出し側で NaN → 予報 API の解析値で補完される）。"""
     end = min(pd.Timestamp(end).normalize(), pd.Timestamp.now(tz="UTC").tz_localize(None).normalize())
-    return _om("https://archive-api.open-meteo.com/v1/archive",
+    return _om(om.ERA5_HOSTS,
                dict(start_date=str(pd.Timestamp(start).date()), end_date=str(end.date())))
 
 
 def weather_forecast(past_days=40, forecast_days=3):
     """最新の予報（過去 past_days 日分は解析値）。"""
-    return _om("https://api.open-meteo.com/v1/forecast", dict(past_days=past_days, forecast_days=forecast_days))
+    return _om(om.FC_HOSTS, dict(past_days=past_days, forecast_days=forecast_days))
 
 
 def weather_history_cached(update=True):

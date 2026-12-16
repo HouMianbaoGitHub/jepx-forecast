@@ -5,7 +5,7 @@ python scripts/forecast.py [--target YYYY-MM-DD] [--force]
 import argparse, csv, glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import numpy as np, pandas as pd, torch
-from jepxfc import data as dt, models as md
+from jepxfc import data as dt, models as md, om
 
 DOCS = os.path.join(dt.ROOT, "docs", "data"); FCDIR = os.path.join(DOCS, "forecasts")
 ap = argparse.ArgumentParser()
@@ -48,7 +48,10 @@ try:
     W[lo:] = dt.to_daily(dt.weather_archive(dx[lo], dx[-2]), dx[lo:])   # 直近 40 日分だけ取得
 except Exception as e:                                                   # archive API が落ちても予報 API の解析値（過去 40 日）で続行
     print(f"警告：ERA5 archive の取得に失敗（{e}）。予報 API の解析値で代用します。")
-fc = dt.to_daily(dt.weather_forecast(past_days=46, forecast_days=3), dx[lo:])
+# 予報が取れないときは cache/ のスナップショット（前日の採点時などに保存）で続行する（om.py）
+wage = {}
+raw, wage["area"] = om.with_snapshot(dt.CACHE, "area", lambda: dt.weather_forecast(past_days=46, forecast_days=3), target)
+fc = dt.to_daily(raw, dx[lo:])
 miss = np.isnan(W[lo:]); W[lo:][miss] = fc[miss]
 W[-1] = fc[-1]
 if np.isnan(W[-md.LOOK - 1:]).any() or np.isnan(W[-8:]).any():
@@ -69,8 +72,12 @@ use_p3 = False
 if p3.available(md.MODELS):
     try:
         Ww = np.full((len(dx), dt.NA, 3, 24), np.nan)
-        Ww[lo:] = dt.to_daily(ww.aggregate(ww.fetch_points("era5", dx[lo], dx[-2])), dx[lo:])
-        fcw = dt.to_daily(ww.latest_forecast(past_days=46, forecast_days=3), dx[lo:])
+        try:
+            Ww[lo:] = dt.to_daily(ww.aggregate(ww.fetch_points("era5", dx[lo], dx[-2])), dx[lo:])
+        except Exception as e:                             # ERA5 が取れなくても予報 API の解析値で P3 を続ける
+            print(f"警告：加重 ERA5 の取得に失敗（{e}）。予報 API の解析値で代用します。", flush=True)
+        raw, wage["weighted"] = om.with_snapshot(dt.CACHE, "weighted", lambda: ww.latest_forecast(past_days=46, forecast_days=3), target)
+        fcw = dt.to_daily(raw, dx[lo:])
         miss = np.isnan(Ww[lo:]); Ww[lo:][miss] = fcw[miss]; Ww[-1] = fcw[-1]
         if np.isnan(Ww[-29:]).any():
             raise ValueError("加重気象データに欠損があります")
@@ -183,6 +190,7 @@ out = {"target_date": tstr, "issued_at": str(now)[:19], "ex_ante": bool(ex_ante)
        "model_label": label,
        "trained_through": info.get("p3_val_end" if use_p3 else "val_end"), "unit": "JPY/kWh",
        "models": {m: as_dict(p) for m, p in preds.items()}}
+if max(wage.values()) > 0: out["weather_snapshot_age_h"] = round(max(wage.values()), 1)     # 予備の予報を使った日だけ記録
 if spike_out: out["spike"] = spike_out
 if corr_info: out["corr"] = corr_info; out["floor_p"] = {a: [round(float(x), 3) for x in floor_p[i]] for i, a in enumerate(dt.AREAS)}
 if bias_info: out["bias"] = bias_info

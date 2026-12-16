@@ -21,6 +21,8 @@ jobs:
       - run: python scripts/fetch_visits.py
       - run: python scripts/visit_log.py   # 日別アクセス集計 → docs/data/visits_daily.csv（トークン未設定なら何もしない）
         env: { GOATCOUNTER_TOKEN: "${{ secrets.GOATCOUNTER_TOKEN }}" }
+      - run: python scripts/snapshot_weather.py   # 翌朝に予報 API が使えないときの予備（cache/ のみ、公開しない）
+        continue-on-error: true
       - uses: ./.github/actions/commit
         with: { message: "score: add cleared prices to track record" }
       - if: failure()

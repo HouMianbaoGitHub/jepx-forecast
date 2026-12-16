@@ -9,9 +9,10 @@
   fc_day1 : 有効時刻の 24 時間前に発表された予報（previous-runs API）。学習時の予測対象日の気象。
   forecast: 最新予報（forecast API）。予測当日の対象日気象と、ERA5 未公開の直近日。
 過去分は data/weather/w_*_base.csv.gz（研究と同一データ）、それ以降は cache/ に増分取得する。"""
-import json, os, time, urllib.parse, urllib.request
+import os
 import numpy as np, pandas as pd
-from .data import AREAS, CACHE, NA, ROOT, UA, WVARS, now_jst
+from . import om
+from .data import AREAS, CACHE, NA, ROOT, WVARS, now_jst
 
 WDIR = os.path.join(ROOT, "data", "weather")
 CAPITALS = {
@@ -36,27 +37,12 @@ POINTS.update({"split_ShizuokaEast": (35.096, 138.864), "split_FukuiReinan": (35
                "wind_Nagashima": (32.18, 130.17)})
 BATCH = 20
 SPEC = [("temperature_2m", "pop"), ("shortwave_radiation", "pv"), ("wind_speed_100m", "wind")]
-URLS = {"era5": ("https://archive-api.open-meteo.com/v1/archive", ""),
-        "fc_day1": ("https://previous-runs-api.open-meteo.com/v1/forecast", "_previous_day1"),
-        "forecast": ("https://api.open-meteo.com/v1/forecast", "")}
-
-
-def _get(url, tries=8):
-    req = urllib.request.Request(url, headers=UA)
-    for k in range(tries):
-        try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                return r.read()
-        except Exception as e:
-            if k == tries - 1 or "HTTP Error 400" in str(e):   # 400 はリクエストの誤り：再試行しても直らない
-                raise
-            wait = 65 if "429" in str(e) else 15 * (k + 1)
-            print(f"  気象 retry {k + 1}: {e} -> {wait}s", flush=True); time.sleep(wait)
+URLS = {"era5": (om.ERA5_HOSTS, ""), "fc_day1": (om.FC_HOSTS, "_previous_day1"), "forecast": (om.FC_HOSTS, "")}   # 取得先と予備ホストは om.py
 
 
 def fetch_points(kind, start=None, end=None, past_days=None, forecast_days=None):
     """-> {var: DataFrame(index = JST 時刻, columns = 地点)}"""
-    url, suf = URLS[kind]; ids = list(POINTS); parts = {v: [] for v, _ in SPEC}
+    hosts, suf = URLS[kind]; ids = list(POINTS); parts = {v: [] for v, _ in SPEC}
     for b in range(0, len(ids), BATCH):
         chunk = ids[b:b + BATCH]
         q = dict(latitude=",".join(str(POINTS[i][0]) for i in chunk), longitude=",".join(str(POINTS[i][1]) for i in chunk),
@@ -67,8 +53,7 @@ def fetch_points(kind, start=None, end=None, past_days=None, forecast_days=None)
                 e = min(e, pd.Timestamp.now(tz="UTC").tz_localize(None).normalize())
             q.update(start_date=str(pd.Timestamp(start).date()), end_date=str(e.date()))
         if past_days is not None: q.update(past_days=past_days, forecast_days=forecast_days)
-        res = json.loads(_get(url + "?" + urllib.parse.urlencode(q)))
-        res = res if isinstance(res, list) else [res]
+        res = om.get_json(hosts, q)
         for i, r in zip(chunk, res):
             idx = pd.to_datetime(r["hourly"]["time"])
             for v, _ in SPEC:
