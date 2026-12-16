@@ -37,7 +37,7 @@ POINTS.update({"split_ShizuokaEast": (35.096, 138.864), "split_FukuiReinan": (35
                "wind_Nagashima": (32.18, 130.17)})
 BATCH = 20
 SPEC = [("temperature_2m", "pop"), ("shortwave_radiation", "pv"), ("wind_speed_100m", "wind")]
-URLS = {"era5": (om.ERA5_HOSTS, ""), "fc_day1": (om.FC_HOSTS, "_previous_day1"), "forecast": (om.FC_HOSTS, "")}   # 取得先と予備ホストは om.py
+URLS = {"era5": (om.ERA5_HOSTS, ""), "fc_day1": (om.DAY1_HOSTS, "_previous_day1"), "forecast": (om.FC_HOSTS, "")}   # 取得先と予備ホストは om.py
 
 
 def fetch_points(kind, start=None, end=None, past_days=None, forecast_days=None):
@@ -53,7 +53,7 @@ def fetch_points(kind, start=None, end=None, past_days=None, forecast_days=None)
                 e = min(e, pd.Timestamp.now(tz="UTC").tz_localize(None).normalize())
             q.update(start_date=str(pd.Timestamp(start).date()), end_date=str(e.date()))
         if past_days is not None: q.update(past_days=past_days, forecast_days=forecast_days)
-        res = om.get_json(hosts, q)
+        res = om.get_json(hosts, q, full=kind != "era5")
         for i, r in zip(chunk, res):
             idx = pd.to_datetime(r["hourly"]["time"])
             for v, _ in SPEC:

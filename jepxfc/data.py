@@ -91,7 +91,7 @@ def _om(hosts, params):
              longitude=",".join(str(c[1]) for c in CITIES.values()),
              timezone="Asia/Tokyo", hourly=",".join(WVARS), **params)
     long = "start_date" in params and pd.Timestamp(params["end_date"]) - pd.Timestamp(params["start_date"]) > pd.Timedelta(days=366)
-    res = om.get_json(hosts, q, timeout=300 if long else 60)
+    res = om.get_json(hosts, q, timeout=300 if long else 60, full=hosts is om.FC_HOSTS)
     out = {}
     for area, r in zip(CITIES, res):
         h = r["hourly"]; idx = pd.to_datetime(h["time"])
