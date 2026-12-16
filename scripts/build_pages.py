@@ -75,7 +75,7 @@ def main():
         root = "../" if sub else ""
         links = "".join(f'<a href="{root + LANGS[l] or "./"}" hreflang="{"zh-Hans" if l == "zh" else l}" lang="{l}"'
                         f'{" class=\"on\"" if l == lang else ""}>{LABEL[l]}</a>' for l in LANGS)
-        p = tpl.replace("<!--SEO-->", head(lang)).replace("{{LANG}}", "zh-Hans" if lang == "zh" else lang).replace("{{LANGLINKS}}", links)
+        p = tpl.replace("<!--SEO-->", head(lang)).replace("{{LANG}}", "zh-Hans" if lang == "zh" else lang).replace("{{LANGLINKS}}", links).replace("{{HOMEPAGE}}", "https://houmianbaogithub.github.io/" + {"en": "", "zh": "zh/", "ja": "ja/"}[lang])
         # 固定文言を先に書き込む（空の data-i18n 要素だけ）
         p = re.sub(r'(<[a-z0-9]+[^>]*\bdata-i18n="([A-Za-z0-9_]+)"[^>]*>)(</)',
                    lambda m: m.group(1) + html.escape(T[lang].get(m.group(2), "")) + m.group(3), p)
