@@ -111,7 +111,14 @@ if use_p3:
     if cr.available(md.MODELS):
         try:
             Wf = np.full((len(dx), dt.NA, 3, 24), np.nan)          # 研究の修正層と同じ fc_day1（24 時間前予報）の加重気象
-            Wf[lo:] = dt.to_daily(ww.aggregate(ww.fetch_points("fc_day1", dx[lo], dx[-1])), dx[lo:])
+            try:
+                Wf[lo:] = dt.to_daily(ww.aggregate(ww.fetch_points("fc_day1", dx[lo], dx[-1])), dx[lo:])
+            except Exception as e:
+                print(f"警告：24 時間前予報の取得に失敗（{e}）。最新の予報で代用します。", flush=True)
+            miss = np.isnan(Wf[lo:])                               # 欠損のまま修正層に渡すと補正が過大になる（2026-12-17 の試験で確認）
+            if miss.any():
+                print(f"警告：24 時間前予報の欠損 {int(miss.sum())} 個を最新の予報で補います", flush=True)
+                Wf[lo:][miss] = Ww[lo:][miss]
             CALx = md.calendar(dx.append(pd.DatetimeIndex([target + pd.Timedelta(days=1)])), dt.load_holidays())
             jj = list(range(len(dx) - 2 - bs.NDAY, len(dx)))      # バイアス用 7 日 + 対象日，それぞれ前日の値も使う
             hjks_recs = cr.hjks_events()
