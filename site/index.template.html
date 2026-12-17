@@ -883,7 +883,7 @@ const NN={
  ja:{t:"図解：データが層ごとに予測になるまで",hint:"層にマウスを乗せる（または Tab キーで選ぶ）と、その層で使う要因が表示されます。",
   L:["① 入力","② 射影","③ エンコーダ ×2","④ 出力","⑤ 6 モデル平均","⑥ XGBoost 補正","最終予測"],
   G:["エリア価格","システム価格","約定量","気象","日射量","対象日フラグ","カレンダー"],
-  X:["入札曲線","広域予備率","停止情報","前日・前週価格","気象予報","カレンダー"],
+  X:["入札曲線","需給モデル","広域予備率","停止情報","前日・前週価格","気象予報","カレンダー"],
   cap:[["① 入力層","エリアごとに 1 本の系列：過去 28 日＋対象日＝29 トークン。各トークンは 253 特徴：エリア価格 48、システム価格 48、約定量 48（対象日は 0）、エリア内気象 3 項目×24 時間 72（気温・日射・100 m 風速、対象日は前日発表の予報）、全国平均日射 24、対象日フラグ 1、カレンダー 12（曜日・祝日・お盆・年末年始・季節）。"],
    ["② 射影層","線形射影 253 → 64 次元。エリア埋め込み（9 エリアそれぞれのベクトル）と位置埋め込み（何日目か）を加える。"],
    ["③ エンコーダ ×2 層","Pre-LayerNorm。4 ヘッドの自己注意で、各日がほかの 28 日を参照できる（前日、前週同曜日など）。前向きネットワーク 64→128→64、残差接続、dropout 0.1。"],
@@ -897,7 +897,7 @@ const NN={
  en:{t:"Illustrated: how the data become a forecast, layer by layer",hint:"Hover over a layer (or select it with Tab) to see which factors it uses.",
   L:["① Input","② Projection","③ Encoder ×2","④ Output","⑤ Mean of 6","⑥ Correction","Final"],
   G:["Area price","System price","Volume","Weather","Irradiance","Target flag","Calendar"],
-  X:["Bid curves","Reserves","Outages","Lag prices","Weather","Calendar"],
+  X:["Bid curves","Dispatch","Reserves","Outages","Lag prices","Weather","Calendar"],
   cap:[["① Input layer","One sequence per area: the past 28 days plus the target day = 29 tokens. Each token has 253 features: area price 48, system price 48, cleared volume 48 (zero on the target day), area weather 3 variables × 24 h = 72 (temperature, irradiance, 100 m wind; the target day uses the forecast issued the day before), national mean irradiance 24, target-day flag 1, calendar 12 (weekday, holidays, Obon, New Year, season)."],
    ["② Projection layer","Linear projection 253 → 64, plus an area embedding (one vector per area) and a position embedding (which day)."],
    ["③ Encoder ×2","Pre-LayerNorm. Four-head self-attention lets every day look at the other 28 (e.g. the day before, the same weekday last week). Feed-forward 64→128→64, residual connections, dropout 0.1."],
@@ -911,7 +911,7 @@ const NN={
  zh:{t:"图解：数据如何一层层变成预测",hint:"把鼠标移到某一层上（或用 Tab 键选中），查看这一层用到的因素。",
   L:["① 输入","② 投影","③ 编码器 ×2","④ 输出","⑤ 6 模型平均","⑥ XGBoost 修正","最终预测"],
   G:["分区电价","系统电价","出清电量","天气","辐照度","目标日标记","日历"],
-  X:["申报曲线","广域备用率","停机信息","前日/上周电价","天气预报","日历"],
+  X:["申报曲线","基本面模型","广域备用率","停机信息","前日/上周电价","天气预报","日历"],
   cap:[["① 输入层","每个供电区一条序列：过去 28 天 + 目标日 = 29 个 token。每个 token 有 253 个特征：分区电价 48、系统电价 48、出清电量 48（目标日置零）、区内天气 3 项 × 24 小时 = 72（气温、太阳辐照度、100 m 风速；目标日用前一天发布的预报）、全国平均辐照度 24、目标日标记 1、日历 12（星期、节假日、盂兰盆节、年末年初、季节）。"],
    ["② 投影层","线性投影 253 → 64 维，再加上供电区嵌入（9 个区各一个向量）和位置嵌入（第几天）。"],
    ["③ 编码器 ×2 层","Pre-LayerNorm。4 头自注意力让每一天都能“看”到其余 28 天（例如前一天、上周同一天）。前馈网络 64→128→64，残差连接，dropout 0.1。"],
@@ -936,9 +936,9 @@ function nnSVG(N){
   h+=OU.map((p,i)=>`<path class="nn-e${i%4===0?" nn-f":""}" d="M${p.x},${p.y}C730,${p.y} 730,${EB.y+EB.h/2} ${EB.x},${EB.y+EB.h/2}" style="stroke:var(--c2);opacity:.35"/>`).join("");
   h+=`<path class="nn-f" d="M${EB.x+EB.w},${EB.y+EB.h/2}L${XB.x},${XB.y+XB.h/2}" style="stroke:var(--c1);stroke-width:2"/>`;
   h+=FI.map((p,i)=>`<path class="nn-e${i%3===0?" nn-f":""}" d="M${XB.x+XB.w},${XB.y+XB.h/2}C1010,${XB.y+XB.h/2} 1010,${p.y} ${p.x},${p.y}" style="stroke:var(--c6);opacity:.45"/>`).join("");
-  const XC=N.X.map((t,i)=>({x:560+i*88,y:418,t}));
+  const XC=N.X.map((t,i)=>({x:478+i*88,y:418,t}));
   h+=XC.map(c=>`<path class="nn-f" d="M${c.x+40},${c.y-12}C${c.x+40},350 ${XB.x+XB.w/2},330 ${XB.x+XB.w/2},${XB.y+XB.h}" style="stroke:var(--c6);opacity:.6"/>`).join("");
-  const grp=(k,x0,x1,inner)=>`<g class="nnl" data-k="${k}" tabindex="0" role="button" aria-label="${N.cap[k][0]}"><rect class="hit" x="${x0}" y="10" width="${x1-x0}" height="372" rx="10"/>${k===5?`<rect class="hit" x="550" y="384" width="450" height="58" rx="10"/>`:""}${inner}</g>`;
+  const grp=(k,x0,x1,inner)=>`<g class="nnl" data-k="${k}" tabindex="0" role="button" aria-label="${N.cap[k][0]}"><rect class="hit" x="${x0}" y="10" width="${x1-x0}" height="372" rx="10"/>${k===5?`<rect class="hit" x="468" y="384" width="630" height="58" rx="10"/>`:""}${inner}</g>`;
   const lab=(x,t,y)=>`<text class="hd" x="${x}" y="${y||30}" text-anchor="middle">${t}</text>`;
   h+=grp(0,20,190,lab(110,N.L[0])+nnDots(IN)+GR.map((g,i)=>`<text class="sm" x="138" y="${g[2]+4}" text-anchor="end">${N.G[i]} ${g[0]}</text>`).join(""));
   h+=grp(1,255,325,lab(290,N.L[1])+nnDots(PJ,"--c1")+`<text class="sm" x="290" y="352" text-anchor="middle">253→64</text>`);
@@ -969,12 +969,81 @@ function encSVG(N){
   h+=`<path d="M40,${Y+28}V${Y+36}H960V${Y+28}" style="fill:none;stroke:var(--text-2)"/><text class="hd" x="500" y="${Y+58}" text-anchor="middle">${N.one}</text>`;
   return h+"</svg>";
 }
+// 補正層の入力の図解：curveSVG＝入札カーブ（模式図）、dispSVG＝9 エリアの需給モデル（jepxfc/fund.py の LP、起動停止なし）
+const FG={
+ ja:{ct:"図解：入札カーブと、補正層での使い方",ca:"入札カーブの模式図。左は売りと買いの曲線の交点、右は予測価格の前後 1・2 GW での価格変化。",
+  c:{l:"① 売りと買いの交点が価格",r:"② 補正層が読むのは曲線の傾き",q:"累計量（GW）",p:"円/kWh",sell:"売り（夜）",noon:"売り（昼：太陽光で右へ）",buy:"買い",x1:"夜の価格",x2:"昼の価格",dq:"売り − 買いの変化（GW）",ph:"予測価格",p0:"前日カーブの交点",sch:"模式図（実データではない）"},
+  cn:"左：安い順に積み上げた売り入札と、高い順に積み上げた買い入札の交点が価格になる。昼は太陽光で売りの曲線が右へ動き、価格が下がる。右：売りの量から買いの量を引いた曲線の上で、需給が ±1 GW、±2 GW ずれたときに価格がいくら動くかを読む。上側が急なら、少しの供給不足でも価格が跳ね上がる。この値を予測価格の位置と前日カーブの交点の 2 か所で計算し（計 8 個）、補正層に入れる。予測時に使えるのは前日受渡分の全国カーブまで。",
+  dt:"図解：9 エリアの需給モデル（限界費用の安い順に電源を動かす）",da:"需給モデルの図。入力、9 エリアと 10 本の連系線、電源の積み上げと価格、補正層に渡す 8 つの値。",
+  d:{i:"入力（毎朝更新）",m:"9 エリア・10 連系線",s:"各エリア・各コマの電源の積み上げ",in:[["需要","XGBoost と OCCTO の平均"],["太陽光・風力","気象予報 → XGBoost"],["原子力・水力など","2 日前の実績を使用"],["火力 約 320 基","容量 − HJKS 公表の停止"],["燃料価格・為替","→ 火力の限界費用"]],
+   A:["北海道","東北","東京","中部","北陸","関西","中国","四国","九州"],full:"満杯の連系線",same:"同じ色 = 同じ価格（例）",b:["原子力・水力など","太陽光・風力","石炭","LNG","石油"],dem:"需要",pr:"価格 = 最後に動く電源の費用",gx:"供給力（安い順）",gy:"費用",o:"出力 → 補正層へ",O:["価格","供給余力","火力の余裕","残余需要","純輸入","供給不足","再エネ抑制","価格 − 予測"]},
+  dn:"1 日 48 コマをまとめて線形計画で解く。9 エリアの需要を満たしつつ、費用の合計が最小になるように火力・太陽光・風力の出力と連系線の潮流を決める。連系線に空きがあれば隣のエリアと価格はほぼ同じになり、満杯になると価格が分かれる。火力には最低出力を課すが、起動・停止は扱わない（起動停止計画（UC）ではない）。地図の色分けと積み上げは説明用の例。"},
+ en:{ct:"Illustrated: bid curves and how the correction layer uses them",ca:"Schematic bid curves. Left: the sell and buy curves cross at the price. Right: price change for a shift of 1 or 2 GW around the forecast price.",
+  c:{l:"① Price = where sell meets buy",r:"② The correction layer reads the slope",q:"cumulative volume (GW)",p:"JPY/kWh",sell:"Sell (night)",noon:"Sell (noon, with solar)",buy:"Buy",x1:"night price",x2:"noon price",dq:"change in sell − buy (GW)",ph:"forecast price",p0:"crossing on the previous day's curve",sch:"Schematic, not actual data"},
+  cn:"Left: sell bids are stacked from cheap to expensive and buy bids from high to low; the price is where they cross. At noon solar power moves the sell curve to the right and the price falls. Right: on the curve of sell minus buy volume, we read how far the price moves if the balance shifts by ±1 or ±2 GW. Where the upper side is steep, a small shortage makes the price jump. These values are computed at the forecast price and at the crossing on the previous day's curve (8 in total) and passed to the correction layer. The latest curve available at forecast time is the national one for the previous delivery day.",
+  dt:"Illustrated: the nine-area fundamental model (cheapest plants run first)",da:"Diagram of the fundamental model: inputs, nine areas with ten interconnectors, the supply stack and price, and eight outputs passed to the correction layer.",
+  d:{i:"Inputs (updated every morning)",m:"9 areas, 10 interconnectors",s:"Supply stack for each area and slot",in:[["Demand","mean of XGBoost and OCCTO"],["Solar and wind","weather forecast → XGBoost"],["Nuclear, hydro, etc.","actuals from two days earlier"],["About 320 thermal units","capacity − HJKS outages"],["Fuel prices, exchange rate","→ marginal cost of thermal"]],
+   A:["Hokkaido","Tohoku","Tokyo","Chubu","Hokuriku","Kansai","Chugoku","Shikoku","Kyushu"],full:"interconnector full",same:"same colour = same price (example)",b:["Nuclear, hydro…","Solar, wind","Coal","LNG","Oil"],dem:"Demand",pr:"price = cost of last plant used",gx:"available supply (cheapest first)",gy:"cost",o:"Outputs → correction layer",O:["Price","Supply margin","Spare thermal","Net load","Net imports","Shortage","Curtailment","Price − fcst"]},
+  dn:"One linear programme covers the 48 slots of the day. It sets thermal, solar and wind output and the flows on the interconnectors so that demand is met in all nine areas at the lowest total cost. Neighbouring areas have almost the same price while the line between them has room, and prices separate once it is full. Thermal plants have a minimum output, but start-ups and shutdowns are not modelled (it is not a unit-commitment model). The colours on the map and the stack are examples for illustration."},
+ zh:{ct:"图解：申报曲线（入札曲线），以及修正层怎么用它",ca:"申报曲线示意图。左：卖出与买入曲线的交点；右：预测价格上下移动 1、2 GW 时的电价变化。",
+  c:{l:"① 卖出与买入曲线的交点就是电价",r:"② 修正层读取的是曲线的陡峭程度",q:"累计电量（GW）",p:"日元/kWh",sell:"卖出（夜间）",noon:"卖出（中午：光伏使曲线右移）",buy:"买入",x1:"夜间电价",x2:"中午电价",dq:"卖出 − 买入的变化（GW）",ph:"预测价格",p0:"前一天曲线的交点",sch:"示意图，非真实数据"},
+  cn:"左：卖出报价从低到高累加，买入报价从高到低累加，两条曲线的交点就是电价。中午光伏使卖出曲线右移，电价下降。右：在“卖出量减买入量”的曲线上，读取供需变化 ±1 GW、±2 GW 时电价会变多少。上侧越陡，供给稍有不足，电价就会猛涨。分别在预测价格处和前一天曲线的交点处计算（共 8 个值），输入修正层。预测时能用到的最新曲线，是前一个运行日的全国曲线。",
+  dt:"图解：九个供电区的基本面模型（按边际成本从低到高调度）",da:"基本面模型示意图：输入数据、9 个供电区和 10 条联络线、电源成本排序与电价，以及传给修正层的 8 个值。",
+  d:{i:"输入（每天早上更新）",m:"9 个供电区、10 条联络线",s:"每个供电区、每个时段的电源排序",in:[["需求","XGBoost 与 OCCTO 预估的平均"],["光伏、风电","天气预报 → XGBoost"],["核电、水电等","取两天前的实绩"],["约 320 台火电机组","额定容量 − HJKS 已公布停机"],["燃料价格、汇率","→ 火电边际成本"]],
+   A:["北海道","东北","东京","中部","北陆","关西","中国地区","四国","九州"],full:"已满的联络线",same:"颜色相同 = 电价相同（示例）",b:["核电、水电等","光伏、风电","煤电","LNG","燃油"],dem:"需求",pr:"电价 = 最后一台所需机组的成本",gx:"可用供给（从便宜到贵）",gy:"成本",o:"输出 → 修正层",O:["电价","供给裕度","火电余量","净负荷","净受电量","供电缺口","弃风弃光","电价 − 预测"]},
+  dn:"把一天 48 个时段放在一个线性规划里求解：在满足 9 个供电区需求的前提下，确定火电、光伏、风电出力和联络线潮流，使总成本最低。联络线有余量时，相邻两区电价几乎相同；联络线满了，电价就会分开。火电设有最低出力，但不考虑开机和停机（不是机组组合（UC）模型）。地图的颜色和电源排序都是示例。"}};
+function curveSVG(F){
+  const t=F.c, S=[[30,0],[36,.5],[38,6],[41,9],[45,11],[48,14],[50,18],[50.8,25],[51.3,35],[51.6,45]], B=[[52,0],[49,8],[46.5,12],[45,20],[44,45]];
+  const at=(C,p)=>{for(let i=1;i<C.length;i++)if(p<=C[i][1]){const a=C[i-1],b=C[i];return a[0]+(b[0]-a[0])*(p-a[1])/(b[1]-a[1]);}return C[C.length-1][0];};
+  const E=p=>at(S,p)-at(B,p), inv=(f,q)=>{let a=0,b=45;for(let i=0;i<40;i++){const m=(a+b)/2;f(m)<q?a=m:b=m;}return (a+b)/2;};
+  const y=p=>300-p*5.4, x=q=>60+(q-30)*12.2, u=d=>775+d*50;
+  const pn=inv(E,0), pd=inv(p=>E(p)+10,0), ph=16, q0=E(ph), P=d=>inv(E,q0+d);
+  const line=(C,dx)=>C.map((c,i)=>`${i?"L":"M"}${x(c[0]+dx).toFixed(1)},${y(c[1]).toFixed(1)}`).join("");
+  const ax=(x0,x1,lab)=>[0,10,20,30,40].map(p=>`<line x1="${x0}" y1="${y(p)}" x2="${x1}" y2="${y(p)}" style="stroke:var(--${p?"grid":"dim"})"/><text class="sm" x="${x0-7}" y="${y(p)+4}" text-anchor="end">${p}</text>`).join("")+`<text class="sm" x="${x0-24}" y="44">${t.p}</text><text class="sm" x="${(x0+x1)/2}" y="340" text-anchor="middle">${lab}</text>`;
+  let h=`<svg viewBox="0 0 1000 352" role="img" aria-label="${F.ca}"><text class="hd" x="36" y="22">${t.l}</text><text class="hd" x="536" y="22">${t.r}</text>`;
+  h+=ax(60,470,t.q)+[30,40,50,60].map(q=>`<text class="sm" x="${x(q)}" y="318" text-anchor="middle">${q}</text>`).join("");
+  h+=`<path d="${line(S,10)}" style="fill:none;stroke:var(--c4);stroke-width:2.2;stroke-dasharray:6 4"/><path d="${line(S,0)}" style="fill:none;stroke:var(--c1);stroke-width:2.6"/><path d="${line(B,0)}" style="fill:none;stroke:var(--c2);stroke-width:2.6"/>`;
+  const dot=(cx,cy,c)=>`<circle cx="${cx}" cy="${cy}" r="5.5" style="fill:var(${c});stroke:var(--surface);stroke-width:2"/>`;
+  h+=dot(x(at(S,pn)),y(pn),"--c1")+dot(x(at(B,pd)),y(pd),"--c4")+`<text x="${x(at(S,pn))-11}" y="${y(pn)-8}" text-anchor="end">${t.x1}</text><text x="${x(at(B,pd))+14}" y="${y(pd)+5}">${t.x2}</text>`;
+  const key=[["--c1",t.sell,"",112],["--c2",t.buy,"",226],["--c4",t.noon,"6 4",306]];
+  h+=key.map((k,i)=>`<line x1="${k[3]}" y1="40" x2="${k[3]+22}" y2="40" style="stroke:var(${k[0]});stroke-width:2.6;stroke-dasharray:${k[2]||"none"}"/><text class="sm" x="${k[3]+28}" y="44">${k[1]}</text>`).join("");
+  h+=ax(560,990,t.dq)+[-3,-2,-1,0,1,2,3].map(d=>`<text class="sm" x="${u(d)}" y="318" text-anchor="middle">${d>0?"+"+d:d<0?"−"+-d:0}</text>`).join("");
+  let c="";for(let d=-4;d<=3.8&&P(d)<44.5;d+=.05)c+=`${c?"L":"M"}${u(d).toFixed(1)},${y(P(d)).toFixed(1)}`;
+  h+=`<path d="${c}" style="fill:none;stroke:var(--c6);stroke-width:2.6"/><line x1="560" y1="${y(ph)}" x2="${u(2)+14}" y2="${y(ph)}" style="stroke:var(--c6);stroke-dasharray:3 4"/>`;
+  [-2,-1,1,2].forEach(d=>{const v=P(d);h+=`<line x1="${u(d)}" y1="${y(ph)}" x2="${u(d)}" y2="${y(v)}" style="stroke:var(--${d>0?"bad":"c3"});stroke-width:4;opacity:.75"/>`+dot(u(d),y(v),d>0?"--bad":"--c3")+`<text x="${u(d)+(d>0?-9:0)}" y="${d>0?y(v)-8:y(v)+20}" text-anchor="${d>0?"end":"middle"}">${d>0?"+":"−"}${Math.abs(v-ph).toFixed(1)}</text>`;});
+  h+=dot(u(0),y(ph),"--c6")+`<text x="${u(0)-6}" y="${y(ph)-12}" text-anchor="end">${t.ph}</text>`+dot(u(-q0),y(pn),"--c1")+`<text class="sm" x="${u(-q0)-8}" y="${y(pn)+38}">${t.p0}</text><line x1="${u(-q0)}" y1="${y(pn)+7}" x2="${u(-q0)}" y2="${y(pn)+27}" style="stroke:var(--dim)"/>`;
+  return h+`<text class="sm" x="990" y="44" text-anchor="end">${t.sch}</text></svg>`;
+}
+function dispSVG(F){
+  const t=F.d, tx=(x,y,s,c,a,st)=>`<text class="${c||""}" x="${x}" y="${y}" text-anchor="${a||"start"}"${st?` style="${st}"`:""}>${s}</text>`;
+  let h=`<svg viewBox="0 0 1000 418" role="img" aria-label="${F.da}"><defs><marker id="fgar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L8,4L0,8z" style="fill:var(--dim)"/></marker></defs>`;
+  const arrow=d=>`<path d="${d}" marker-end="url(#fgar)" style="fill:none;stroke:var(--dim);stroke-width:1.8"/>`;
+  h+=tx(12,24,t.i,"hd")+t.in.map((b,i)=>`<rect x="12" y="${40+i*56}" width="212" height="46" rx="7" style="fill:var(--surface);stroke:var(--border)"/><rect x="12" y="${40+i*56}" width="4" height="46" style="fill:var(${["--c2","--c4","--c3","--c1","--c6"][i]})"/>`+tx(26,59+i*56,b[0])+tx(26,76+i*56,b[1],"sm")).join("")+arrow("M230,180H256");
+  // 配置は日本地図の略図。色＝価格が同じ組の例（北海道–東北 と 中国–九州 が満杯のとき）
+  const X=[[572,72],[572,146],[572,232],[486,250],[478,168],[400,222],[318,186],[366,296],[296,276]], C=["--c6","--c1","--c1","--c1","--c1","--c1","--c1","--c1","--c3"];
+  const L=[[0,1,1],[1,2],[2,3],[3,4],[3,5],[4,5],[5,6],[5,7],[6,7],[6,8,1]];
+  h+=tx(264,24,t.m,"hd")+L.map(l=>`<line x1="${X[l[0]][0]}" y1="${X[l[0]][1]}" x2="${X[l[1]][0]}" y2="${X[l[1]][1]}" style="stroke:var(${l[2]?"--bad":"--dim"});stroke-width:${l[2]?4:2.4};stroke-dasharray:${l[2]?"5 4":"none"}"/>`).join("");
+  h+=X.map((p,i)=>`<rect x="${p[0]-34}" y="${p[1]-14}" width="68" height="28" rx="14" style="fill:var(--surface);stroke:var(${C[i]});stroke-width:2.4"/>`+tx(p[0],p[1]+4,t.A[i],"sm","middle","fill:var(--text)")).join("");
+  h+=`<line x1="266" y1="50" x2="290" y2="50" style="stroke:var(--bad);stroke-width:4;stroke-dasharray:5 4"/>`+tx(297,54,t.full,"sm")+`<rect x="266" y="64" width="24" height="12" rx="6" style="fill:var(--surface);stroke:var(--c1);stroke-width:2.4"/>`+tx(297,74,t.same,"sm")+arrow("M612,180H640");
+  // 電源の積み上げ（模式）
+  const G=[[58,[6],"--c3"],[56,[4],"--c4"],[24,[58,64,70],"--text-2"],[24,[92,102,114,128],"--c1"],[24,[192],"--bad"]];
+  const y0=300,x0=676;let x=x0,mid=[];
+  h+=tx(652,24,t.s,"hd")+`<path d="M${x0-4},62V${y0}H990" style="fill:none;stroke:var(--dim)"/>`;
+  G.forEach(g=>{const a=x;g[1].forEach(v=>{h+=`<rect x="${x+.75}" y="${y0-v}" width="${g[0]-1.5}" height="${v}" rx="2" style="fill:var(${g[2]});opacity:.82"/>`;x+=g[0];});mid.push([(a+x)/2,Math.max(...g[1])]);});
+  const D=x0+58+56+72+24*2-7, py=y0-102;
+  h+=`<line x1="${D}" y1="76" x2="${D}" y2="${y0}" style="stroke:var(--text);stroke-width:2;stroke-dasharray:6 4"/>`+tx(D,68,t.dem,"hd","middle");
+  h+=`<line x1="${x0-4}" y1="${py}" x2="${D}" y2="${py}" style="stroke:var(--c2);stroke-width:2.2"/><circle cx="${D}" cy="${py}" r="6" style="fill:var(--c2);stroke:var(--surface);stroke-width:2"/>`+tx(x0+4,py-9,t.pr,"sm","start","fill:var(--text)");
+  mid.forEach((m,i)=>{h+=i===1?tx(x0+112,y0-11,t.b[1],"sm","end"):i?tx(m[0]+(i===3?24:0),y0-m[1]-7,t.b[i],"sm","middle"):tx(x0,y0-28,t.b[0],"sm")+`<line x1="${x0+6}" y1="${y0-24}" x2="${x0+6}" y2="${y0-8}" style="stroke:var(--dim)"/>`;});
+  h+=tx(833,y0+18,t.gx,"sm","middle")+tx(x0-8,58,t.gy,"sm","middle");
+  h+=`<path d="M12,338H988" style="stroke:var(--border)"/>`+tx(12,362,t.o,"hd")+t.O.map((o,i)=>`<rect x="${12+i*122}" y="376" width="114" height="30" rx="15" style="fill:var(--surface);stroke:var(--c6);stroke-width:1.4"/>`+tx(69+i*122,395,o,"sm","middle","fill:var(--text)")).join("");
+  return h+"</svg>";
+}
 function renderArch(){
   const A=ARCH[lang]||ARCH.en, el=document.getElementById("arch-body");
   const nd=(x,c,kind)=>`<div class="nd${kind==="res"?" res":""}" style="--nc:var(${c})"><b>${x[0]}${kind?`<span class="tagx">${A[kind]}</span>`:""}</b><small>${x[1]}</small></div>`;
   const ar=`<span class="ar">→</span>`, dn=`<div class="ar">↓</div>`;
   const TC=["--c1","--c6","--c4","--c3","--c5","--c2","--dim"], tot=A.tok.reduce((s,x)=>s+x[1],0);
-  const N=NN[lang]||NN.en;
+  const N=NN[lang]||NN.en, F=FG[lang]||FG.en;
   el.innerHTML=`<div class="arch"><p class="note">${A.intro}</p>
   <h3 class="sec">${N.t}</h3>
   <div class="nnwrap"><div class="nnfig">${nnSVG(N)}</div><div class="nncap" id="nn-cap" aria-live="polite">${N.hint}</div></div>
@@ -1000,6 +1069,10 @@ function renderArch(){
   <h3 class="sec">${A.t_xgb}</h3>
   <div class="flow"><div class="nd" style="--nc:var(--dim)"><ul style="margin:0;padding-left:18px;font-size:12.5px">${A.xin.map(x=>`<li>${x}</li>`).join("")}</ul></div>${ar}${nd(A.xgb1,"--c6","live")}${ar}${nd(A.fin,"--c6","live")}</div>
   <p class="note">${A.xN}</p>
+  <h3 class="sec">${F.ct}</h3>
+  <div class="nnfig">${curveSVG(F)}</div><p class="note">${F.cn}</p>
+  <h3 class="sec">${F.dt}</h3>
+  <div class="nnfig">${dispSVG(F)}</div><p class="note">${F.dn}</p>
   <h3 class="sec">${A.t_spike}</h3>
   <div class="flow">${nd(A.fin,"--c6","live")}${ar}${nd(A.sp1,"--bad","live")}</div>
   <p class="note">${A.spN}</p></div>`;
