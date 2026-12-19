@@ -16,3 +16,4 @@ date,total,ja,en,zh,top_refs,top_locations,top_systems,top_browsers,top_sizes
 2026-12-15,3,2,0,1,(direct):2,Japan:3,Windows:2;Android:1,Chrome:3,desktop:2;phone:1
 2026-12-16,8,5,1,2,(direct):5;127.0.0.1:8791:1,Japan:8,Android:4;Windows:4,Chrome:8,phone:4;desktop:4
 2026-12-17,6,4,1,1,(direct):4;Google:1;security.wechat.com:1,Japan:6,Windows:5;Android:1,Chrome:6,desktop:5;phone:1
+2026-12-18,4,4,0,0,(direct):3;Google:1,Japan:4,Android:3;Windows:1,Chrome:4,phone:3;desktop:1
