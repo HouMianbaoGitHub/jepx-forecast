@@ -11,3 +11,9 @@ research/visits/
 
 # 基本面モデルの静的表は非公開データリポジトリ（fund/static.pkl）に置く
 models/fund/static.pkl
+
+# experiments/: downloaded data and predictions (GitHub Release assets) and restricted data stay local
+experiments/data/
+experiments/out_*/
+experiments/*.zip
+experiments/**/__pycache__/

@@ -66,7 +66,7 @@ python scripts/build_pages.py               # 3 言語のページを生成
 
 ### データ出典・ライセンス
 
-- 価格：日本卸電力取引所（JEPX）https://www.jepx.jp/ 。JEPX の生データ（CSV）は本リポジトリに含めず、実行時に JEPX から取得します。
+- 価格：日本卸電力取引所（JEPX）https://www.jepx.jp/ 。予測システムは実行時に JEPX から取得します。研究用に、JEPX の価格・入札カーブ・時間前のデータ（加工済み、出典：日本卸電力取引所）を OCCTO・気象・燃料価格などと一緒に GitHub Release `open-data-2026-12-25` で公開しています（研究コードと取得方法は [experiments/](experiments/README.md)）。
 - 入札カーブ：JEPX。広域予備率：電力広域的運営推進機関（OCCTO）広域予備率Web公表システム。発電所停止情報：JEPX 発電情報公開システム（HJKS）。いずれも修正層（v2.6）で使い、生データは本リポジトリに含めず実行時に取得します。
 - エリア需給実績：一般送配電事業者 9 社。燃料価格（IMF 一次産品価格）・為替（米連邦準備制度理事会）：FRED（セントルイス連邦準備銀行）。いずれも需給モデル（v2.7）で使い、生データは本リポジトリに含めず実行時に取得します。需給モデルの静的パラメータ（発電効率など）は非公開のデータリポジトリにあり、無い環境では v2.6 の修正層で予測します。
 - 気象：Open-Meteo（CC BY 4.0）。祝日：内閣府。
@@ -125,7 +125,7 @@ Same commands as in the Japanese section above. The fundamental model's static p
 
 ### Data sources and licence
 
-- Prices: Japan Electric Power Exchange (JEPX) https://www.jepx.jp/ . Raw JEPX data (CSV) is not included in this repository; it is fetched from JEPX at run time.
+- Prices: Japan Electric Power Exchange (JEPX) https://www.jepx.jp/ . The forecasting system fetches them at run time. For research, processed JEPX prices, bid curves and intraday data (source: JEPX), together with OCCTO, weather and fuel-price data, are published as the GitHub Release `open-data-2026-12-25`; research code and fetch instructions are in [experiments/](experiments/README.md).
 - Bid curves: JEPX. Reserve margins: OCCTO (Organization for Cross-regional Coordination of Transmission Operators). Plant outage notices: JEPX HJKS. All are used in the correction layer; raw data is not included and is fetched at run time.
 - Area demand/supply actuals: the 9 general transmission and distribution operators. Fuel prices (IMF primary commodity prices) and exchange rates (Federal Reserve Board): via FRED (Federal Reserve Bank of St. Louis). Used in the fundamental model; raw data is not included and is fetched at run time.
 - Weather: Open-Meteo (CC BY 4.0). Holidays: Cabinet Office, Japan.
