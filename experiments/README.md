@@ -79,12 +79,21 @@ keep these credits.
 ## Data you have to fetch yourself
 
 These sources do not allow redistribution (or their terms could not be confirmed), so the files are not published.
-The scripts in `data_scripts/` and the notes in `data_notes/` give the exact URLs, formats and the processing we used.
+One command downloads them from the original publishers and builds the files `xpdata.py` reads:
+
+```bash
+python data_scripts/fetch_restricted.py            # 9 TSOs + HJKS: ~500 files, 15-20 min (polite pauses), then build
+python data_scripts/fetch_restricted.py --check    # one request per source, to see whether the URLs still work
+```
+
+It skips files already downloaded and re-fetches only the two most recent months, which the operators revise. The URL
+patterns were valid in December 2026; if an operator moves its files, `data_notes/` documents each source (layout,
+units, encodings, revisions) so the pattern can be updated. Check each publisher's terms of use before using the data.
 
 | Data | Where `xpdata.py` expects it | Download page | Build |
 |---|---|---|---|
-| Area supply-demand actuals (エリア需給実績), 9 transmission operators | `data/tso/{Area}.csv.gz` | Hokkaido https://denkiyoho.hepco.co.jp/area_jukyu_download.html · Tohoku https://setsuden.nw.tohoku-epco.co.jp/download.html · Tokyo https://www.tepco.co.jp/forecast/html/area_jukyu-j.html · Chubu https://powergrid.chuden.co.jp/denkiyoho/ · Hokuriku https://www.rikuden.co.jp/nw/denki-yoho/results_jyukyu.html · Kansai https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html · Chugoku https://www.energia.co.jp/nw/jukyuu/eria_jukyu.html · Shikoku https://www.yonden.co.jp/nw/supply_demand/data_download.html · Kyushu https://www.kyuden.co.jp/td_area_jukyu/jukyu.html | `dl_tso_east3.sh` + `build_tso_east3.py` (Hokkaido, Tohoku, Tokyo), `build_cpk.py` (Chubu, Hokuriku, Kansai), `csk_build_tso.py` (Chugoku, Shikoku, Kyushu); see `data_notes/tso__NOTES_*.md` for each operator's file layout, units and encoding changes |
-| Power plant outages (HJKS) | `data/hjks/outage_daily.csv.gz`, `outage_known_daily.csv.gz` | https://hjks.jepx.or.jp/hjks/ (outage list) | `build_hjks.py` (input: the JSON returned by the site's outage list, saved as `raw/outages_ajax_*.json`, and `raw/unit_list_ajax.json`) |
+| Area supply-demand actuals (エリア需給実績), 9 transmission operators | `data/tso/{Area}.csv.gz` | Hokkaido https://denkiyoho.hepco.co.jp/area_jukyu_download.html · Tohoku https://setsuden.nw.tohoku-epco.co.jp/download.html · Tokyo https://www.tepco.co.jp/forecast/html/area_jukyu-j.html · Chubu https://powergrid.chuden.co.jp/denkiyoho/ · Hokuriku https://www.rikuden.co.jp/nw/denki-yoho/results_jyukyu.html · Kansai https://www.kansai-td.co.jp/denkiyoho/area-performance/index.html · Chugoku https://www.energia.co.jp/nw/jukyuu/eria_jukyu.html · Shikoku https://www.yonden.co.jp/nw/supply_demand/data_download.html · Kyushu https://www.kyuden.co.jp/td_area_jukyu/jukyu.html | `fetch_restricted.py --tso` (downloads, then runs `build_tso_east3.py` for Hokkaido/Tohoku/Tokyo, `build_cpk.py` for Chubu/Hokuriku/Kansai, `csk_build_tso.py` for Chugoku/Shikoku/Kyushu); see `data_notes/tso__NOTES_*.md` for each operator's file layout, units and encoding changes |
+| Power plant outages (HJKS) | `data/hjks/outage_daily.csv.gz`, `outage_known_daily.csv.gz` | https://hjks.jepx.or.jp/hjks/ (outage list) | `fetch_restricted.py --hjks` (downloads the full outage list and unit register, then runs `build_hjks.py`; see `data_notes/hjks__NOTES.md`, including what "known at forecast time" can and cannot mean for HJKS) |
 | Imbalance prices | `data/imbalance_raw/` | https://www.imbalanceprices-cs.jp/ | used only in side experiments |
 | JKM / TTF futures (Yahoo Finance, CME) | `data/fuel_yahoo/` | not redistributable; used only in experiment E105 (`XP_FUELSRC=yahoo`) | — |
 | European benchmark markets (epftoolbox) | `data/epf_bench_raw/` | https://github.com/jeslago/epftoolbox (downloads the data itself) | — |
@@ -118,6 +127,6 @@ OCCTO、気象、燃料価格・為替、祝日など）と私たちの予測値
 `python get_open_data.py` で取得できます。各データの出典表示は上の表のとおりです。
 
 一般送配電事業者 9 社のエリア需給実績、HJKS の停止情報、インバランス料金、JKM などは利用規約上再配布できない
-（または確認できない）ため含めていません。取得先 URL と加工手順は上の表、`data_scripts/`、`data_notes/` に
-あります。これらが無くても、価格・暦・気象だけを使うモデル（base 設定、LEAR、決定木系ベンチマーク）は
+（または確認できない）ため含めていません。`python data_scripts/fetch_restricted.py` で元の公表元から取得・整形できます（URL と加工手順は
+`data_notes/`）。これらが無くても、価格・暦・気象だけを使うモデル（base 設定、LEAR、決定木系ベンチマーク）は
 そのまま実行できます。

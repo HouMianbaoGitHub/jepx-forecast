@@ -11,8 +11,10 @@ import pandas as pd
 D = sys.argv[1]
 RAW = os.path.join(D, 'raw')
 PANEL_START = pd.Timestamp('2016-04-01')
-PANEL_END = pd.Timestamp('2026-12-31')
-DATA_CUTOFF = pd.Timestamp('2026-12-06 17:06')   # download time (JST)
+PANEL_END = max(pd.Timestamp('2026-12-31'), pd.Timestamp.now().normalize() + pd.Timedelta(days=366))
+# download time (JST): HJKS_CUTOFF='YYYY-MM-DD HH:MM', else the time the first raw file was written (our build: 2026-12-06 17:06)
+DATA_CUTOFF = pd.Timestamp(os.environ['HJKS_CUTOFF']) if os.environ.get('HJKS_CUTOFF') else \
+    pd.Timestamp(os.path.getmtime(os.path.join(RAW, 'outages_ajax_0.json')), unit='s').tz_localize('UTC').tz_convert('Asia/Tokyo').tz_localize(None).floor('min')
 
 AREA = {'北海道': 'Hokkaido', '東北': 'Tohoku', '東京': 'Tokyo', '中部': 'Chubu', '北陸': 'Hokuriku',
         '関西': 'Kansai', '中国': 'Chugoku', '四国': 'Shikoku', '九州': 'Kyushu', '沖縄': 'Okinawa'}

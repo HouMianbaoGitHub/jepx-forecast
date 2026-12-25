@@ -6,7 +6,7 @@ import pandas as pd
 
 warnings.filterwarnings("ignore")
 sys.stdout.reconfigure(encoding="utf-8")
-BASE = os.environ.get("TSO_DIR", "data/tso")   # raw files are expected in {BASE}/raw/<Area>/
+BASE = os.environ.get("TSO_DIR") or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "tso"))   # raw files are expected in {BASE}/raw/<Area>/
 RAW = f"{BASE}/raw"
 COLS = ["demand", "nuclear", "thermal", "thermal_lng", "thermal_coal", "thermal_oil", "thermal_other",
         "hydro", "geothermal", "biomass", "solar", "solar_curtailed", "wind", "wind_curtailed",

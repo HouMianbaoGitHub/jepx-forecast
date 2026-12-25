@@ -1,12 +1,12 @@
 """Standardise エリア需給実績 for Hokkaido, Tohoku, Tokyo into tso/<Area>.csv.gz.
-Run from the scripts dir: python build_tso.py
+python build_tso_east3.py [Hokkaido Tohoku Tokyo]   (TSO_DIR = folder holding raw/<Area>/; default ../data/tso)
 """
 import glob, io, os, re, sys
 import numpy as np
 import pandas as pd
 
 sys.stdout.reconfigure(encoding="utf-8")
-BASE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "tso"))
+BASE = os.environ.get("TSO_DIR") or os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "tso"))
 RAW = os.path.join(BASE, "raw")
 
 COLS = ["demand", "nuclear", "thermal", "thermal_lng", "thermal_coal", "thermal_oil",
