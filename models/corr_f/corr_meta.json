@@ -79,28 +79,28 @@
   "n_jobs": 12,
   "objective": "reg:absoluteerror"
  },
- "train_end": "2026-12-05",
- "n_rows": 788400,
+ "train_end": "2027-01-02",
+ "n_rows": 796176,
  "models": [
   {
    "name": "full",
    "window": null,
-   "n_rows": 788400
+   "n_rows": 796176
   },
   {
    "name": "w180",
    "window": 180,
-   "n_rows": 77760
+   "n_rows": 73440
   },
   {
    "name": "w365",
    "window": 365,
-   "n_rows": 157680
+   "n_rows": 153360
   },
   {
    "name": "w730",
    "window": 730,
-   "n_rows": 315360
+   "n_rows": 311040
   }
  ],
  "args": {
@@ -145,5 +145,6 @@
   "export": "site_models_f",
   "dump_rows": "all",
   "tag": "p3nsdf_site"
- }
+ },
+ "trained_at": "2027-01-02 00:24"
 }

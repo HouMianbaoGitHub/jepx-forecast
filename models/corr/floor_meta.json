@@ -52,8 +52,8 @@
   "tree_method": "hist",
   "n_jobs": 16
  },
- "train_end": "2026-12-05",
- "n_rows": 711072,
+ "train_end": "2027-01-02",
+ "n_rows": 718848,
  "threshold": 0.5,
  "args": {
   "no_curve": false,
@@ -71,5 +71,5 @@
   "dump_rows": "2026-11-20,2026-12-01,2026-12-05",
   "tag": ""
  },
- "trained_at": "2026-12-14 09:33"
+ "trained_at": "2027-01-02 00:24"
 }
